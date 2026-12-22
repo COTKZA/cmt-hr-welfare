@@ -4,8 +4,8 @@ import EmployeeSelect from "@/components/common/EmployeeSelect";
 import FormField from "@/components/common/FormField";
 import FormModal from "@/components/common/FormModal";
 import { useSaveSickVisit } from "@/hooks/useSickVisits";
-import { today } from "@/lib/date";
-import { moneyRule, required } from "@/lib/form";
+import { today } from "@/utils/date";
+import { moneyRule, required } from "@/utils/form";
 import type { EmployeeSummary } from "@/types/common";
 import type { SickVisit } from "@/types/sick-visits";
 

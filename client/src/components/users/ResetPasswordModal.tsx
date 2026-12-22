@@ -2,7 +2,7 @@ import { useForm } from "react-hook-form";
 import FormField from "@/components/common/FormField";
 import FormModal from "@/components/common/FormModal";
 import { useResetPassword } from "@/hooks/useUsers";
-import { passwordRule } from "@/lib/form";
+import { passwordRule } from "@/utils/form";
 import type { User } from "@/types/auth";
 
 interface Props {

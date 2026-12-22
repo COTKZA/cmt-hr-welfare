@@ -1,5 +1,5 @@
 import type { FormRevision, FormRevisionInput } from "@/types/form-revisions";
-import { api } from "./client";
+import { api } from "@/lib/api";
 
 export const formRevisionsService = {
   list: () =>

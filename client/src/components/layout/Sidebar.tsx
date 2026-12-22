@@ -1,6 +1,6 @@
 import { NavLink } from "react-router";
 import { useCan } from "@/hooks/useAuth";
-import { menuGroups } from "@/lib/menu";
+import { menuGroups } from "@/utils/menu";
 
 interface Props {
   /** จอกลางแสดงเฉพาะไอคอนพร้อม tooltip */

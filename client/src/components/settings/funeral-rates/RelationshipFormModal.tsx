@@ -3,7 +3,7 @@ import Checkbox from "@/components/common/Checkbox";
 import FormField from "@/components/common/FormField";
 import FormModal from "@/components/common/FormModal";
 import { useSaveRelationship } from "@/hooks/useFuneralClaims";
-import { codeRule, required } from "@/lib/form";
+import { codeRule, required } from "@/utils/form";
 import { type Relationship, SELF } from "@/types/funeral-claims";
 
 interface Props {

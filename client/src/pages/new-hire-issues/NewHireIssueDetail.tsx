@@ -13,8 +13,8 @@ import {
   useDeleteNewHireIssue,
   useNewHireIssue,
 } from "@/hooks/useNewHireIssues";
-import { buttonClass } from "@/lib/button-class";
-import { newHireIssueStatus } from "@/lib/status";
+import { buttonClass } from "@/utils/button-class";
+import { newHireIssueStatus } from "@/utils/status";
 
 const NewHireIssueDetail = () => {
   const id = Number(useParams().id);

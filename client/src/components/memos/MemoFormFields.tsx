@@ -6,7 +6,7 @@ import PageForm from "@/components/common/PageForm";
 import Select from "@/components/common/Select";
 import { useSaveMemo } from "@/hooks/useMemos";
 import { useUnitOptions } from "@/hooks/useOrganization";
-import { required } from "@/lib/form";
+import { required } from "@/utils/form";
 import type { Memo } from "@/types/memos";
 import { type MemoFormValues, toFormValues, toMemoInput } from "./memo-form";
 import RequestOptionsField from "./RequestOptionsField";

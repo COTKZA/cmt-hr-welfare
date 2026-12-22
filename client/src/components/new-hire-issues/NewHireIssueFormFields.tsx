@@ -6,7 +6,7 @@ import EmployeeSelect from "@/components/common/EmployeeSelect";
 import FormField from "@/components/common/FormField";
 import PageForm from "@/components/common/PageForm";
 import { useSaveNewHireIssue } from "@/hooks/useNewHireIssues";
-import { required } from "@/lib/form";
+import { required } from "@/utils/form";
 import type { NewHireIssue } from "@/types/new-hire-issues";
 import type { WelfareItem } from "@/types/welfare-items";
 import { type IssueFormValues, toFormValues } from "./issue-form";

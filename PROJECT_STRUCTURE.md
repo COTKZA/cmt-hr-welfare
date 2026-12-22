@@ -30,7 +30,7 @@
 
 ### 3.1 เข้าสู่ระบบและหน้าแรก
 
-| หน้า | URL | ไฟล์ใน `page/` | ไปต่อแบบ page | popup ในหน้านี้ |
+| หน้า | URL | ไฟล์ใน `pages/` | ไปต่อแบบ page | popup ในหน้านี้ |
 |---|---|---|---|---|
 | เข้าสู่ระบบ | `/login` | `auth/Login.tsx` | สำเร็จแล้วไป `/` | ไม่มี |
 | Dashboard | `/` | `dashboard/Dashboard.tsx` | กดรายการค้างแล้วไปหน้าของงานนั้น | ไม่มี |
@@ -39,7 +39,7 @@
 
 ### 3.2 พนักงาน
 
-| หน้า | URL | ไฟล์ใน `page/` | ไปต่อแบบ page | popup ในหน้านี้ |
+| หน้า | URL | ไฟล์ใน `pages/` | ไปต่อแบบ page | popup ในหน้านี้ |
 |---|---|---|---|---|
 | รายชื่อพนักงาน | `/employees` | `employees/EmployeeList.tsx` | กดแถวไปหน้ารายละเอียด | เพิ่ม/แก้ไขพนักงาน |
 | รายละเอียดพนักงาน + ประวัติสวัสดิการที่เคยได้ | `/employees/:id` | `employees/EmployeeDetail.tsx` | กดประวัติไปเอกสารนั้น | แก้ไขพนักงาน, บันทึกพ้นสภาพ |
@@ -48,7 +48,7 @@
 
 ### 3.3 ฌาปนกิจและเงินช่วยเหลือ (FR-WL-002)
 
-| หน้า | URL | ไฟล์ใน `page/` | ไปต่อแบบ page | popup ในหน้านี้ |
+| หน้า | URL | ไฟล์ใน `pages/` | ไปต่อแบบ page | popup ในหน้านี้ |
 |---|---|---|---|---|
 | ทะเบียนรายปี | `/funeral-claims` | `funeral-claims/FuneralClaimList.tsx` | สร้าง, รายละเอียด, พิมพ์ (แท็บใหม่) | ยืนยันลบ |
 | สร้าง / แก้ไข | `/funeral-claims/new`, `/funeral-claims/:id/edit` | `funeral-claims/FuneralClaimForm.tsx` | บันทึกแล้วไปรายละเอียด | ไม่มี |
@@ -58,7 +58,7 @@
 
 ### 3.4 เยี่ยมไข้ (FR-WL-007)
 
-| หน้า | URL | ไฟล์ใน `page/` | ไปต่อแบบ page | popup ในหน้านี้ |
+| หน้า | URL | ไฟล์ใน `pages/` | ไปต่อแบบ page | popup ในหน้านี้ |
 |---|---|---|---|---|
 | รายการเยี่ยมไข้ | `/sick-visits` | `sick-visits/SickVisitList.tsx` | สร้าง Memo รายงาน (`/memos/new?sickVisitId=`), พิมพ์ (แท็บใหม่) | เพิ่ม/แก้ไข, ดูรายละเอียด, อนุมัติ, ลงชื่อรับของ, ผูกกับ Memo ที่มีอยู่, ยืนยันลบ |
 
@@ -66,7 +66,7 @@
 
 ### 3.5 สวัสดิการพนักงานเริ่มงานใหม่ (FR-WL-003)
 
-| หน้า | URL | ไฟล์ใน `page/` | ไปต่อแบบ page | popup ในหน้านี้ |
+| หน้า | URL | ไฟล์ใน `pages/` | ไปต่อแบบ page | popup ในหน้านี้ |
 |---|---|---|---|---|
 | รายการเบิก | `/new-hire-issues` | `new-hire-issues/NewHireIssueList.tsx` | สร้าง, รายละเอียด, พิมพ์ (แท็บใหม่) | ลงชื่อรับของ, ยืนยันลบ |
 | สร้าง / แก้ไข | `/new-hire-issues/new`, `/new-hire-issues/:id/edit` | `new-hire-issues/NewHireIssueForm.tsx` | บันทึกแล้วไปรายละเอียด | ไม่มี |
@@ -76,7 +76,7 @@
 
 ### 3.6 เสื้อฟอร์มประจำปี (FR-WL-011)
 
-| หน้า | URL | ไฟล์ใน `page/` | ไปต่อแบบ page | popup ในหน้านี้ |
+| หน้า | URL | ไฟล์ใน `pages/` | ไปต่อแบบ page | popup ในหน้านี้ |
 |---|---|---|---|---|
 | รอบสำรวจ | `/uniform-surveys` | `uniform-surveys/UniformSurveyList.tsx` | กดปีไปหน้าของรอบนั้น | สร้าง/แก้ไขรอบ |
 | ผู้มีสิทธิและคำตอบ | `/uniform-surveys/:id` | `uniform-surveys/UniformSurveyDetail.tsx` | พิมพ์ (แท็บใหม่) | เลือกแบบ+ไซซ์เสื้อ, ลงชื่อรับเสื้อ, ยืนยันลบคำตอบ |
@@ -87,7 +87,7 @@
 
 ### 3.7 บันทึกข้อความ (FR-GA-004)
 
-| หน้า | URL | ไฟล์ใน `page/` | ไปต่อแบบ page | popup ในหน้านี้ |
+| หน้า | URL | ไฟล์ใน `pages/` | ไปต่อแบบ page | popup ในหน้านี้ |
 |---|---|---|---|---|
 | รายการ Memo | `/memos` | `memos/MemoList.tsx` | สร้าง, รายละเอียด | ยืนยันลบ |
 | สร้าง / แก้ไข | `/memos/new`, `/memos/:id/edit` | `memos/MemoForm.tsx` | บันทึกแล้วไปรายละเอียด | ไม่มี |
@@ -95,7 +95,7 @@
 
 ### 3.8 ผู้ใช้งานและตั้งค่า
 
-| หน้า | URL | ไฟล์ใน `page/` | popup ในหน้านี้ |
+| หน้า | URL | ไฟล์ใน `pages/` | popup ในหน้านี้ |
 |---|---|---|---|
 | ผู้ใช้งาน | `/users` | `users/UserList.tsx` | เพิ่ม/แก้ไขผู้ใช้, ตั้งรหัสผ่านใหม่, ยืนยันลบ |
 | องค์กร (แท็บ: บริษัท แผนก ตำแหน่ง) | `/settings/organization` | `settings/OrganizationSettings.tsx` | ฟอร์มบริษัท, แผนก, ตำแหน่ง |
@@ -109,7 +109,7 @@ popup เพิ่ม/แก้ไขผู้ใช้มีช่องชื�
 
 ### 3.9 หน้าพิมพ์และหน้าข้อผิดพลาด
 
-| หน้า | URL | ไฟล์ใน `page/` | ข้อมูลจาก view |
+| หน้า | URL | ไฟล์ใน `pages/` | ข้อมูลจาก view |
 |---|---|---|---|
 | FR-WL-002 รายปี | `/print/funeral-claims?year=` | `print/PrintFuneralClaims.tsx` | `v_fr_wl_002` |
 | FR-WL-003 ตามวันที่ | `/print/new-hire-issues?date=` | `print/PrintNewHireIssues.tsx` | `v_fr_wl_003` |
@@ -121,7 +121,7 @@ popup เพิ่ม/แก้ไขผู้ใช้มีช่องชื�
 
 ## 4. สิทธิ์การใช้งาน
 
-แถวที่มี * ไม่มีใน `Design.md` จึงเป็นข้อเสนอที่ใช้อยู่ตอนนี้ แก้ได้ที่ `*.policy.ts` ฝั่ง server และ `lib/permissions.ts` ฝั่ง client (ต้องแก้ทั้งสองที่)
+แถวที่มี * ไม่มีใน `Design.md` จึงเป็นข้อเสนอที่ใช้อยู่ตอนนี้ แก้ได้ที่ `*.policy.ts` ฝั่ง server และ `utils/permissions.ts` ฝั่ง client (ต้องแก้ทั้งสองที่)
 
 | เมนู | admin | hr | ceo |
 |---|---|---|---|
@@ -162,7 +162,7 @@ popup เพิ่ม/แก้ไขผู้ใช้มีช่องชื�
 
 ## 6. โครงสร้าง client
 
-หลัก: ชื่อโฟลเดอร์ใน `page/` กับ `components/` **ตรงกันทุกหน้า** ของหน้าไหนเก็บในโฟลเดอร์หน้านั้น
+หลัก: ชื่อโฟลเดอร์ใน `pages/` กับ `components/` **ตรงกันทุกหน้า** ของหน้าไหนเก็บในโฟลเดอร์หน้านั้น
 
 ```text
 client/src/
@@ -171,7 +171,7 @@ client/src/
 │   ├── routes.tsx                  รวมทุกเส้นทางและชื่อหน้า
 │   └── RequireRole.tsx             ยังไม่ login ไป /login, ไม่มีสิทธิ์ไป /forbidden
 │
-├── page/                           1 ไฟล์ = 1 หน้า มีหน้าที่ประกอบ components เท่านั้น
+├── pages/                          1 ไฟล์ = 1 หน้า มีหน้าที่ประกอบ components เท่านั้น
 │   ├── auth/Login.tsx
 │   ├── dashboard/Dashboard.tsx
 │   ├── employees/                  EmployeeList, EmployeeDetail
@@ -283,7 +283,6 @@ client/src/
 │       └── SignatureImage.tsx
 │
 ├── services/                       ต่อ API ของ server 1 ไฟล์ต่อ 1 ระบบ
-│   ├── client.ts                   axios instance: baseURL, withCredentials, จัดการ 401
 │   ├── auth.service.ts             login, logout, ผู้ใช้ปัจจุบัน, เปลี่ยนรหัสผ่าน
 │   ├── dashboard.service.ts
 │   ├── employees.service.ts
@@ -300,9 +299,11 @@ client/src/
 ├── hooks/                          useQuery / useMutation 1 ไฟล์ต่อ 1 ระบบ เช่น useMemos.ts
 │                                   เรียก memos.service.ts
 ├── types/                          ชนิดข้อมูลที่ API ส่งกลับ
-├── lib/                            date.ts (พ.ศ./ค.ศ.), money.ts, status.ts (ป้ายสถานะ),
-│                                   permissions.ts, menu.ts, form.ts, button-class.ts,
-│                                   query-client.ts
+├── lib/                            ตั้งค่า library ภายนอก
+│   ├── api.ts                      axios instance: baseURL, withCredentials, จัดการ 401, ข้อความผิดพลาด
+│   └── query-client.ts             TanStack Query: ลองใหม่เมื่อพลาด, ดึงข้อมูลใหม่หลังบันทึก
+├── utils/                          date.ts (พ.ศ./ค.ศ.), money.ts, status.ts (ป้ายสถานะ),
+│                                   permissions.ts, menu.ts, form.ts, button-class.ts
 └── styles/globals.css              Tailwind + token สีและฟอนต์จาก Design.md
 ```
 
@@ -311,7 +312,7 @@ client/src/
 1. ใช้หน้าเดียว → `components/<ชื่อหน้า>/` ใช้ตั้งแต่ 2 หน้า → `components/common/`
 2. โฟลเดอร์หนึ่งห้าม import จากโฟลเดอร์ของอีกหน้า ถ้าต้องใช้ให้ย้ายไป `common/`
 3. ชื่อโฟลเดอร์ kebab-case, ไฟล์ component PascalCase, popup ลงท้ายด้วย `Modal`
-4. การเรียก server ไปทางเดียวเสมอ: `page/` และ `components/` → `hooks/` → `services/` → server มีเฉพาะไฟล์ใน `services/` ที่ใช้ axios ได้ เขียนเส้นทางเต็มตั้งแต่ `/api` เช่น `/api/memos` (`VITE_API_URL` มีแค่ที่อยู่ server) และชื่อไฟล์ตรงกับโฟลเดอร์งานฝั่ง server เช่น `memos.service.ts` คู่กับ `server/src/memos/`
+4. การเรียก server ไปทางเดียวเสมอ: `pages/` และ `components/` → `hooks/` → `services/` → server มีเฉพาะไฟล์ใน `services/` ที่เรียก axios (`lib/api.ts`) ได้ เขียนเส้นทางเต็มตั้งแต่ `/api` เช่น `/api/memos` (`VITE_API_URL` มีแค่ที่อยู่ server) และชื่อไฟล์ตรงกับโฟลเดอร์งานฝั่ง server เช่น `memos.service.ts` คู่กับ `server/src/memos/`
 5. ข้อมูลจาก server เก็บใน TanStack Query ส่วนตัวกรองและเลขหน้าเก็บใน URL เพื่อให้กด Back แล้วอยู่ที่เดิม
 6. component ที่รับ `form` ของ React Hook Form เป็น prop ต้องอ่านข้อผิดพลาดผ่าน `useFormState` ไม่ใช่ `form.formState` เพราะ React Compiler จะไม่ render ใหม่ให้
 7. บันทึกสำเร็จแล้วทุกหน้าที่เปิดอยู่จะดึงข้อมูลใหม่เอง (`lib/query-client.ts`) ไม่ต้องสั่งแยก

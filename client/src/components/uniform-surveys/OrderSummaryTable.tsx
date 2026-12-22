@@ -1,7 +1,7 @@
 import DataTable, { type Column } from "@/components/common/DataTable";
 import EmptyState from "@/components/common/EmptyState";
 import { useSizes } from "@/hooks/useWelfareItems";
-import { formatNumber } from "@/lib/money";
+import { formatNumber } from "@/utils/money";
 import type { UniformSummaryRow } from "@/types/uniform-surveys";
 
 export default function OrderSummaryTable({

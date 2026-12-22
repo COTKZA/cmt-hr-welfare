@@ -3,7 +3,7 @@ import Card from "@/components/common/Card";
 import DescriptionList from "@/components/common/DescriptionList";
 import EmptyState from "@/components/common/EmptyState";
 import StatusBadge from "@/components/common/StatusBadge";
-import { formatDate, formatDateTime } from "@/lib/date";
+import { formatDate, formatDateTime } from "@/utils/date";
 import type { Memo, MemoResponse } from "@/types/memos";
 
 const channels = (response: MemoResponse) =>

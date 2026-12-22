@@ -15,8 +15,8 @@ import {
   useNewHireIssues,
 } from "@/hooks/useNewHireIssues";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
-import { buttonClass } from "@/lib/button-class";
-import { formatDate, today } from "@/lib/date";
+import { buttonClass } from "@/utils/button-class";
+import { formatDate, today } from "@/utils/date";
 import type { NewHireIssue } from "@/types/new-hire-issues";
 
 const NewHireIssueList = () => {

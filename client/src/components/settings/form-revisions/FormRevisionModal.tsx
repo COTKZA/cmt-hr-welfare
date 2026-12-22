@@ -4,7 +4,7 @@ import FormField from "@/components/common/FormField";
 import FormModal from "@/components/common/FormModal";
 import Select from "@/components/common/Select";
 import { useCreateFormRevision } from "@/hooks/useFormRevisions";
-import { required } from "@/lib/form";
+import { required } from "@/utils/form";
 import type { FormRevision, FormRevisionInput } from "@/types/form-revisions";
 
 interface Props {

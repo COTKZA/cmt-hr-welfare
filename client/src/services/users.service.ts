@@ -1,5 +1,5 @@
 import type { User, UserInput } from "@/types/auth";
-import { api } from "./client";
+import { api } from "@/lib/api";
 
 export const usersService = {
   list: () => api.get<User[]>("/api/users").then((r) => r.data),

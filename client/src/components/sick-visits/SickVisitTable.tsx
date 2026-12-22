@@ -2,9 +2,9 @@ import { Check, Eye, Pencil, PenLine, Trash2 } from "lucide-react";
 import DataTable from "@/components/common/DataTable";
 import IconButton from "@/components/common/IconButton";
 import StatusBadge from "@/components/common/StatusBadge";
-import { formatDate } from "@/lib/date";
-import { formatMoney } from "@/lib/money";
-import { sickVisitStatus } from "@/lib/status";
+import { formatDate } from "@/utils/date";
+import { formatMoney } from "@/utils/money";
+import { sickVisitStatus } from "@/utils/status";
 import type { SickVisit } from "@/types/sick-visits";
 
 export type SickVisitAction =

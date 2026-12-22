@@ -2,7 +2,7 @@ import { useForm } from "react-hook-form";
 import FormField from "@/components/common/FormField";
 import FormModal from "@/components/common/FormModal";
 import { useChangePassword } from "@/hooks/useAuth";
-import { passwordRule } from "@/lib/form";
+import { passwordRule } from "@/utils/form";
 
 interface FormValues {
   currentPassword: string;

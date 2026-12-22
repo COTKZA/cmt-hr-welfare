@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import DescriptionList from "@/components/common/DescriptionList";
-import { formatDate, formatDateTime } from "@/lib/date";
-import { urgencyLabels } from "@/lib/status";
+import { formatDate, formatDateTime } from "@/utils/date";
+import { urgencyLabels } from "@/utils/status";
 import type { Memo } from "@/types/memos";
 
 function requests(memo: Memo) {

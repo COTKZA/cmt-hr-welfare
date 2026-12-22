@@ -3,7 +3,7 @@ import type {
   UnitInput,
   UnitKind,
 } from "@/types/organization";
-import { api } from "./client";
+import { api } from "@/lib/api";
 
 export const organizationService = {
   list: (kind: UnitKind) =>

@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { can, type Permission } from "@/lib/permissions";
+import { can, type Permission } from "@/utils/permissions";
 import { queryClient } from "@/lib/query-client";
 import { authService } from "@/services/auth.service";
 

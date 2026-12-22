@@ -1,7 +1,7 @@
 import { Navigate, Outlet, useLocation } from "react-router";
 import QueryBoundary from "@/components/common/QueryBoundary";
 import { useMe } from "@/hooks/useAuth";
-import { can, type Permission } from "@/lib/permissions";
+import { can, type Permission } from "@/utils/permissions";
 
 /** ยังไม่ login ไป /login ไม่มีสิทธิ์ไป /forbidden */
 export default function RequireRole({

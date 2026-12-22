@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useMatches } from "react-router";
 import IconButton from "@/components/common/IconButton";
 import { useMe, useSignOut } from "@/hooks/useAuth";
-import { roleLabels } from "@/lib/status";
+import { roleLabels } from "@/utils/status";
 import ChangePasswordModal from "./ChangePasswordModal";
 
 export default function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {

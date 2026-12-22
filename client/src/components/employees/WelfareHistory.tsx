@@ -2,8 +2,8 @@ import { Link } from "react-router";
 import DataTable from "@/components/common/DataTable";
 import EmptyState from "@/components/common/EmptyState";
 import StatusBadge from "@/components/common/StatusBadge";
-import { formatDate } from "@/lib/date";
-import { formatMoney } from "@/lib/money";
+import { formatDate } from "@/utils/date";
+import { formatMoney } from "@/utils/money";
 import type { WelfareHistoryEntry } from "@/types/employees";
 
 const types: Record<

@@ -14,8 +14,8 @@ import {
   useFuneralClaim,
   useUnsettleFuneralClaim,
 } from "@/hooks/useFuneralClaims";
-import { buttonClass } from "@/lib/button-class";
-import { funeralClaimStatus } from "@/lib/status";
+import { buttonClass } from "@/utils/button-class";
+import { funeralClaimStatus } from "@/utils/status";
 
 const FuneralClaimDetail = () => {
   const id = Number(useParams().id);

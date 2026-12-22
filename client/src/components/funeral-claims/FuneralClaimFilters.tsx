@@ -1,7 +1,7 @@
 import FilterSelect from "@/components/common/FilterSelect";
 import SearchInput from "@/components/common/SearchInput";
 import YearFilter from "@/components/common/YearFilter";
-import { funeralClaimStatus, toOptions } from "@/lib/status";
+import { funeralClaimStatus, toOptions } from "@/utils/status";
 
 type Key = "q" | "yearBe" | "status";
 

@@ -3,7 +3,7 @@ import DataTable, { type Column } from "@/components/common/DataTable";
 import EmptyState from "@/components/common/EmptyState";
 import IconButton from "@/components/common/IconButton";
 import StatusBadge from "@/components/common/StatusBadge";
-import { activeStatus } from "@/lib/status";
+import { activeStatus } from "@/utils/status";
 import type { OrganizationUnit } from "@/types/organization";
 
 interface Props {

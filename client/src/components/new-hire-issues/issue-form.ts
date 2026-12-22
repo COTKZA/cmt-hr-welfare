@@ -1,4 +1,4 @@
-import { today } from "@/lib/date";
+import { today } from "@/utils/date";
 import type { EmployeeSummary } from "@/types/common";
 import type { NewHireIssue } from "@/types/new-hire-issues";
 

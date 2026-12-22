@@ -10,7 +10,7 @@ import MemoTable from "@/components/memos/MemoTable";
 import { useCan } from "@/hooks/useAuth";
 import { useDeleteMemo, useMemoList } from "@/hooks/useMemos";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
-import { buttonClass } from "@/lib/button-class";
+import { buttonClass } from "@/utils/button-class";
 import type { MemoListItem } from "@/types/memos";
 
 const MemoList = () => {

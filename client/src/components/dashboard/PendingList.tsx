@@ -1,8 +1,8 @@
 import { Link } from "react-router";
 import Card from "@/components/common/Card";
 import EmptyState from "@/components/common/EmptyState";
-import { formatDate } from "@/lib/date";
-import { formatNumber } from "@/lib/money";
+import { formatDate } from "@/utils/date";
+import { formatNumber } from "@/utils/money";
 import type { DashboardData, PendingGroup } from "@/types/dashboard";
 
 const groups: Record<

@@ -2,8 +2,8 @@ import { useSearchParams } from "react-router";
 import QueryBoundary from "@/components/common/QueryBoundary";
 import PrintLayout from "@/components/print/PrintLayout";
 import { useFuneralPrint } from "@/hooks/useFuneralClaims";
-import { currentYearBe, formatDate } from "@/lib/date";
-import { formatMoney } from "@/lib/money";
+import { currentYearBe, formatDate } from "@/utils/date";
+import { formatMoney } from "@/utils/money";
 
 /** FR-WL-002 รายปี */
 const PrintFuneralClaims = () => {

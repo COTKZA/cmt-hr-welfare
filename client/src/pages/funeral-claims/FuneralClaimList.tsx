@@ -14,8 +14,8 @@ import {
   useFuneralClaims,
 } from "@/hooks/useFuneralClaims";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
-import { buttonClass } from "@/lib/button-class";
-import { currentYearBe } from "@/lib/date";
+import { buttonClass } from "@/utils/button-class";
+import { currentYearBe } from "@/utils/date";
 import type { FuneralClaim } from "@/types/funeral-claims";
 
 const FuneralClaimList = () => {

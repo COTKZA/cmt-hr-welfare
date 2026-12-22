@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { formatLongDate } from "@/lib/date";
+import { formatLongDate } from "@/utils/date";
 
 interface Props extends Omit<
   ComponentProps<"input">,

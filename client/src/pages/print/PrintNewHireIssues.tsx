@@ -3,8 +3,8 @@ import QueryBoundary from "@/components/common/QueryBoundary";
 import PrintLayout from "@/components/print/PrintLayout";
 import PrintSignature from "@/components/print/PrintSignature";
 import { useNewHirePrint } from "@/hooks/useNewHireIssues";
-import { formatLongDate, today } from "@/lib/date";
-import { formatMoney } from "@/lib/money";
+import { formatLongDate, today } from "@/utils/date";
+import { formatMoney } from "@/utils/money";
 
 /** ประเภทเสื้อเรียงตามแบบฟอร์ม */
 const shirts = [

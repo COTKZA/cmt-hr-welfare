@@ -19,8 +19,8 @@ import SickVisitTable, {
 import { useCan } from "@/hooks/useAuth";
 import { useDeleteSickVisit, useSickVisits } from "@/hooks/useSickVisits";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
-import { buttonClass } from "@/lib/button-class";
-import { today } from "@/lib/date";
+import { buttonClass } from "@/utils/button-class";
+import { today } from "@/utils/date";
 import type { SickVisit } from "@/types/sick-visits";
 
 type OpenModal =

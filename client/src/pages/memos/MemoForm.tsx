@@ -5,7 +5,7 @@ import QueryBoundary from "@/components/common/QueryBoundary";
 import MemoFormFields from "@/components/memos/MemoFormFields";
 import { useMemoDetail } from "@/hooks/useMemos";
 import { useSickVisit } from "@/hooks/useSickVisits";
-import { formatLongDate } from "@/lib/date";
+import { formatLongDate } from "@/utils/date";
 import type { SickVisit } from "@/types/sick-visits";
 
 /** ข้อความตั้งต้นของรายงานการเยี่ยมไข้ ไม่ใส่สาเหตุการป่วย เพราะผู้บริหารเปิด Memo ได้ */

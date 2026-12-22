@@ -4,7 +4,7 @@ import FormField from "@/components/common/FormField";
 import FormModal from "@/components/common/FormModal";
 import Select from "@/components/common/Select";
 import { useSaveWelfareItem } from "@/hooks/useWelfareItems";
-import { codeRule, required } from "@/lib/form";
+import { codeRule, required } from "@/utils/form";
 import type { WelfareItem, WelfareItemInput } from "@/types/welfare-items";
 
 interface Props {

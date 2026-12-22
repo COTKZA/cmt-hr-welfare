@@ -1,6 +1,6 @@
 import DescriptionList from "@/components/common/DescriptionList";
-import { formatDate, formatMonths } from "@/lib/date";
-import { formatMoney } from "@/lib/money";
+import { formatDate, formatMonths } from "@/utils/date";
+import { formatMoney } from "@/utils/money";
 import { type FuneralClaimDetail, SELF } from "@/types/funeral-claims";
 
 export default function FuneralClaimInfo({

@@ -2,7 +2,7 @@ import DateRangeFilter from "@/components/common/DateRangeFilter";
 import FilterSelect from "@/components/common/FilterSelect";
 import SearchInput from "@/components/common/SearchInput";
 import { useUnits } from "@/hooks/useOrganization";
-import { newHireIssueStatus, toOptions } from "@/lib/status";
+import { newHireIssueStatus, toOptions } from "@/utils/status";
 
 type Key = "q" | "from" | "to" | "departmentId" | "status";
 

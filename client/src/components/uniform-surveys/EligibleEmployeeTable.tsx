@@ -2,7 +2,7 @@ import { PenLine, Shirt, Trash2 } from "lucide-react";
 import DataTable, { type Column } from "@/components/common/DataTable";
 import IconButton from "@/components/common/IconButton";
 import StatusBadge from "@/components/common/StatusBadge";
-import { uniformResponseStatus } from "@/lib/status";
+import { uniformResponseStatus } from "@/utils/status";
 import type { EligibleEmployee } from "@/types/uniform-surveys";
 
 export type ResponseAction = "answer" | "receive" | "delete";

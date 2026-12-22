@@ -4,9 +4,9 @@ import FormField from "@/components/common/FormField";
 import FormModal from "@/components/common/FormModal";
 import { useMe } from "@/hooks/useAuth";
 import { useApproveSickVisit } from "@/hooks/useSickVisits";
-import { today } from "@/lib/date";
-import { required } from "@/lib/form";
-import { formatMoney } from "@/lib/money";
+import { today } from "@/utils/date";
+import { required } from "@/utils/form";
+import { formatMoney } from "@/utils/money";
 import type { SickVisit } from "@/types/sick-visits";
 
 interface Props {

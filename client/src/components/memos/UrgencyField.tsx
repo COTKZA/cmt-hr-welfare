@@ -1,7 +1,7 @@
 import { type UseFormReturn, useFormState, useWatch } from "react-hook-form";
 import FormField from "@/components/common/FormField";
-import { required } from "@/lib/form";
-import { urgencyLabels } from "@/lib/status";
+import { required } from "@/utils/form";
+import { urgencyLabels } from "@/utils/status";
 import type { MemoFormValues } from "./memo-form";
 
 export default function UrgencyField({

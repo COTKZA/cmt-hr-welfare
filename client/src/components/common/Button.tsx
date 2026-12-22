@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { buttonClass, type ButtonVariant } from "@/lib/button-class";
+import { buttonClass, type ButtonVariant } from "@/utils/button-class";
 
 interface Props extends ComponentProps<"button"> {
   variant?: ButtonVariant;

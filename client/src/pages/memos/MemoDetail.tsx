@@ -14,8 +14,8 @@ import MemoResponseModal from "@/components/memos/MemoResponseModal";
 import MemoSignModal from "@/components/memos/MemoSignModal";
 import { useCan } from "@/hooks/useAuth";
 import { useDeleteMemo, useMemoDetail } from "@/hooks/useMemos";
-import { buttonClass } from "@/lib/button-class";
-import { memoStatus } from "@/lib/status";
+import { buttonClass } from "@/utils/button-class";
+import { memoStatus } from "@/utils/status";
 import type { MemoResponse } from "@/types/memos";
 
 type OpenModal =

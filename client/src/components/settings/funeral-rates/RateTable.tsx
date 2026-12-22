@@ -2,8 +2,8 @@ import { Pencil } from "lucide-react";
 import DataTable, { type Column } from "@/components/common/DataTable";
 import EmptyState from "@/components/common/EmptyState";
 import IconButton from "@/components/common/IconButton";
-import { formatDate, formatMonths } from "@/lib/date";
-import { formatMoney } from "@/lib/money";
+import { formatDate, formatMonths } from "@/utils/date";
+import { formatMoney } from "@/utils/money";
 import type { FuneralRate } from "@/types/funeral-claims";
 
 function describeService(rate: FuneralRate) {

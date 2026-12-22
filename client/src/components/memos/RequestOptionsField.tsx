@@ -1,7 +1,7 @@
 import { type UseFormReturn, useFormState, useWatch } from "react-hook-form";
 import Checkbox from "@/components/common/Checkbox";
 import FormField from "@/components/common/FormField";
-import { required } from "@/lib/form";
+import { required } from "@/utils/form";
 import type { MemoFormValues } from "./memo-form";
 
 /** ช่อง "จึงเรียนมาเพื่อทราบ และ ..." เลือกได้หลายช่อง บางช่องต้องระบุเพิ่ม */

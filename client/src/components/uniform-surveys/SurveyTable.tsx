@@ -2,8 +2,8 @@ import { Pencil } from "lucide-react";
 import { Link } from "react-router";
 import DataTable, { type Column } from "@/components/common/DataTable";
 import IconButton from "@/components/common/IconButton";
-import { formatDate, formatMonths } from "@/lib/date";
-import { formatNumber } from "@/lib/money";
+import { formatDate, formatMonths } from "@/utils/date";
+import { formatNumber } from "@/utils/money";
 import type { UniformSurveyListItem } from "@/types/uniform-surveys";
 
 interface Props {

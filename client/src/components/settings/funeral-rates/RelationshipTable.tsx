@@ -2,7 +2,7 @@ import { Pencil } from "lucide-react";
 import DataTable, { type Column } from "@/components/common/DataTable";
 import IconButton from "@/components/common/IconButton";
 import StatusBadge from "@/components/common/StatusBadge";
-import { activeStatus } from "@/lib/status";
+import { activeStatus } from "@/utils/status";
 import type { Relationship } from "@/types/funeral-claims";
 
 interface Props {

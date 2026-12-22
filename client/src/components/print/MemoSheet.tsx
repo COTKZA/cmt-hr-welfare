@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { formatDate, formatTime } from "@/lib/date";
-import { urgencyLabels } from "@/lib/status";
+import { formatDate, formatTime } from "@/utils/date";
+import { urgencyLabels } from "@/utils/status";
 import type { Memo, MemoResponse, MemoUrgency } from "@/types/memos";
 
 const DOTS = "................................";

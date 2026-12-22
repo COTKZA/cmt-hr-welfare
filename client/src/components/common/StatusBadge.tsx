@@ -1,4 +1,4 @@
-import type { StatusLabel, Tone } from "@/lib/status";
+import type { StatusLabel, Tone } from "@/utils/status";
 
 const tones: Record<Tone, string> = {
   success: "bg-success/10 text-success",

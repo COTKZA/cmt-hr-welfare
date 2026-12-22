@@ -1,7 +1,7 @@
 import { KeyRound, Pencil, Trash2 } from "lucide-react";
 import DataTable from "@/components/common/DataTable";
 import IconButton from "@/components/common/IconButton";
-import { roleLabels } from "@/lib/status";
+import { roleLabels } from "@/utils/status";
 import type { User } from "@/types/auth";
 
 interface Props {

@@ -4,7 +4,7 @@ import type {
   SickVisitInput,
   SickVisitPrint,
 } from "@/types/sick-visits";
-import { api, toParams } from "./client";
+import { api, toParams } from "@/lib/api";
 
 export const sickVisitsService = {
   list: (filters: ListFilters) =>

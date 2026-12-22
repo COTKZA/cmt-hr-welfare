@@ -1,5 +1,5 @@
 import { MutationCache, QueryClient } from "@tanstack/react-query";
-import { isClientError } from "@/services/client";
+import { isClientError } from "@/lib/api";
 
 export const queryClient = new QueryClient({
   defaultOptions: {

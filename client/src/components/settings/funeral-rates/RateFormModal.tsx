@@ -4,7 +4,7 @@ import FormField from "@/components/common/FormField";
 import FormModal from "@/components/common/FormModal";
 import Select from "@/components/common/Select";
 import { useSaveFuneralRate } from "@/hooks/useFuneralClaims";
-import { moneyRule, required } from "@/lib/form";
+import { moneyRule, required } from "@/utils/form";
 import {
   type FuneralRate,
   type Relationship,

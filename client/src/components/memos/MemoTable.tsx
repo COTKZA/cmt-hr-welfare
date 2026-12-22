@@ -3,8 +3,8 @@ import { Link } from "react-router";
 import DataTable from "@/components/common/DataTable";
 import IconButton from "@/components/common/IconButton";
 import StatusBadge from "@/components/common/StatusBadge";
-import { formatDate } from "@/lib/date";
-import { memoStatus, urgencyLabels } from "@/lib/status";
+import { formatDate } from "@/utils/date";
+import { memoStatus, urgencyLabels } from "@/utils/status";
 import type { MemoListItem } from "@/types/memos";
 
 interface Props {

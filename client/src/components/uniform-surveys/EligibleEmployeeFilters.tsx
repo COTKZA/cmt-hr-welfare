@@ -1,7 +1,7 @@
 import FilterSelect from "@/components/common/FilterSelect";
 import SearchInput from "@/components/common/SearchInput";
 import { useUnits } from "@/hooks/useOrganization";
-import { toOptions, uniformResponseStatus } from "@/lib/status";
+import { toOptions, uniformResponseStatus } from "@/utils/status";
 
 type Key = "q" | "departmentId" | "status";
 

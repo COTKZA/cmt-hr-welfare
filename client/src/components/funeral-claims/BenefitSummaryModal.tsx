@@ -2,9 +2,9 @@ import { useForm } from "react-hook-form";
 import FormField from "@/components/common/FormField";
 import FormModal from "@/components/common/FormModal";
 import { useSettleFuneralClaim } from "@/hooks/useFuneralClaims";
-import { formatMonths } from "@/lib/date";
-import { moneyRule } from "@/lib/form";
-import { formatMoney } from "@/lib/money";
+import { formatMonths } from "@/utils/date";
+import { moneyRule } from "@/utils/form";
+import { formatMoney } from "@/utils/money";
 import { type FuneralClaimDetail, SELF } from "@/types/funeral-claims";
 
 interface Props {

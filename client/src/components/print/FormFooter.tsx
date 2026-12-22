@@ -1,4 +1,4 @@
-import { formatDate } from "@/lib/date";
+import { formatDate } from "@/utils/date";
 import type { FormRevision } from "@/types/form-revisions";
 
 /** รหัสฟอร์มและครั้งที่แก้ไขท้ายกระดาษ */

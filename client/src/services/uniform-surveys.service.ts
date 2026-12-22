@@ -8,7 +8,7 @@ import type {
   UniformSurveyInput,
   UniformSurveyListItem,
 } from "@/types/uniform-surveys";
-import { api, toParams } from "./client";
+import { api, toParams } from "@/lib/api";
 
 export const uniformSurveysService = {
   list: () =>

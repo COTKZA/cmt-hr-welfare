@@ -10,7 +10,7 @@ import type {
   FuneralRateInput,
   Relationship,
 } from "@/types/funeral-claims";
-import { api, toParams } from "./client";
+import { api, toParams } from "@/lib/api";
 
 export const funeralClaimsService = {
   list: (filters: ListFilters) =>

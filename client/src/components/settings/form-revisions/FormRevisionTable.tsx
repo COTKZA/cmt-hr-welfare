@@ -1,5 +1,5 @@
 import DataTable from "@/components/common/DataTable";
-import { formatDate } from "@/lib/date";
+import { formatDate } from "@/utils/date";
 import type { FormRevision } from "@/types/form-revisions";
 
 export default function FormRevisionTable({

@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import DataTable from "@/components/common/DataTable";
 import StatusBadge from "@/components/common/StatusBadge";
-import { formatDate } from "@/lib/date";
+import { formatDate } from "@/utils/date";
 import type { Employee } from "@/types/employees";
 
 export default function EmployeeTable({

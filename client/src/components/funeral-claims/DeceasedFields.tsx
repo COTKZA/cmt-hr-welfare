@@ -9,7 +9,7 @@ import EmployeeSelect from "@/components/common/EmployeeSelect";
 import FormField from "@/components/common/FormField";
 import Select from "@/components/common/Select";
 import { useRelationships } from "@/hooks/useFuneralClaims";
-import { required } from "@/lib/form";
+import { required } from "@/utils/form";
 import { SELF } from "@/types/funeral-claims";
 import type { ClaimFormValues } from "./claim-form";
 

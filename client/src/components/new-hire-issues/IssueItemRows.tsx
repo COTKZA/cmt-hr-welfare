@@ -9,7 +9,7 @@ import Button from "@/components/common/Button";
 import FormField from "@/components/common/FormField";
 import IconButton from "@/components/common/IconButton";
 import Select from "@/components/common/Select";
-import { formatMoney } from "@/lib/money";
+import { formatMoney } from "@/utils/money";
 import type { WelfareItem } from "@/types/welfare-items";
 import { emptyRow, type IssueFormValues } from "./issue-form";
 

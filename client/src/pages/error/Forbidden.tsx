@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import EmptyState from "@/components/common/EmptyState";
-import { buttonClass } from "@/lib/button-class";
+import { buttonClass } from "@/utils/button-class";
 
 const Forbidden = () => (
   <EmptyState

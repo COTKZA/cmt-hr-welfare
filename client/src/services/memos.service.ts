@@ -7,7 +7,7 @@ import type {
   MemoResponseInput,
   MemoUpdateInput,
 } from "@/types/memos";
-import { api, toParams } from "./client";
+import { api, toParams } from "@/lib/api";
 
 export const memosService = {
   list: (filters: ListFilters) =>

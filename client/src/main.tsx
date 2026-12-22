@@ -4,7 +4,7 @@ import { RouterProvider } from "react-router/dom";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { signOutLocally } from "@/hooks/useAuth";
 import { queryClient } from "@/lib/query-client";
-import { onUnauthorized } from "@/services/client";
+import { onUnauthorized } from "@/lib/api";
 import router from "./routes/routes";
 import "@/styles/globals.css";
 

@@ -6,10 +6,10 @@ import QueryBoundary from "@/components/common/QueryBoundary";
 import SignatureImage from "@/components/common/SignatureImage";
 import StatusBadge from "@/components/common/StatusBadge";
 import { useSickVisit } from "@/hooks/useSickVisits";
-import { buttonClass } from "@/lib/button-class";
-import { formatDate, formatDateTime } from "@/lib/date";
-import { formatMoney } from "@/lib/money";
-import { sickVisitStatus } from "@/lib/status";
+import { buttonClass } from "@/utils/button-class";
+import { formatDate, formatDateTime } from "@/utils/date";
+import { formatMoney } from "@/utils/money";
+import { sickVisitStatus } from "@/utils/status";
 import type { SickVisit } from "@/types/sick-visits";
 
 function details(visit: SickVisit) {

@@ -1,4 +1,4 @@
-import { formatMoney, formatNumber } from "@/lib/money";
+import { formatMoney, formatNumber } from "@/utils/money";
 import type { DashboardData } from "@/types/dashboard";
 
 export default function SummaryCards({

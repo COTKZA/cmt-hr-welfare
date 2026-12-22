@@ -4,7 +4,7 @@ import type {
   EmployeeInput,
   WelfareHistoryEntry,
 } from "@/types/employees";
-import { api, toParams } from "./client";
+import { api, toParams } from "@/lib/api";
 
 export const employeesService = {
   list: (filters: ListFilters) =>

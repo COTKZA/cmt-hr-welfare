@@ -3,8 +3,8 @@ import QueryBoundary from "@/components/common/QueryBoundary";
 import PrintLayout from "@/components/print/PrintLayout";
 import PrintSignature from "@/components/print/PrintSignature";
 import { useSickVisitPrint } from "@/hooks/useSickVisits";
-import { formatDate, today } from "@/lib/date";
-import { formatMoney } from "@/lib/money";
+import { formatDate, today } from "@/utils/date";
+import { formatMoney } from "@/utils/money";
 
 /** FR-WL-007 ตามช่วงวันที่เยี่ยม */
 const PrintSickVisits = () => {

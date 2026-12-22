@@ -4,9 +4,9 @@ import DescriptionList from "@/components/common/DescriptionList";
 import ErrorMessage from "@/components/common/ErrorMessage";
 import FormField from "@/components/common/FormField";
 import { useBenefitEstimate } from "@/hooks/useFuneralClaims";
-import { formatDate, formatMonths } from "@/lib/date";
-import { required } from "@/lib/form";
-import { formatMoney } from "@/lib/money";
+import { formatDate, formatMonths } from "@/utils/date";
+import { required } from "@/utils/form";
+import { formatMoney } from "@/utils/money";
 import { SELF } from "@/types/funeral-claims";
 import type { ClaimFormValues } from "./claim-form";
 

@@ -1,8 +1,8 @@
 import DataTable from "@/components/common/DataTable";
 import DescriptionList from "@/components/common/DescriptionList";
 import SignatureImage from "@/components/common/SignatureImage";
-import { formatDate, formatDateTime } from "@/lib/date";
-import { formatMoney } from "@/lib/money";
+import { formatDate, formatDateTime } from "@/utils/date";
+import { formatMoney } from "@/utils/money";
 import type { NewHireIssue } from "@/types/new-hire-issues";
 
 export default function NewHireIssueInfo({ issue }: { issue: NewHireIssue }) {

@@ -5,7 +5,7 @@ import FormModal from "@/components/common/FormModal";
 import Select from "@/components/common/Select";
 import { useSaveEmployee } from "@/hooks/useEmployees";
 import { useUnitOptions } from "@/hooks/useOrganization";
-import { emptyToNull, required } from "@/lib/form";
+import { emptyToNull, required } from "@/utils/form";
 import type { Employee } from "@/types/employees";
 
 interface FormValues {

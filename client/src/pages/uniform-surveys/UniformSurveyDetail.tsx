@@ -22,9 +22,9 @@ import {
   useUniformSurvey,
 } from "@/hooks/useUniformSurveys";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
-import { buttonClass } from "@/lib/button-class";
-import { formatDate, formatMonths } from "@/lib/date";
-import { formatNumber } from "@/lib/money";
+import { buttonClass } from "@/utils/button-class";
+import { formatDate, formatMonths } from "@/utils/date";
+import { formatNumber } from "@/utils/money";
 import type { EligibleEmployee, UniformSurvey } from "@/types/uniform-surveys";
 
 const EmployeesTab = ({ survey }: { survey: UniformSurvey }) => {

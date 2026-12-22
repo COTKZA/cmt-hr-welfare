@@ -3,8 +3,8 @@ import DateInput from "@/components/common/DateInput";
 import FormField from "@/components/common/FormField";
 import FormModal from "@/components/common/FormModal";
 import { useSaveUniformSurvey } from "@/hooks/useUniformSurveys";
-import { currentYearBe } from "@/lib/date";
-import { required } from "@/lib/form";
+import { currentYearBe } from "@/utils/date";
+import { required } from "@/utils/form";
 import type {
   UniformSurvey,
   UniformSurveyInput,

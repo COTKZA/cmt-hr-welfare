@@ -4,7 +4,7 @@ import type {
   NewHireIssueInput,
   NewHirePrint,
 } from "@/types/new-hire-issues";
-import { api, toParams } from "./client";
+import { api, toParams } from "@/lib/api";
 
 export const newHireIssuesService = {
   list: (filters: ListFilters) =>

@@ -1,6 +1,6 @@
 import { AxiosError } from "axios";
 import type { ChangePasswordInput, SignInInput, User } from "@/types/auth";
-import { api } from "./client";
+import { api } from "@/lib/api";
 
 export const authService = {
   signIn: (input: SignInInput) =>

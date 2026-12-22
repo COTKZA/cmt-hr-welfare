@@ -1,5 +1,5 @@
 import DescriptionList from "@/components/common/DescriptionList";
-import { formatDate } from "@/lib/date";
+import { formatDate } from "@/utils/date";
 import type { Employee } from "@/types/employees";
 
 export default function EmployeeProfile({ employee }: { employee: Employee }) {

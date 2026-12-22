@@ -2,7 +2,7 @@ import FilterSelect from "@/components/common/FilterSelect";
 import SearchInput from "@/components/common/SearchInput";
 import YearFilter from "@/components/common/YearFilter";
 import { useUnits } from "@/hooks/useOrganization";
-import { memoStatus, toOptions } from "@/lib/status";
+import { memoStatus, toOptions } from "@/utils/status";
 
 type Key = "q" | "yearBe" | "departmentId" | "status";
 

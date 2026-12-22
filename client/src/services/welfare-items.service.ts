@@ -3,7 +3,7 @@ import type {
   WelfareItem,
   WelfareItemInput,
 } from "@/types/welfare-items";
-import { api } from "./client";
+import { api } from "@/lib/api";
 
 export const welfareItemsService = {
   list: () => api.get<WelfareItem[]>("/api/welfare-items").then((r) => r.data),

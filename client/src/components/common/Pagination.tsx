@@ -1,4 +1,4 @@
-import { formatNumber } from "@/lib/money";
+import { formatNumber } from "@/utils/money";
 import Button from "./Button";
 
 interface Props {

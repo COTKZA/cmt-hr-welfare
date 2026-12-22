@@ -1,4 +1,4 @@
-import { errorMessage } from "@/services/client";
+import { errorMessage } from "@/lib/api";
 
 export default function ErrorMessage({ error }: { error: unknown }) {
   if (!error) return null;

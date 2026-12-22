@@ -3,9 +3,9 @@ import { Link } from "react-router";
 import DataTable from "@/components/common/DataTable";
 import IconButton from "@/components/common/IconButton";
 import StatusBadge from "@/components/common/StatusBadge";
-import { formatDate } from "@/lib/date";
-import { formatMoney } from "@/lib/money";
-import { funeralClaimStatus } from "@/lib/status";
+import { formatDate } from "@/utils/date";
+import { formatMoney } from "@/utils/money";
+import { funeralClaimStatus } from "@/utils/status";
 import type { FuneralClaim } from "@/types/funeral-claims";
 
 interface Props {

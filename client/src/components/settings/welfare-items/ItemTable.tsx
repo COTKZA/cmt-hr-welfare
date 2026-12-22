@@ -2,8 +2,8 @@ import { Pencil, Tags } from "lucide-react";
 import DataTable, { type Column } from "@/components/common/DataTable";
 import IconButton from "@/components/common/IconButton";
 import StatusBadge from "@/components/common/StatusBadge";
-import { formatMoney } from "@/lib/money";
-import { activeStatus } from "@/lib/status";
+import { formatMoney } from "@/utils/money";
+import { activeStatus } from "@/utils/status";
 import type { WelfareItem } from "@/types/welfare-items";
 
 interface Props {

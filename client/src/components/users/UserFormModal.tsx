@@ -3,8 +3,8 @@ import FormField from "@/components/common/FormField";
 import FormModal from "@/components/common/FormModal";
 import Select from "@/components/common/Select";
 import { useSaveUser } from "@/hooks/useUsers";
-import { passwordRule, required } from "@/lib/form";
-import { roleLabels } from "@/lib/status";
+import { passwordRule, required } from "@/utils/form";
+import { roleLabels } from "@/utils/status";
 import type { User, UserInput } from "@/types/auth";
 
 const roleOptions = Object.entries(roleLabels).map(([value, label]) => ({
