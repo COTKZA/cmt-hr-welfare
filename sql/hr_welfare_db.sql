@@ -92,12 +92,28 @@ CREATE TABLE users (
   id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   username       VARCHAR(50)  NOT NULL COMMENT 'ชื่อผู้ใช้ (ไม่แยกตัวพิมพ์เล็ก/ใหญ่)',
   password_hash  VARCHAR(255) NOT NULL COMMENT 'ค่า hash จาก bcrypt/argon2 เท่านั้น ห้ามเก็บรหัสผ่านจริง',
+  full_name      VARCHAR(200) NOT NULL COMMENT 'ชื่อ-สกุล ใช้แสดงเป็นผู้ลงชื่อในเอกสาร',
   role           ENUM('admin','hr','ceo') NOT NULL COMMENT 'สิทธิการใช้งาน',
   created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_users_username (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
   COMMENT='ผู้ใช้งานระบบ';
+
+CREATE TABLE sessions (
+  id              VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT 'ค่า SHA-256 ของรหัสใน cookie ไม่เก็บรหัสจริง (แยกตัวพิมพ์เล็ก/ใหญ่)',
+  user_id         INT UNSIGNED NOT NULL COMMENT 'ผู้ใช้ที่ login',
+  created_at      DATETIME(3)  NOT NULL COMMENT 'เวลาที่ login (UTC)',
+  expires_at      DATETIME(3)  NOT NULL COMMENT 'เวลาหมดอายุ (UTC)',
+  last_active_at  DATETIME(3)  NOT NULL COMMENT 'เวลาที่ใช้งานล่าสุด (UTC)',
+  mfa             ENUM('pending','verified') NULL COMMENT 'สถานะการยืนยันตัวตนขั้นที่ 2 (NULL = ไม่ใช้)',
+  metadata        JSON         NULL COMMENT 'ข้อมูลประกอบ เช่น อุปกรณ์ที่ใช้ login',
+  PRIMARY KEY (id),
+  KEY ix_sessions_user (user_id),
+  KEY ix_sessions_expires (expires_at),
+  CONSTRAINT fk_sessions_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+  COMMENT='การ login ที่ยังใช้งานอยู่ (cookie session)';
 
 -- =====================================================================
 --  2. FR-GA-004  General Memorandum
@@ -126,10 +142,10 @@ CREATE TABLE memos (
   return_item       VARCHAR(200) NULL COMMENT 'สิ่งที่ให้ส่งคืน',
   req_inform        BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'แจ้งให้ผู้ที่เกี่ยวข้องทราบ',
   inform_by_at      DATETIME     NULL COMMENT 'ให้แจ้งภายในวันที่/เวลา',
-  prepared_by       INT UNSIGNED NOT NULL COMMENT 'ผู้จัดเตรียมเอกสาร',
-  reviewed_by       INT UNSIGNED NULL COMMENT 'ผู้ทบทวนเอกสาร',
+  prepared_by       INT UNSIGNED NOT NULL COMMENT 'ผู้จัดเตรียมเอกสาร (users.id)',
+  reviewed_by       INT UNSIGNED NULL COMMENT 'ผู้ทบทวนเอกสาร (users.id)',
   reviewed_at       DATETIME     NULL,
-  approved_by       INT UNSIGNED NULL COMMENT 'ผู้อนุมัติเอกสาร',
+  approved_by       INT UNSIGNED NULL COMMENT 'ผู้อนุมัติเอกสาร (users.id)',
   approved_at       DATETIME     NULL,
   created_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -139,9 +155,9 @@ CREATE TABLE memos (
   KEY ix_memos_reviewed (reviewed_by),
   KEY ix_memos_approved (approved_by),
   CONSTRAINT fk_memos_department FOREIGN KEY (department_id) REFERENCES departments (id),
-  CONSTRAINT fk_memos_prepared   FOREIGN KEY (prepared_by)   REFERENCES employees (id),
-  CONSTRAINT fk_memos_reviewed   FOREIGN KEY (reviewed_by)   REFERENCES employees (id),
-  CONSTRAINT fk_memos_approved   FOREIGN KEY (approved_by)   REFERENCES employees (id),
+  CONSTRAINT fk_memos_prepared   FOREIGN KEY (prepared_by)   REFERENCES users (id),
+  CONSTRAINT fk_memos_reviewed   FOREIGN KEY (reviewed_by)   REFERENCES users (id),
+  CONSTRAINT fk_memos_approved   FOREIGN KEY (approved_by)   REFERENCES users (id),
   CONSTRAINT ck_memos_year    CHECK (memo_year_be BETWEEN 2500 AND 2700),
   CONSTRAINT ck_memos_urgency CHECK (urgency <> 'OTHER' OR urgency_other IS NOT NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
@@ -158,10 +174,10 @@ CREATE TABLE memo_responses (
   via_other          VARCHAR(200) NULL COMMENT 'ช่องทางอื่นๆ (ระบุ)',
   informed_at        DATETIME     NULL COMMENT 'แจ้งเมื่อวันที่/เวลา',
   other_note         VARCHAR(1000) NULL COMMENT 'อื่นๆ (ระบุ)',
-  handled_by         INT UNSIGNED NOT NULL COMMENT 'ผู้แจ้ง/ผู้ดำเนินการ',
+  handled_by         INT UNSIGNED NOT NULL COMMENT 'ผู้แจ้ง/ผู้ดำเนินการ (employees.id เพราะอาจไม่มีบัญชีผู้ใช้)',
   handled_position_id INT UNSIGNED NULL COMMENT 'ตำแหน่งผู้ดำเนินการ ณ วันที่ลงชื่อ',
   handled_date       DATE         NOT NULL,
-  closed_by          INT UNSIGNED NULL COMMENT 'ผู้ตรวจสอบและอนุมัติปิด',
+  closed_by          INT UNSIGNED NULL COMMENT 'ผู้ตรวจสอบและอนุมัติปิด (users.id)',
   closed_position_id INT UNSIGNED NULL COMMENT 'ตำแหน่งผู้อนุมัติปิด ณ วันที่ลงชื่อ',
   closed_date        DATE         NULL,
   PRIMARY KEY (id),
@@ -172,7 +188,7 @@ CREATE TABLE memo_responses (
   KEY ix_memo_responses_cpos (closed_position_id),
   CONSTRAINT fk_memo_responses_memo    FOREIGN KEY (memo_id)    REFERENCES memos (id) ON DELETE CASCADE,
   CONSTRAINT fk_memo_responses_handled FOREIGN KEY (handled_by) REFERENCES employees (id),
-  CONSTRAINT fk_memo_responses_closed  FOREIGN KEY (closed_by)  REFERENCES employees (id),
+  CONSTRAINT fk_memo_responses_closed  FOREIGN KEY (closed_by)  REFERENCES users (id),
   CONSTRAINT fk_memo_responses_hpos    FOREIGN KEY (handled_position_id) REFERENCES positions (id),
   CONSTRAINT fk_memo_responses_cpos    FOREIGN KEY (closed_position_id)  REFERENCES positions (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
@@ -190,7 +206,7 @@ CREATE TABLE sick_visits (
   visit_cost         DECIMAL(10,2) NOT NULL COMMENT 'ค่าใช้จ่ายในการเยี่ยมไข้ (บาท)',
   illness_cause      VARCHAR(500) NOT NULL COMMENT 'สาเหตุการเจ็บป่วย (ข้อมูลสุขภาพ ควรจำกัดสิทธิ์)',
   approved_date      DATE         NULL COMMENT 'วันที่อนุมัติ (หัวแบบฟอร์ม)',
-  approved_by        INT UNSIGNED NULL,
+  approved_by        INT UNSIGNED NULL COMMENT 'ผู้อนุมัติ (users.id)',
   received_by_name   VARCHAR(200) NULL COMMENT 'ผู้ลงชื่อรับของเยี่ยมไข้ (อาจเป็นญาติ)',
   received_at        DATETIME     NULL,
   signature_path     VARCHAR(255) NULL COMMENT 'ที่เก็บไฟล์ลายเซ็น',
@@ -205,7 +221,7 @@ CREATE TABLE sick_visits (
   KEY ix_sick_visits_memo (memo_id),
   CONSTRAINT fk_sick_visits_employee   FOREIGN KEY (employee_id)   REFERENCES employees (id),
   CONSTRAINT fk_sick_visits_department FOREIGN KEY (department_id) REFERENCES departments (id),
-  CONSTRAINT fk_sick_visits_approved   FOREIGN KEY (approved_by)   REFERENCES employees (id),
+  CONSTRAINT fk_sick_visits_approved   FOREIGN KEY (approved_by)   REFERENCES users (id),
   CONSTRAINT fk_sick_visits_memo       FOREIGN KEY (memo_id)       REFERENCES memos (id),
   CONSTRAINT ck_sick_visits_cost CHECK (visit_cost >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
@@ -423,14 +439,14 @@ SELECT m.id AS memo_id,
        CONCAT(d.code, '-', m.memo_year_be, '-', LPAD(m.seq_no, 3, '0')) AS memo_no,
        d.name_th AS department_name,
        m.to_text, m.cc_text, m.subject, m.urgency, m.urgency_other, m.body,
-       CONCAT(p.first_name, ' ', p.last_name) AS prepared_by_name,
-       CONCAT(r.first_name, ' ', r.last_name) AS reviewed_by_name,
-       CONCAT(a.first_name, ' ', a.last_name) AS approved_by_name
+       p.full_name AS prepared_by_name,
+       r.full_name AS reviewed_by_name,
+       a.full_name AS approved_by_name
 FROM memos m
 JOIN departments d    ON d.id = m.department_id
-JOIN employees p      ON p.id = m.prepared_by
-LEFT JOIN employees r ON r.id = m.reviewed_by
-LEFT JOIN employees a ON a.id = m.approved_by;
+JOIN users p          ON p.id = m.prepared_by
+LEFT JOIN users r     ON r.id = m.reviewed_by
+LEFT JOIN users a     ON a.id = m.approved_by;
 
 CREATE VIEW v_fr_wl_002 AS
 SELECT c.claim_year_be, c.seq_no, c.notified_date,

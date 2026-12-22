@@ -1,0 +1,397 @@
+# โครงสร้างโปรเจกต์: ระบบสวัสดิการพนักงาน (cmt-hr-welfare)
+
+> สถานะ: **ร่างเพื่อตรวจก่อนเริ่มสร้าง** ยังไม่ได้สร้างโฟลเดอร์ ย้ายไฟล์ หรือเขียนโค้ดใด ๆ
+> อ้างอิงจาก: `sql/hr_welfare_db.sql` (21 ตาราง 6 view), `Design.md`, โค้ดปัจจุบันใน `client/` และ `server/`, skill ใน `server/.claude/skills`, `docs_hr/CMT_HR_Welfare_Analysis.md`
+
+## 1. ภาพรวม
+
+| ส่วน | ใช้อะไร (ติดตั้งแล้ว) | หน้าที่ |
+|---|---|---|
+| `client/` | React 19, Vite, React Router 8, TanStack Query, React Hook Form, Tailwind 4, axios | หน้าจอทั้งหมด |
+| `server/` | NestJS 12 (ESM), Prisma 7 + adapter MariaDB, class-validator | API ที่ `/api/...` และกฎธุรกิจ |
+| `sql/` | MySQL 8 ฐานข้อมูล `cotk_welfare` | โครงสร้างตารางตัวจริง แก้ที่นี่ก่อนแล้วจึง `prisma db pull` |
+
+มีทั้งหมด **21 หน้าหลัก + 5 หน้าพิมพ์ + 2 หน้าข้อผิดพลาด** และ **25 popup**
+
+## 2. กติกา: เมื่อไรใช้ page เมื่อไรใช้ popup
+
+| ใช้ | เมื่อ |
+|---|---|
+| **Page to page** (มี URL ของตัวเอง) | เป็นรายการหลักของเมนู / ฟอร์มยาวหรือมีรายการย่อยหลายแถว / เป็นเอกสารที่ต้องเปิดซ้ำ ส่งลิงก์ หรือกด Back ได้ |
+| **Popup** (อยู่หน้าเดิม ไม่เปลี่ยน URL) | ฟอร์มสั้นกรอกจบในครั้งเดียว / ลงชื่อรับของ / อนุมัติ / ยืนยันก่อนลบ |
+| **แท็บใหม่** | หน้าพิมพ์แบบฟอร์ม เพื่อไม่ให้หลุดจากงานที่ทำค้างอยู่ |
+
+- ไม่เปิด popup ซ้อน popup การเลือกพนักงานในฟอร์มใช้ช่องค้นหา (`EmployeeSelect`) ไม่ใช่ popup
+- ถ้าปิด popup หรือออกจากหน้าฟอร์มทั้งที่กรอกค้างไว้ ต้องเตือนก่อน
+
+## 3. หน้าทั้งหมด
+
+### 3.1 เข้าสู่ระบบและหน้าแรก
+
+| หน้า | URL | ไฟล์ใน `page/` | ไปต่อแบบ page | popup ในหน้านี้ |
+|---|---|---|---|---|
+| เข้าสู่ระบบ | `/login` | `auth/Login.tsx` (มีแล้ว) | สำเร็จแล้วไป `/` | ไม่มี |
+| Dashboard | `/` | `dashboard/Dashboard.tsx` | กดรายการค้างแล้วไปหน้าของงานนั้น | ไม่มี |
+
+ตอนนี้ `/` คือหน้า Login จะย้ายไป `/login` แล้วให้ `/` เป็น Dashboard
+
+### 3.2 พนักงาน
+
+| หน้า | URL | ไฟล์ใน `page/` | ไปต่อแบบ page | popup ในหน้านี้ |
+|---|---|---|---|---|
+| รายชื่อพนักงาน | `/employees` | `employees/EmployeeList.tsx` | กดแถวไปหน้ารายละเอียด | เพิ่ม/แก้ไขพนักงาน |
+| รายละเอียดพนักงาน + ประวัติสวัสดิการที่เคยได้ | `/employees/:id` | `employees/EmployeeDetail.tsx` | กดประวัติไปเอกสารนั้น | แก้ไขพนักงาน, บันทึกพ้นสภาพ |
+
+ไม่มีปุ่มลบพนักงาน เพราะเอกสารเก่าอ้างถึงอยู่ ใช้ "วันพ้นสภาพ" แทน
+
+### 3.3 ฌาปนกิจและเงินช่วยเหลือ (FR-WL-002)
+
+| หน้า | URL | ไฟล์ใน `page/` | ไปต่อแบบ page | popup ในหน้านี้ |
+|---|---|---|---|---|
+| ทะเบียนรายปี | `/funeral-claims` | `funeral-claims/FuneralClaimList.tsx` | สร้าง, รายละเอียด, พิมพ์ (แท็บใหม่) | ยืนยันลบ |
+| สร้าง / แก้ไข | `/funeral-claims/new`, `/funeral-claims/:id/edit` | `funeral-claims/FuneralClaimForm.tsx` | บันทึกแล้วไปรายละเอียด | ไม่มี |
+| รายละเอียด | `/funeral-claims/:id` | `funeral-claims/FuneralClaimDetail.tsx` | แก้ไข | สรุปเงินสวัสดิการ, ยืนยันลบ |
+
+ฟอร์มเป็น page เพราะช่องเปลี่ยนตามความสัมพันธ์ (พนักงานเสียชีวิตเองต้องกรอกชื่อผู้แจ้ง) และต้องแสดงอายุงานกับอัตราเงินขณะกรอก
+
+### 3.4 เยี่ยมไข้ (FR-WL-007)
+
+| หน้า | URL | ไฟล์ใน `page/` | ไปต่อแบบ page | popup ในหน้านี้ |
+|---|---|---|---|---|
+| รายการเยี่ยมไข้ | `/sick-visits` | `sick-visits/SickVisitList.tsx` | สร้าง Memo รายงาน (`/memos/new?sickVisitId=`), พิมพ์ (แท็บใหม่) | เพิ่ม/แก้ไข, ดูรายละเอียด, อนุมัติ, ลงชื่อรับของ, ผูกกับ Memo ที่มีอยู่, ยืนยันลบ |
+
+ใช้หน้าเดียว เพราะกรอกจริงเพียง 4 ช่อง คือ พนักงาน วันที่ ค่าใช้จ่าย สาเหตุ (แผนกดึงให้อัตโนมัติ)
+
+### 3.5 สวัสดิการพนักงานเริ่มงานใหม่ (FR-WL-003)
+
+| หน้า | URL | ไฟล์ใน `page/` | ไปต่อแบบ page | popup ในหน้านี้ |
+|---|---|---|---|---|
+| รายการเบิก | `/new-hire-issues` | `new-hire-issues/NewHireIssueList.tsx` | สร้าง, รายละเอียด, พิมพ์ (แท็บใหม่) | ลงชื่อรับของ, ยืนยันลบ |
+| สร้าง / แก้ไข | `/new-hire-issues/new`, `/new-hire-issues/:id/edit` | `new-hire-issues/NewHireIssueForm.tsx` | บันทึกแล้วไปรายละเอียด | ไม่มี |
+| รายละเอียด | `/new-hire-issues/:id` | `new-hire-issues/NewHireIssueDetail.tsx` | แก้ไข | ลงชื่อรับของ, ยืนยันลบ |
+
+ฟอร์มเป็น page เพราะมีหลายรายการ (เสื้อหลายแบบ + กระบอกน้ำ) เพิ่มแถวในหน้าได้เลย พนักงาน 1 คนเบิกได้ครั้งเดียวตามฐานข้อมูล
+
+### 3.6 เสื้อฟอร์มประจำปี (FR-WL-011)
+
+| หน้า | URL | ไฟล์ใน `page/` | ไปต่อแบบ page | popup ในหน้านี้ |
+|---|---|---|---|---|
+| รอบสำรวจ | `/uniform-surveys` | `uniform-surveys/UniformSurveyList.tsx` | กดปีไปหน้าของรอบนั้น | สร้าง/แก้ไขรอบ |
+| ผู้มีสิทธิและคำตอบ | `/uniform-surveys/:id` | `uniform-surveys/UniformSurveyDetail.tsx` | พิมพ์ (แท็บใหม่) | เลือกแบบ+ไซซ์เสื้อ, ลงชื่อรับเสื้อ, ยืนยันลบคำตอบ |
+
+- หน้าผู้มีสิทธิมี 2 แท็บในหน้าเดียว: **รายชื่อ** และ **สรุปยอดสั่งตามแบบ × ไซซ์**
+- HR กรอกแทนพนักงาน เพราะระบบมีเฉพาะผู้ใช้ admin, hr, ceo
+- popup เลือกเสื้อแสดง 4 แบบตามฟอร์ม: โปโล กีฬา เชิ้ตชาย เชิ้ตหญิง พร้อมตัวนับ "เลือกแล้ว 1/2 ตัว"
+
+### 3.7 บันทึกข้อความ (FR-GA-004)
+
+| หน้า | URL | ไฟล์ใน `page/` | ไปต่อแบบ page | popup ในหน้านี้ |
+|---|---|---|---|---|
+| รายการ Memo | `/memos` | `memos/MemoList.tsx` | สร้าง, รายละเอียด | ยืนยันลบ |
+| สร้าง / แก้ไข | `/memos/new`, `/memos/:id/edit` | `memos/MemoForm.tsx` | บันทึกแล้วไปรายละเอียด | ไม่มี |
+| รายละเอียด (ส่วนที่ 1 + คำตอบส่วนที่ 2) | `/memos/:id` | `memos/MemoDetail.tsx` | แก้ไข, พิมพ์ (แท็บใหม่) | ทบทวน/อนุมัติ, บันทึกการตอบกลับ, ปิดเรื่อง, ยืนยันลบ |
+
+### 3.8 ผู้ใช้งานและตั้งค่า
+
+| หน้า | URL | ไฟล์ใน `page/` | popup ในหน้านี้ |
+|---|---|---|---|
+| ผู้ใช้งาน | `/users` | `users/UserList.tsx` | เพิ่ม/แก้ไขผู้ใช้, ตั้งรหัสผ่านใหม่, ยืนยันลบ |
+| องค์กร (แท็บ: บริษัท แผนก ตำแหน่ง) | `/settings/organization` | `settings/OrganizationSettings.tsx` | ฟอร์มบริษัท, แผนก, ตำแหน่ง |
+| แบบเสื้อ ไซซ์ และราคา | `/settings/welfare-items` | `settings/WelfareItemSettings.tsx` | ฟอร์มสิ่งของ, กำหนดราคาต่อไซซ์ |
+| ความสัมพันธ์และอัตราเงินฌาปนกิจ | `/settings/funeral-rates` | `settings/FuneralRateSettings.tsx` | ฟอร์มความสัมพันธ์, ฟอร์มอัตราเงิน |
+| ทะเบียนแบบฟอร์ม (ข้อความท้ายกระดาษ) | `/settings/form-revisions` | `settings/FormRevisionSettings.tsx` | เพิ่มครั้งที่แก้ไข |
+
+ข้อมูลหลักไม่ลบ ใช้เปิด/ปิด `is_active` แทน
+
+popup เพิ่ม/แก้ไขผู้ใช้มีช่องชื่อ-สกุล (`users.full_name`) ใช้แสดงเป็นผู้ลงชื่อในเอกสาร ผู้ใช้ที่เคยลงชื่อในเอกสารแล้วลบไม่ได้
+
+### 3.9 หน้าพิมพ์และหน้าข้อผิดพลาด
+
+| หน้า | URL | ไฟล์ใน `page/` | ข้อมูลจาก view |
+|---|---|---|---|
+| FR-WL-002 รายปี | `/print/funeral-claims?year=` | `print/PrintFuneralClaims.tsx` | `v_fr_wl_002` |
+| FR-WL-003 ตามวันที่ | `/print/new-hire-issues?date=` | `print/PrintNewHireIssues.tsx` | `v_fr_wl_003` |
+| FR-WL-007 ตามช่วงวันที่ | `/print/sick-visits?from=&to=` | `print/PrintSickVisits.tsx` | `v_fr_wl_007` |
+| FR-WL-011 ตามปีและแผนก | `/print/uniform-surveys/:id?departmentId=` | `print/PrintUniformSurvey.tsx` | `v_fr_wl_011` |
+| FR-GA-004 รายใบ | `/print/memos/:id` | `print/PrintMemo.tsx` | `v_fr_ga_004` + `memos`, `memo_responses` |
+| ไม่มีสิทธิ์ / ไม่พบหน้า | `/forbidden`, `*` | `error/Forbidden.tsx`, `error/NotFound.tsx` | ไม่มี |
+
+## 4. สิทธิ์การใช้งาน
+
+แถวที่มี * ยังไม่มีใน `Design.md` จึงเป็นข้อเสนอ
+
+| เมนู | admin | hr | ceo |
+|---|---|---|---|
+| Dashboard | ดู | ดู | ดู |
+| พนักงาน | จัดการ | จัดการ | ดู |
+| ฌาปนกิจ | จัดการ | จัดการ | ดู |
+| เยี่ยมไข้ * | จัดการ | จัดการ | ดู ยกเว้นสาเหตุการเจ็บป่วย |
+| พนักงานเริ่มงานใหม่ * | จัดการ | จัดการ | ดู |
+| เสื้อฟอร์มประจำปี | จัดการ | จัดการ | ดู |
+| บันทึกข้อความ | จัดการ | สร้าง/แก้ไข | ดู/อนุมัติ |
+| ผู้ใช้งาน | จัดการ | ไม่เห็น | ไม่เห็น |
+| ตั้งค่า * | จัดการ | ดู | ไม่เห็น |
+
+ต้องตรวจสิทธิ์ที่ server เสมอ การซ่อนเมนูฝั่ง client เป็นเพียงความสะดวก ช่องสาเหตุการเจ็บป่วยต้องไม่ส่งออกจาก API เลยเมื่อผู้เรียกเป็น ceo
+
+## 5. สถานะของเอกสาร
+
+ฐานข้อมูลไม่มีคอลัมน์สถานะ จึงคำนวณจากช่องที่มีอยู่ ที่ฝั่ง server ที่เดียว
+
+| เอกสาร | ลำดับสถานะ |
+|---|---|
+| ฌาปนกิจ | รอสรุปเงิน (`benefit_amount` ว่าง) → สรุปแล้ว |
+| เยี่ยมไข้ | รออนุมัติ (`approved_date` ว่าง) → รอรับของ (`received_at` ว่าง) → รับแล้ว |
+| พนักงานเริ่มงานใหม่ | รอรับของ (`received_at` ว่าง) → รับแล้ว |
+| คำตอบเสื้อฟอร์ม | ยังไม่ตอบ → ตอบแล้ว (`responded_date`) → รับเสื้อแล้ว (`received_at`) |
+| Memo | รอทบทวน (`reviewed_at` ว่าง) → รออนุมัติ (`approved_at` ว่าง) → อนุมัติแล้ว |
+| คำตอบ Memo | รอปิดเรื่อง (`closed_date` ว่าง) → ปิดแล้ว |
+
+ข้อเสนอ: เอกสารที่อนุมัติหรือลงชื่อรับแล้ว แก้ไขและลบไม่ได้
+
+## 6. โครงสร้าง client
+
+หลัก: ชื่อโฟลเดอร์ใน `page/` กับ `components/` **ตรงกันทุกหน้า** ของหน้าไหนเก็บในโฟลเดอร์หน้านั้น
+
+```text
+client/src/
+├── main.tsx
+├── routes/
+│   ├── routes.tsx                  รวมทุกเส้นทาง (มีแล้ว)
+│   └── RequireRole.tsx             ยังไม่ login ไป /login, ไม่มีสิทธิ์ไป /forbidden
+│
+├── page/                           1 ไฟล์ = 1 หน้า มีหน้าที่ประกอบ components เท่านั้น
+│   ├── auth/Login.tsx              (มีแล้ว)
+│   ├── dashboard/Dashboard.tsx
+│   ├── employees/                  EmployeeList, EmployeeDetail
+│   ├── funeral-claims/             FuneralClaimList, FuneralClaimForm, FuneralClaimDetail
+│   ├── sick-visits/                SickVisitList
+│   ├── new-hire-issues/            NewHireIssueList, NewHireIssueForm, NewHireIssueDetail
+│   ├── uniform-surveys/            UniformSurveyList, UniformSurveyDetail
+│   ├── memos/                      MemoList, MemoForm, MemoDetail
+│   ├── users/                      UserList
+│   ├── settings/                   OrganizationSettings, WelfareItemSettings,
+│   │                               FuneralRateSettings, FormRevisionSettings
+│   ├── print/                      PrintFuneralClaims, PrintNewHireIssues, PrintSickVisits,
+│   │                               PrintUniformSurvey, PrintMemo
+│   └── error/                      Forbidden, NotFound
+│
+├── components/
+│   ├── auth/
+│   │   └── LoginForm.tsx
+│   ├── dashboard/
+│   │   ├── PendingList.tsx
+│   │   └── SummaryCards.tsx
+│   ├── employees/
+│   │   ├── EmployeeTable.tsx
+│   │   ├── EmployeeFilters.tsx
+│   │   ├── EmployeeProfile.tsx
+│   │   ├── WelfareHistory.tsx
+│   │   ├── EmployeeFormModal.tsx         popup
+│   │   └── EndEmploymentModal.tsx        popup
+│   ├── funeral-claims/
+│   │   ├── FuneralClaimTable.tsx
+│   │   ├── FuneralClaimFilters.tsx
+│   │   ├── DeceasedFields.tsx
+│   │   ├── ServicePeriodFields.tsx       อายุงานและอัตราเงิน
+│   │   ├── FuneralClaimInfo.tsx
+│   │   └── BenefitSummaryModal.tsx       popup
+│   ├── sick-visits/
+│   │   ├── SickVisitTable.tsx
+│   │   ├── SickVisitFilters.tsx
+│   │   ├── SickVisitFormModal.tsx        popup
+│   │   ├── SickVisitDetailModal.tsx      popup
+│   │   ├── ApproveSickVisitModal.tsx     popup
+│   │   └── LinkMemoModal.tsx             popup
+│   ├── new-hire-issues/
+│   │   ├── NewHireIssueTable.tsx
+│   │   ├── NewHireIssueFilters.tsx
+│   │   ├── IssueItemRows.tsx             แถวเลือกแบบ ไซซ์ จำนวน ราคา
+│   │   └── NewHireIssueInfo.tsx
+│   ├── uniform-surveys/
+│   │   ├── SurveyTable.tsx
+│   │   ├── EligibleEmployeeTable.tsx
+│   │   ├── OrderSummaryTable.tsx
+│   │   ├── ShirtSizePicker.tsx
+│   │   ├── SurveyFormModal.tsx           popup
+│   │   └── UniformResponseModal.tsx      popup
+│   ├── memos/
+│   │   ├── MemoTable.tsx
+│   │   ├── MemoFilters.tsx
+│   │   ├── UrgencyField.tsx
+│   │   ├── RequestOptionsField.tsx       ช่อง "จึงเรียนมาเพื่อทราบ และ..."
+│   │   ├── MemoInfo.tsx
+│   │   ├── MemoResponseList.tsx
+│   │   ├── MemoSignModal.tsx             popup ใช้ทั้งทบทวนและอนุมัติ
+│   │   ├── MemoResponseModal.tsx         popup
+│   │   └── CloseResponseModal.tsx        popup
+│   ├── users/
+│   │   ├── UserTable.tsx
+│   │   ├── UserFormModal.tsx             popup
+│   │   └── ResetPasswordModal.tsx        popup
+│   ├── settings/
+│   │   ├── organization/                 CompanyFormModal, DepartmentFormModal,
+│   │   │                                 PositionFormModal + ตารางของแต่ละแท็บ
+│   │   ├── welfare-items/                ItemTable, ItemFormModal, VariantPriceModal
+│   │   ├── funeral-rates/                RelationshipFormModal, RateFormModal + ตาราง
+│   │   └── form-revisions/               FormRevisionTable, FormRevisionModal
+│   ├── print/
+│   │   ├── PrintLayout.tsx               ขนาดกระดาษ หัวกระดาษ ปุ่มพิมพ์
+│   │   └── FormFooter.tsx                รหัสฟอร์มและครั้งที่แก้ไขท้ายกระดาษ
+│   ├── layout/
+│   │   ├── AppLayout.tsx
+│   │   ├── Sidebar.tsx
+│   │   ├── TopBar.tsx
+│   │   └── ChangePasswordModal.tsx       popup เปลี่ยนรหัสผ่านของตัวเอง
+│   └── common/                           เฉพาะชิ้นที่ใช้ตั้งแต่ 2 หน้าขึ้นไป
+│       ├── Button.tsx, FormField.tsx, Tabs.tsx, Pagination.tsx
+│       ├── DataTable.tsx, StatusBadge.tsx, EmptyState.tsx
+│       ├── EmployeeSelect.tsx            ค้นหาพนักงาน
+│       ├── DateInput.tsx                 แสดง พ.ศ. ส่งค่าเป็น ค.ศ.
+│       ├── Modal.tsx                     กรอบ popup กลาง ทุก *Modal ใช้ตัวนี้
+│       ├── ConfirmModal.tsx              popup
+│       └── SignatureModal.tsx            popup ใช้ร่วม 3 งาน: เยี่ยมไข้ พนักงานใหม่ เสื้อฟอร์ม
+│
+├── services/                       ต่อ API ของ server 1 ไฟล์ต่อ 1 ระบบ
+│   ├── client.ts                   axios instance: baseURL, withCredentials, จัดการ 401
+│   ├── auth.service.ts             login, logout, ผู้ใช้ปัจจุบัน, เปลี่ยนรหัสผ่าน
+│   ├── dashboard.service.ts
+│   ├── employees.service.ts
+│   ├── funeral-claims.service.ts   รวมความสัมพันธ์และอัตราเงิน
+│   ├── sick-visits.service.ts
+│   ├── new-hire-issues.service.ts
+│   ├── uniform-surveys.service.ts  รวมคำตอบและการรับเสื้อ
+│   ├── memos.service.ts            รวมการตอบกลับ
+│   ├── users.service.ts
+│   ├── organization.service.ts     บริษัท แผนก ตำแหน่ง
+│   ├── welfare-items.service.ts    แบบเสื้อ ไซซ์ ราคา
+│   ├── form-revisions.service.ts
+│   └── files.service.ts            เปิดไฟล์ลายเซ็น
+├── hooks/                          useQuery / useMutation 1 ไฟล์ต่อ 1 ระบบ เช่น useMemos.ts
+│                                   เรียก memos.service.ts
+├── types/                          ชนิดข้อมูลที่ API ส่งกลับ
+├── lib/                            date.ts (พ.ศ./ค.ศ.), money.ts, status.ts
+└── styles/globals.css              Tailwind + token สีและฟอนต์จาก Design.md
+```
+
+กติกาการวางไฟล์
+
+1. ใช้หน้าเดียว → `components/<ชื่อหน้า>/` ใช้ตั้งแต่ 2 หน้า → `components/common/`
+2. โฟลเดอร์หนึ่งห้าม import จากโฟลเดอร์ของอีกหน้า ถ้าต้องใช้ให้ย้ายไป `common/`
+3. ชื่อโฟลเดอร์ kebab-case, ไฟล์ component PascalCase, popup ลงท้ายด้วย `Modal`
+4. การเรียก server ไปทางเดียวเสมอ: `page/` และ `components/` → `hooks/` → `services/` → server มีเฉพาะไฟล์ใน `services/` ที่ใช้ axios ได้ และชื่อไฟล์ตรงกับโฟลเดอร์งานฝั่ง server เช่น `memos.service.ts` คู่กับ `server/src/memos/`
+5. ข้อมูลจาก server เก็บใน TanStack Query ส่วนตัวกรองและเลขหน้าเก็บใน URL เพื่อให้กด Back แล้วอยู่ที่เดิม
+
+ไฟล์ตัวอย่างของ Vite ที่ไม่มีหน้าไหนใช้แล้วและลบได้ตอนเริ่มสร้าง: `App.tsx`, `App.css`, `index.css`, `assets/hero.png`, `assets/react.svg`, `assets/vite.svg`, `public/icons.svg`
+
+## 7. โครงสร้าง server
+
+หลักจาก skill `nestjs-feature`: **1 งาน = 1 โฟลเดอร์** ไม่แยกเป็น `controllers/` `services/` รวม
+
+```text
+server/
+├── prisma/schema.prisma            ได้จาก prisma db pull
+├── src/
+│   ├── main.ts                     (มีแล้ว)
+│   ├── app.setup.ts                prefix /api, ValidationPipe, CORS ใช้ร่วมกับ e2e test
+│   ├── app.module.ts               รวม module เท่านั้น
+│   ├── config/env.ts               ตรวจค่าใน .env ตอนเริ่มระบบ
+│   ├── generated/prisma/           Prisma Client (สร้างอัตโนมัติ ไม่ commit)
+│   ├── prisma/                     prisma.module.ts, prisma.service.ts (มีแล้ว)
+│   ├── common/                     prisma-error.filter.ts, be-year.ts, document-no.ts
+│   │
+│   ├── auth/                       login, logout, ผู้ใช้ปัจจุบัน, เปลี่ยนรหัสผ่าน
+│   │                               session-auth.provider.ts อ่าน cookie แล้วหาผู้ใช้
+│   │                               session.store.ts อ่าน/เขียนตาราง sessions
+│   ├── users/
+│   ├── employees/
+│   ├── organization/               companies, departments, positions
+│   ├── funeral-claims/             รวม relationships และ funeral_benefit_rates
+│   ├── sick-visits/
+│   ├── welfare-items/              sizes, welfare_items, item_variants
+│   ├── new-hire-issues/            รวม new_hire_issue_items
+│   ├── uniform-surveys/            รวม uniform_responses และ uniform_response_items
+│   ├── memos/                      รวม memo_responses
+│   ├── form-revisions/
+│   ├── dashboard/
+│   └── files/                      เก็บและเปิดไฟล์ลายเซ็น (ต้อง login)
+├── test/                           *.e2e-spec.ts
+└── uploads/                        ไฟล์ลายเซ็นตอนพัฒนา (ไม่ commit)
+```
+
+ไฟล์ในแต่ละโฟลเดอร์งาน ตัวอย่าง `memos/`
+
+```text
+memos/
+├── memos.module.ts
+├── memos.controller.ts             รับ HTTP อย่างเดียว
+├── memos.service.ts                กฎธุรกิจ เลขที่เอกสาร สถานะ
+├── memos.repository.ts             คำสั่ง Prisma ทั้งหมด
+├── memos.policy.ts                 สิทธิ์ admin / hr / ceo
+├── memos.mapper.ts                 แปลงแถวในฐานข้อมูลเป็นข้อมูลที่ส่งออก
+├── memos.service.spec.ts
+└── dto/                            create-memo.dto.ts, update-memo.dto.ts,
+                                    sign-memo.dto.ts, create-memo-response.dto.ts, ...
+```
+
+งานเล็กไม่จำเป็นต้องมีครบทุกไฟล์ เช่น `dashboard/` ไม่มี `dto/`
+
+### API หลัก (ทุกตัวขึ้นต้นด้วย `/api`)
+
+| งาน | เส้นทาง |
+|---|---|
+| auth | `POST /auth/sign-in`, `POST /auth/sign-out`, `GET /auth/me`, `PATCH /auth/password` |
+| users | `GET POST /users`, `PATCH DELETE /users/:id`, `POST /users/:id/reset-password` |
+| employees | `GET POST /employees`, `GET PATCH /employees/:id`, `GET /employees/:id/welfare-history` |
+| organization | `GET POST /companies`, `/departments`, `/positions` และ `PATCH .../:id` |
+| funeral-claims | `GET POST /funeral-claims`, `GET PATCH DELETE /funeral-claims/:id`, `POST /funeral-claims/:id/settle`, `GET /funeral-claims/print`, `GET POST /relationships`, `/funeral-rates` และ `PATCH .../:id` |
+| sick-visits | `GET POST /sick-visits`, `GET PATCH DELETE /sick-visits/:id`, `POST /:id/approve`, `POST /:id/receive`, `PATCH /:id/memo`, `GET /sick-visits/print` |
+| welfare-items | `GET POST /welfare-items`, `PATCH /welfare-items/:id`, `PATCH /item-variants/:id`, `GET /sizes` |
+| new-hire-issues | `GET POST /new-hire-issues`, `GET PATCH DELETE /new-hire-issues/:id`, `POST /:id/receive`, `GET /new-hire-issues/print` |
+| uniform-surveys | `GET POST /uniform-surveys`, `GET PATCH /uniform-surveys/:id`, `GET /:id/employees`, `GET /:id/summary`, `PUT DELETE /:id/responses/:employeeId`, `POST /:id/responses/:employeeId/receive`, `GET /:id/print` |
+| memos | `GET POST /memos`, `GET PATCH DELETE /memos/:id`, `POST /:id/review`, `POST /:id/approve`, `POST /:id/responses`, `PATCH /:id/responses/:responseId`, `POST /:id/responses/:responseId/close`, `GET /:id/print` |
+| อื่น ๆ | `GET POST /form-revisions`, `GET /dashboard`, `GET /files/signatures/:name` |
+
+ใน controller ให้ประกาศเส้นทางคงที่ เช่น `print` ก่อน `:id` เสมอ
+
+### กฎที่ server ต้องคุม
+
+- **เลขที่เอกสาร:** ฌาปนกิจนับต่อปี Memo นับต่อแผนกต่อปี (`แผนก-ปี-001`) ออกเลขใน transaction และลองใหม่เมื่อชนค่า UNIQUE
+- **ค่าคัดลอก ณ วันทำรายการ:** แผนก ตำแหน่ง วันเริ่มงาน และราคา server เป็นผู้ใส่ ไม่รับจาก client
+- **การ login:** ใช้ cookie session ของ `@nestjs/authentication` เก็บในตาราง `sessions` ลบผู้ใช้หรือตั้งรหัสผ่านใหม่แล้ว session เดิมต้องใช้ไม่ได้ทันที และใส่ `FRONTEND_URL` ใน `session.trustedOrigins`
+- **HTTPS:** cookie ของ session ส่งผ่าน HTTPS เท่านั้น ยกเว้น `localhost` เครื่อง server จริงจึงต้องมี HTTPS
+- **รหัสผ่าน:** ใช้ `PasswordHasher` (scrypt) ของ package เดียวกัน ข้อความกำกับช่อง `password_hash` ใน SQL ที่เขียนว่า bcrypt/argon2 ต้องแก้ให้ตรงตอนเริ่มสร้าง
+- **ผู้ลงชื่อในเอกสาร:** ผู้จัดเตรียม ผู้ทบทวน ผู้อนุมัติ และผู้ปิดเรื่อง server ใส่ `users.id` ของคนที่ login ไม่รับจาก client และแสดงชื่อจาก `users.full_name` ยกเว้นผู้ดำเนินการในคำตอบ Memo (`handled_by`) ให้เลือกจากพนักงาน เพราะ HR บันทึกแทนหน่วยงานอื่นที่ไม่มีบัญชี ส่วนตำแหน่งของผู้ปิดเรื่องเลือกใน popup
+- **เงินฌาปนกิจ:** กรณีญาติเสียชีวิต เสนอยอดจาก `funeral_benefit_rates` ตามอายุงาน กรณีพนักงานเสียชีวิตเอง (`SELF`) HR กรอกยอดเอง รวมการคำนวณไว้ที่ `funeral-claims.service.ts` ที่เดียว ถ้าภายหลังต้องการคำนวณกรณี `SELF` ให้เพิ่มคอลัมน์ระดับใน `positions` และ `funeral_benefit_rates`
+- **คอลัมน์คำนวณ:** ห้ามเขียน `service_months` และ `line_total` เพราะ MySQL คำนวณเอง
+- **ราคา:** `item_variants.current_price` เริ่มต้นเป็นค่าว่างทุกไซซ์ ต้องกำหนดราคาก่อนจึงเบิกได้
+- **เสื้อฟอร์มประจำปี:** ตรวจอายุงานจาก `v_uniform_eligible_employees` และจำนวนไม่เกิน `max_shirts`
+- **view ทั้ง 6 ตัว:** อ่านด้วย `$queryRaw` แบบมีพารามิเตอร์ใน repository
+
+### จุดที่ต้องแก้ก่อนเริ่ม
+
+ตรวจด้วย `tsc -p tsconfig.build.json` แล้ว ตอนนี้ server ยัง build ไม่ผ่าน
+
+1. import ใน `prisma.module.ts` และ `prisma.service.ts` ขาด `.js` ต่อท้าย
+2. แก้ข้อ 1 แล้วยังติด TS6059 เพราะ `generated/` อยู่นอก `src/` จึงเสนอให้เปลี่ยน output ใน `schema.prisma` เป็น `../src/generated/prisma` และแก้ `.gitignore` ตาม (ลองในสำเนาแยกแล้ว ผ่าน)
+
+Package ที่ต้องเพิ่มตาม skill: `@nestjs/authentication`, `@nestjs/authorization` และตาม `AGENTS.md`: `@nestjs/storage` สำหรับไฟล์ลายเซ็น ฝั่ง client ไม่ต้องเพิ่ม
+
+## 8. เรื่องที่ต้องให้ตัดสินใจ
+
+| # | เรื่อง | ถ้ายังไม่ตอบจะทำแบบนี้ |
+|---|---|---|
+| 1 | **ไม่อนุมัติ Memo** ไม่มีช่องเก็บผลไม่อนุมัติหรือเหตุผล | มีเฉพาะปุ่มอนุมัติ ถ้าไม่กดก็ค้างสถานะรออนุมัติ |
+| 2 | **พนักงานบริษัท "ชค."** โปรแกรมเดิมแยกอัตราเงินฌาปนกิจ แต่ SQL มีแค่ CMT และ P2W | ไม่ทำอัตราแยก |
+
+**ยังไม่รวมในรอบนี้** เพราะไม่มีตารางใน SQL แม้โปรแกรมเดิมจะมี: แนบมรณบัตร บัตรประชาชน และใบรับรองแพทย์, อุทกภัย/อัคคีภัย, สต็อกเสื้อและ PO, ใบรับเงิน, เคลียร์ Advance, ขอใช้รถ, ขอออกนอกสถานที่ ส่วนการนำเข้าพนักงานจาก Excel ทำได้กับตารางเดิม แต่ยังไม่ได้วางไว้
+
+## 9. ลำดับการสร้าง
+
+1. แก้ build ของ server, `prisma db pull`, `app.setup.ts`
+2. Login, สิทธิ์, `AppLayout`, components กลาง
+3. ผู้ใช้งาน, ตั้งค่า, พนักงาน (ทุกงานต้องใช้ข้อมูลชุดนี้)
+4. Memo แล้วจึงเยี่ยมไข้ (เยี่ยมไข้ผูกกับ Memo)
+5. ฌาปนกิจ
+6. พนักงานเริ่มงานใหม่ แล้วจึงเสื้อฟอร์มประจำปี (ใช้แบบเสื้อและไซซ์ชุดเดียวกัน)
+7. หน้าพิมพ์ทั้ง 5 แบบ และ Dashboard
