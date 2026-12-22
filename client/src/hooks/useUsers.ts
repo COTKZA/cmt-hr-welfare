@@ -1,0 +1,27 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { usersService } from "@/services/users.service";
+import type { UserInput } from "@/types/auth";
+
+export function useUsers() {
+  return useQuery({ queryKey: ["users"], queryFn: usersService.list });
+}
+
+/** ไม่มี id = สร้างใหม่ ซึ่งต้องมีรหัสผ่าน */
+export function useSaveUser(id?: number) {
+  return useMutation({
+    mutationFn: ({ password, ...input }: UserInput & { password: string }) =>
+      id === undefined
+        ? usersService.create({ ...input, password })
+        : usersService.update(id, input),
+  });
+}
+
+export function useDeleteUser() {
+  return useMutation({ mutationFn: usersService.remove });
+}
+
+export function useResetPassword(id: number) {
+  return useMutation({
+    mutationFn: (password: string) => usersService.resetPassword(id, password),
+  });
+}

@@ -1,0 +1,27 @@
+import { useEffect } from "react";
+import { useBlocker } from "react-router";
+import ConfirmModal from "./ConfirmModal";
+
+/** เตือนก่อนออกจากหน้าฟอร์มทั้งที่กรอกค้างไว้ ทั้งการเปลี่ยนหน้าและปิดแท็บ */
+export default function UnsavedGuard({ when }: { when: boolean }) {
+  const blocker = useBlocker(when);
+
+  useEffect(() => {
+    if (!when) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [when]);
+
+  if (blocker.state !== "blocked") return null;
+  return (
+    <ConfirmModal
+      title="ออกจากหน้านี้โดยไม่บันทึก?"
+      confirmLabel="ออกโดยไม่บันทึก"
+      onConfirm={() => blocker.proceed()}
+      onClose={() => blocker.reset()}
+    >
+      <p>ข้อมูลที่กรอกไว้จะหายไป</p>
+    </ConfirmModal>
+  );
+}

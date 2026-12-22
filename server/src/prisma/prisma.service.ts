@@ -1,30 +1,31 @@
-import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { PrismaClient } from '../../generated/prisma/client';
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
+import { PrismaClient } from '../generated/prisma/client.js';
+import type { Env } from '../config/env.js';
 
 @Injectable()
 export class PrismaService
   extends PrismaClient
   implements OnModuleInit, OnModuleDestroy
 {
-  constructor() {
-    const adapter = new PrismaMariaDb(process.env.DATABASE_URL as string);
-    super({ adapter });
+  private readonly logger = new Logger(PrismaService.name);
+
+  constructor(config: ConfigService<Env, true>) {
+    super({ adapter: new PrismaMariaDb(config.get('DATABASE_URL')) });
   }
 
   async onModuleInit() {
-    try {
-      await this.$connect();
-      await this.$queryRaw`SELECT 1`;
-      console.log('Prisma connected to MySQL');
-    } catch (error) {
-      console.error('Prisma connection error:', error);
-      throw error;
-    }
+    await this.$queryRaw`SELECT 1`;
+    this.logger.log('Connected to MySQL');
   }
 
   async onModuleDestroy() {
     await this.$disconnect();
-    console.log('Prisma disconnected from MySQL');
   }
 }

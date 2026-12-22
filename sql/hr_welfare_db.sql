@@ -1,5 +1,5 @@
 -- =====================================================================
---  ฐานข้อมูลสวัสดิการพนักงาน (cotk_welfare)
+--  ฐานข้อมูลสวัสดิการพนักงาน (hr_welfare_db_new)
 --  MySQL 8.0 ขึ้นไป | InnoDB | utf8mb4 / utf8mb4_0900_ai_ci
 --
 --  ที่มา: FR-WL-002, FR-WL-003, FR-WL-007, FR-WL-011, FR-GA-004
@@ -14,9 +14,9 @@
 
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 
-CREATE DATABASE IF NOT EXISTS cotk_welfare
+CREATE DATABASE IF NOT EXISTS hr_welfare_db_new
   CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-USE cotk_welfare;
+USE hr_welfare_db_new;
 
 -- =====================================================================
 --  1. ข้อมูลหลัก
@@ -91,7 +91,7 @@ CREATE TABLE employees (
 CREATE TABLE users (
   id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   username       VARCHAR(50)  NOT NULL COMMENT 'ชื่อผู้ใช้ (ไม่แยกตัวพิมพ์เล็ก/ใหญ่)',
-  password_hash  VARCHAR(255) NOT NULL COMMENT 'ค่า hash จาก bcrypt/argon2 เท่านั้น ห้ามเก็บรหัสผ่านจริง',
+  password_hash  VARCHAR(255) NOT NULL COMMENT 'ค่า hash (scrypt) เท่านั้น ห้ามเก็บรหัสผ่านจริง',
   full_name      VARCHAR(200) NOT NULL COMMENT 'ชื่อ-สกุล ใช้แสดงเป็นผู้ลงชื่อในเอกสาร',
   role           ENUM('admin','hr','ceo') NOT NULL COMMENT 'สิทธิการใช้งาน',
   created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,

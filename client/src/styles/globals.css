@@ -1,1 +1,132 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Trirong:wght@600&display=swap");
 @import "tailwindcss";
+
+@theme {
+  --color-navy: #303b56;
+  --color-navy-dark: #222a40;
+  --color-wool: #f6f6f3;
+  --color-surface: #ffffff;
+  --color-linen: #ddd9d0;
+  --color-ink: #1c2333;
+  --color-muted: #5f6678;
+  --color-brass: #a8884a;
+  --color-success: #2f6b4f;
+  --color-warning: #855700;
+  --color-danger: #a23b32;
+
+  --font-display: "Trirong", serif;
+  --font-body: "IBM Plex Sans Thai", sans-serif;
+
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --shadow-float: 0 12px 32px rgb(34 42 64 / 0.16);
+}
+
+@layer base {
+  body {
+    @apply bg-wool font-body text-base leading-[1.65] text-ink;
+  }
+
+  h1 {
+    @apply font-display text-[28px] leading-[1.4] font-semibold;
+  }
+
+  h2 {
+    @apply text-[22px] leading-[1.45] font-semibold;
+  }
+
+  h3 {
+    @apply text-lg leading-normal font-semibold;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-navy;
+  }
+
+  dialog::backdrop {
+    background: rgb(34 42 64 / 0.45);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* แถบขอบทอ: จุดจำของระบบ ใช้ใต้แถบบนและบนการ์ด Login เท่านั้น */
+@utility selvedge {
+  height: 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-brass) 0 12px,
+    var(--color-navy) 12px 18px,
+    var(--color-linen) 18px 30px,
+    var(--color-navy) 30px 36px
+  );
+}
+
+@utility control {
+  @apply h-11 w-full rounded-control border border-linen bg-surface px-3 text-ink transition-colors duration-150;
+
+  &:focus {
+    @apply border-navy ring-1 ring-navy outline-none;
+  }
+
+  &:disabled {
+    @apply bg-wool text-muted;
+  }
+
+  [data-invalid] & {
+    @apply border-danger;
+  }
+}
+
+/* หน้าพิมพ์: เนื้อหาในกระดาษใช้หน่วย pt เพื่อให้ขนาดเท่าเดิมทุกเครื่องพิมพ์ */
+.sheet {
+  font-size: 10pt;
+  line-height: 1.4;
+
+  & h1 {
+    font-family: var(--font-body);
+    font-size: 13pt;
+  }
+
+  & table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  & thead {
+    display: table-header-group;
+  }
+
+  & tr {
+    break-inside: avoid;
+  }
+
+  & :is(th, td) {
+    border: 0.5pt solid #000;
+    padding: 3pt 4pt;
+    vertical-align: middle;
+  }
+
+  & th {
+    font-weight: 600;
+    text-align: center;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+}

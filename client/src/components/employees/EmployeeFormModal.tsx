@@ -1,0 +1,163 @@
+import { Controller, useForm } from "react-hook-form";
+import DateInput from "@/components/common/DateInput";
+import FormField from "@/components/common/FormField";
+import FormModal from "@/components/common/FormModal";
+import Select from "@/components/common/Select";
+import { useSaveEmployee } from "@/hooks/useEmployees";
+import { useUnitOptions } from "@/hooks/useOrganization";
+import { emptyToNull, required } from "@/lib/form";
+import type { Employee } from "@/types/employees";
+
+interface FormValues {
+  companyId: string;
+  employeeCode: string;
+  titleTh: string;
+  firstName: string;
+  lastName: string;
+  departmentId: string;
+  positionId: string;
+  hireDate: string;
+}
+
+interface Props {
+  employee?: Employee;
+  onClose: () => void;
+}
+
+export default function EmployeeFormModal({ employee, onClose }: Props) {
+  const save = useSaveEmployee(employee?.id);
+  const companies = useUnitOptions("companies", employee?.company.id);
+  const departments = useUnitOptions("departments", employee?.department.id);
+  const positions = useUnitOptions("positions", employee?.position?.id);
+  const {
+    register,
+    control,
+    handleSubmit,
+    formState: { errors, isDirty },
+  } = useForm<FormValues>({
+    defaultValues: {
+      companyId: employee?.company.id.toString() ?? "",
+      employeeCode: employee?.employeeCode ?? "",
+      titleTh: employee?.titleTh ?? "",
+      firstName: employee?.firstName ?? "",
+      lastName: employee?.lastName ?? "",
+      departmentId: employee?.department.id.toString() ?? "",
+      positionId: employee?.position?.id.toString() ?? "",
+      hireDate: employee?.hireDate ?? "",
+    },
+  });
+
+  const submit = handleSubmit((values) =>
+    save.mutate(
+      {
+        companyId: Number(values.companyId),
+        employeeCode: values.employeeCode,
+        titleTh: emptyToNull(values.titleTh),
+        firstName: values.firstName,
+        lastName: values.lastName,
+        departmentId: Number(values.departmentId),
+        positionId: values.positionId ? Number(values.positionId) : null,
+        hireDate: values.hireDate,
+      },
+      { onSuccess: onClose },
+    ),
+  );
+
+  return (
+    <FormModal
+      title={employee ? "แก้ไขพนักงาน" : "เพิ่มพนักงาน"}
+      size="large"
+      dirty={isDirty}
+      pending={save.isPending}
+      error={save.error}
+      onClose={onClose}
+      onSubmit={submit}
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField label="บริษัท" error={errors.companyId?.message} required>
+          <Select
+            // ตัวเลือกมาจาก server ต้องสร้างช่องใหม่เมื่อมาถึง ค่าเดิมจึงถูกเลือก
+            key={companies.length}
+            placeholder="เลือกบริษัท"
+            options={companies}
+            {...register("companyId", { required: "กรุณาเลือกบริษัท" })}
+          />
+        </FormField>
+        <FormField
+          label="รหัสพนักงาน"
+          error={errors.employeeCode?.message}
+          required
+        >
+          <input
+            className="control"
+            maxLength={20}
+            {...register("employeeCode", required("รหัสพนักงาน"))}
+          />
+        </FormField>
+        <FormField label="คำนำหน้า">
+          <input
+            className="control"
+            maxLength={30}
+            list="employee-titles"
+            {...register("titleTh")}
+          />
+          <datalist id="employee-titles">
+            <option value="นาย" />
+            <option value="นาง" />
+            <option value="นางสาว" />
+          </datalist>
+        </FormField>
+        <span className="max-sm:hidden" />
+        <FormField label="ชื่อ" error={errors.firstName?.message} required>
+          <input
+            className="control"
+            maxLength={100}
+            {...register("firstName", required("ชื่อ"))}
+          />
+        </FormField>
+        <FormField label="สกุล" error={errors.lastName?.message} required>
+          <input
+            className="control"
+            maxLength={100}
+            {...register("lastName", required("สกุล"))}
+          />
+        </FormField>
+        <FormField label="แผนก" error={errors.departmentId?.message} required>
+          <Select
+            key={departments.length}
+            placeholder="เลือกแผนก"
+            options={departments}
+            {...register("departmentId", { required: "กรุณาเลือกแผนก" })}
+          />
+        </FormField>
+        <FormField label="ตำแหน่ง">
+          <Select
+            key={positions.length}
+            placeholder="ไม่ระบุ"
+            options={positions}
+            {...register("positionId")}
+          />
+        </FormField>
+        <Controller
+          control={control}
+          name="hireDate"
+          rules={required("วันเริ่มงาน")}
+          render={({ field, fieldState }) => (
+            <FormField
+              label="วันเริ่มงาน"
+              error={fieldState.error?.message}
+              required
+            >
+              <DateInput {...field} />
+            </FormField>
+          )}
+        />
+      </div>
+      {employee && (
+        <p className="text-sm text-muted">
+          เอกสารสวัสดิการที่ทำไปแล้วยังแสดงแผนกและตำแหน่งเดิม ณ วันที่ทำรายการ
+        </p>
+      )}
+    </FormModal>
+  );
+}
