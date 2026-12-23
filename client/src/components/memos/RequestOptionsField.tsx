@@ -19,9 +19,9 @@ export default function RequestOptionsField({
   });
 
   return (
-    <fieldset className="space-y-2">
+    <fieldset className="space-y-4">
       <legend className="mb-1 font-medium">จึงเรียนมาเพื่อทราบ และ</legend>
-      <div className="grid gap-x-6 sm:grid-cols-2">
+      <div className="grid gap-2 sm:grid-cols-2">
         <Checkbox label="โปรดจัดการ" {...register("reqHandle")} />
         <Checkbox label="โปรดเก็บเข้าแฟ้ม" {...register("reqFile")} />
         <Checkbox label="เพื่อการอนุมัติของท่าน" {...register("reqApproval")} />

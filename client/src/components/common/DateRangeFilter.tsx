@@ -6,9 +6,10 @@ interface Props {
 
 export default function DateRangeFilter({ from, to, onChange }: Props) {
   return (
-    <>
+    // อยู่ด้วยกันเสมอ ไม่แยกคนละบรรทัด
+    <div className="flex gap-3 max-sm:w-full max-sm:flex-col">
       <label className="flex w-full items-center gap-2 sm:w-auto">
-        <span className="max-sm:w-12">ตั้งแต่</span>
+        <span className="text-sm text-muted max-sm:w-12">ตั้งแต่</span>
         <input
           type="date"
           className="control flex-1 sm:w-auto"
@@ -18,7 +19,7 @@ export default function DateRangeFilter({ from, to, onChange }: Props) {
         />
       </label>
       <label className="flex w-full items-center gap-2 sm:w-auto">
-        <span className="max-sm:w-12">ถึง</span>
+        <span className="text-sm text-muted max-sm:w-12">ถึง</span>
         <input
           type="date"
           className="control flex-1 sm:w-auto"
@@ -27,6 +28,6 @@ export default function DateRangeFilter({ from, to, onChange }: Props) {
           onChange={(event) => onChange("to", event.target.value)}
         />
       </label>
-    </>
+    </div>
   );
 }

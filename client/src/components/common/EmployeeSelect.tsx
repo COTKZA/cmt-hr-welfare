@@ -127,7 +127,7 @@ export default function EmployeeSelect({
                 choose(index);
               }}
               onMouseEnter={() => setActive(index)}
-              className={`block cursor-pointer px-3 py-2 ${index === active ? "bg-wool" : ""}`}
+              className={`block cursor-pointer px-3 py-2 ${index === active ? "bg-navy-tint" : ""}`}
             >
               {employee.name}
               <span className="block text-sm text-muted">

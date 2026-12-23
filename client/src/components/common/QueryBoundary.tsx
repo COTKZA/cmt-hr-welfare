@@ -1,4 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
+import { RotateCw } from "lucide-react";
 import type { ReactNode } from "react";
 import Button from "./Button";
 import ErrorMessage from "./ErrorMessage";
@@ -21,16 +22,26 @@ export default function QueryBoundary<T>({
       <div className="space-y-3">
         <ErrorMessage error={query.error} />
         <Button variant="secondary" onClick={() => void query.refetch()}>
-          ลองใหม่
+          <RotateCw size={18} aria-hidden /> ลองใหม่
         </Button>
       </div>
     );
   }
   if (query.data === undefined || (fresh && !query.isFetchedAfterMount)) {
     return (
-      <p role="status" className="py-8 text-center text-muted">
-        กำลังโหลด...
-      </p>
+      <div
+        role="status"
+        className="space-y-4 rounded-card border border-linen bg-surface p-6"
+      >
+        <span className="sr-only">กำลังโหลด...</span>
+        {["w-1/3", "w-full", "w-5/6", "w-2/3"].map((width) => (
+          <span
+            key={width}
+            aria-hidden
+            className={`block h-4 animate-pulse rounded bg-linen/70 ${width}`}
+          />
+        ))}
+      </div>
     );
   }
   return children(query.data);

@@ -1,6 +1,6 @@
 # โครงสร้างโปรเจกต์: ระบบสวัสดิการพนักงาน (cmt-hr-welfare)
 
-> สถานะ: **สร้างครบตามแผนแล้ว** (22 ธ.ค. 2569) เอกสารนี้ตรงกับโค้ดปัจจุบัน ถ้าแก้โครงสร้างให้แก้ที่นี่ด้วย
+> สถานะ: **สร้างครบตามแผนแล้ว** (22 ธ.ค. 2569) และปรับหน้าตาใหม่ทุกหน้าแล้ว (23 ธ.ค. 2569) เอกสารนี้ตรงกับโค้ดปัจจุบัน ถ้าแก้โครงสร้างให้แก้ที่นี่ด้วย
 > อ้างอิงจาก: `sql/hr_welfare_db.sql` (21 ตาราง 6 view), `Design.md`, โค้ดปัจจุบันใน `client/` และ `server/`, skill ใน `server/.claude/skills`, `docs_hr/CMT_HR_Welfare_Analysis.md`
 
 ## 1. ภาพรวม
@@ -10,6 +10,7 @@
 | `client/` | React 19, Vite, React Router 8, TanStack Query, React Hook Form, Tailwind 4, axios | หน้าจอทั้งหมด |
 | `server/` | NestJS 12 (ESM), Prisma 7 + adapter MariaDB, class-validator | API ที่ `/api/...` และกฎธุรกิจ |
 | `sql/` | MySQL 8 ฐานข้อมูล `hr_welfare_db_new` | โครงสร้างตารางตัวจริง แก้ที่นี่ก่อนแล้วจึง `prisma db pull` |
+| `.claude/` | skill `impeccable` 4.13.20 (ติดตั้งด้วย `npx impeccable install`) | ช่วย Claude ออกแบบและตรวจ UI ของ `client/` เรียกด้วย `/impeccable` |
 
 มีทั้งหมด **21 หน้าหลัก + 5 หน้าพิมพ์ + 3 หน้าข้อผิดพลาด** และ **28 popup**
 
@@ -35,7 +36,10 @@
 | เข้าสู่ระบบ | `/login` | `auth/Login.tsx` | สำเร็จแล้วไป `/` | ไม่มี |
 | Dashboard | `/` | `dashboard/Dashboard.tsx` | กดรายการค้างแล้วไปหน้าของงานนั้น | ไม่มี |
 
-ถ้าเปิดหน้าอื่นโดยยังไม่ login จะไป `/login` ก่อน แล้วกลับมาหน้าที่ตั้งใจเปิด เปลี่ยนรหัสผ่านของตัวเองเป็น popup จากแถบบน เปิดได้ทุกหน้า
+ถ้าเปิดหน้าอื่นโดยยังไม่ login จะไป `/login` ก่อน แล้วกลับมาหน้าที่ตั้งใจเปิด เปลี่ยนรหัสผ่านของตัวเองเป็น popup จากท้ายเมนู เปิดได้ทุกหน้า
+
+Dashboard มีปุ่มทางลัดไปสร้างรายการ (เห็นเฉพาะผู้ที่จัดการสวัสดิการได้) และเมนูแสดงจำนวนงานค้างของแต่ละงาน
+
 
 ### 3.2 พนักงาน
 
@@ -44,7 +48,7 @@
 | รายชื่อพนักงาน | `/employees` | `employees/EmployeeList.tsx` | กดแถวไปหน้ารายละเอียด | เพิ่ม/แก้ไขพนักงาน |
 | รายละเอียดพนักงาน + ประวัติสวัสดิการที่เคยได้ | `/employees/:id` | `employees/EmployeeDetail.tsx` | กดประวัติไปเอกสารนั้น | แก้ไขพนักงาน, บันทึกพ้นสภาพ |
 
-ไม่มีปุ่มลบพนักงาน เพราะเอกสารเก่าอ้างถึงอยู่ ใช้ "วันพ้นสภาพ" แทน
+ไม่มีปุ่มลบพนักงาน เพราะเอกสารเก่าอ้างถึงอยู่ ใช้ "วันพ้นสภาพ" แทน หน้าอื่นลิงก์มาเปิด popup เพิ่มพนักงานได้ด้วย `/employees?new=1`
 
 ### 3.3 ฌาปนกิจและเงินช่วยเหลือ (FR-WL-002)
 
@@ -62,7 +66,7 @@
 |---|---|---|---|---|
 | รายการเยี่ยมไข้ | `/sick-visits` | `sick-visits/SickVisitList.tsx` | สร้าง Memo รายงาน (`/memos/new?sickVisitId=`), พิมพ์ (แท็บใหม่) | เพิ่ม/แก้ไข, ดูรายละเอียด, อนุมัติ, ลงชื่อรับของ, ผูกกับ Memo ที่มีอยู่, ยืนยันลบ |
 
-ใช้หน้าเดียว เพราะกรอกจริงเพียง 4 ช่อง คือ พนักงาน วันที่ ค่าใช้จ่าย สาเหตุ (แผนกดึงให้อัตโนมัติ) หน้าอื่นลิงก์มาเปิดรายละเอียดได้ด้วย `/sick-visits?view=:id`
+ใช้หน้าเดียว เพราะกรอกจริงเพียง 4 ช่อง คือ พนักงาน วันที่ ค่าใช้จ่าย สาเหตุ (แผนกดึงให้อัตโนมัติ) หน้าอื่นลิงก์มาเปิดรายละเอียดได้ด้วย `/sick-visits?view=:id` และเปิด popup เพิ่มรายการได้ด้วย `/sick-visits?new=1`
 
 ### 3.5 สวัสดิการพนักงานเริ่มงานใหม่ (FR-WL-003)
 
@@ -189,8 +193,10 @@ client/src/
 │
 ├── components/
 │   ├── auth/
-│   │   └── LoginForm.tsx
+│   │   ├── LoginForm.tsx
+│   │   └── BrandPanel.tsx                ลายพรมและชื่อบริษัท
 │   ├── dashboard/
+│   │   ├── QuickActions.tsx              ทางลัดไปสร้างรายการ
 │   │   ├── PendingList.tsx
 │   │   └── SummaryCards.tsx
 │   ├── employees/
@@ -227,6 +233,7 @@ client/src/
 │   │   └── ReceiveIssueModal.tsx         popup ใช้ SignatureModal
 │   ├── uniform-surveys/
 │   │   ├── SurveyTable.tsx
+│   │   ├── SurveyProgress.tsx            แถบจำนวนคนที่ตอบและรับเสื้อ
 │   │   ├── EligibleEmployeeTable.tsx
 │   │   ├── EligibleEmployeeFilters.tsx
 │   │   ├── OrderSummaryTable.tsx
@@ -263,11 +270,15 @@ client/src/
 │   │   └── PrintSignature.tsx
 │   ├── layout/
 │   │   ├── AppLayout.tsx
-│   │   ├── Sidebar.tsx
-│   │   ├── TopBar.tsx
+│   │   ├── Sidebar.tsx                   เมนู จำนวนงานค้าง และปุ่มบัญชี (รูปแบบตามขนาดจอ ดูตารางท้ายหัวข้อนี้)
+│   │   ├── Toaster.tsx                   ข้อความเมื่อบันทึกสำเร็จ
 │   │   └── ChangePasswordModal.tsx       popup เปลี่ยนรหัสผ่านของตัวเอง
 │   └── common/                           เฉพาะชิ้นที่ใช้ตั้งแต่ 2 หน้าขึ้นไป
-│       ├── Button, IconButton, BackLink, Card, Tabs, Checkbox, Select
+│       ├── Logo, PageHeader              ชื่อหน้า สถานะ คำอธิบาย และปุ่มหลักของทุกหน้า
+│       ├── Button, IconButton, BackLink, Card, Tabs, Checkbox, Select, PasswordInput
+│       ├── StatusFilter.tsx              กรองสถานะด้วยการกดครั้งเดียว
+│       ├── StatusSteps.tsx               ขั้นตอนของเอกสาร ทำแล้ว/รอทำ
+│       ├── RowLink, RowAction            กดได้ทั้งแถว และปุ่มงานถัดไปของแถว
 │       ├── FormField, ErrorMessage, DescriptionList, EmptyState, StatusBadge
 │       ├── DataTable, Pagination, FilterBar, FilterSelect, SearchInput,
 │       │   DateRangeFilter, YearFilter
@@ -297,14 +308,14 @@ client/src/
 │   ├── form-revisions.service.ts
 │   └── files.service.ts            เปิดไฟล์ลายเซ็น
 ├── hooks/                          useQuery / useMutation 1 ไฟล์ต่อ 1 ระบบ เช่น useMemos.ts
-│                                   เรียก memos.service.ts
+│                                   เรียก memos.service.ts และ useUrlFilters, usePageTitle
 ├── types/                          ชนิดข้อมูลที่ API ส่งกลับ
 ├── lib/                            ตั้งค่า library ภายนอก
 │   ├── api.ts                      axios instance: baseURL, withCredentials, จัดการ 401, ข้อความผิดพลาด
 │   └── query-client.ts             TanStack Query: ลองใหม่เมื่อพลาด, ดึงข้อมูลใหม่หลังบันทึก
 ├── utils/                          date.ts (พ.ศ./ค.ศ.), money.ts, status.ts (ป้ายสถานะ),
-│                                   permissions.ts, menu.ts, form.ts, button-class.ts
-└── styles/globals.css              Tailwind + token สีและฟอนต์จาก Design.md
+│                                   permissions.ts, menu.ts, form.ts, button-class.ts, toast.ts
+└── styles/                         globals.css (Tailwind + token สีและฟอนต์จาก Design.md), kilim.svg
 ```
 
 กติกาการวางไฟล์
@@ -315,7 +326,24 @@ client/src/
 4. การเรียก server ไปทางเดียวเสมอ: `pages/` และ `components/` → `hooks/` → `services/` → server มีเฉพาะไฟล์ใน `services/` ที่เรียก axios (`lib/api.ts`) ได้ เขียนเส้นทางเต็มตั้งแต่ `/api` เช่น `/api/memos` (`VITE_API_URL` มีแค่ที่อยู่ server) และชื่อไฟล์ตรงกับโฟลเดอร์งานฝั่ง server เช่น `memos.service.ts` คู่กับ `server/src/memos/`
 5. ข้อมูลจาก server เก็บใน TanStack Query ส่วนตัวกรองและเลขหน้าเก็บใน URL เพื่อให้กด Back แล้วอยู่ที่เดิม
 6. component ที่รับ `form` ของ React Hook Form เป็น prop ต้องอ่านข้อผิดพลาดผ่าน `useFormState` ไม่ใช่ `form.formState` เพราะ React Compiler จะไม่ render ใหม่ให้
-7. บันทึกสำเร็จแล้วทุกหน้าที่เปิดอยู่จะดึงข้อมูลใหม่เอง (`lib/query-client.ts`) ไม่ต้องสั่งแยก
+7. บันทึกสำเร็จแล้วทุกหน้าที่เปิดอยู่จะดึงข้อมูลใหม่เอง (`lib/query-client.ts`) ไม่ต้องสั่งแยก และแสดงข้อความสำเร็จให้เอง เปลี่ยนข้อความได้ที่ `meta.success` ของ mutation
+8. ทุกหน้าเริ่มด้วย `PageHeader` ตารางใช้ `DataTable` ซึ่งเปลี่ยนเป็นการ์ดเองเมื่อที่แคบ ให้กำหนด `role: "title"` กับช่องหลัก และ `role: "actions"` กับช่องปุ่ม
+9. ทุกหน้าต้องใช้ได้ตั้งแต่จอกว้าง 320px และจอมือถือแนวนอน ตามตารางขนาดหน้าจอด้านล่าง
+
+ขนาดหน้าจอ (ตัวแปรอยู่ใน `styles/globals.css`)
+
+| จอ | เมนู | เนื้อหา |
+|---|---|---|
+| กว้างไม่ถึง 768px หรือสูงไม่ถึง 480px (`drawer:`) | เปิดจากปุ่ม "เมนู" ด้านบน | ตารางเป็นการ์ด |
+| 768 ถึง 1279px | แถบไอคอน กดปุ่มบนสุดเพื่อดูชื่อเมนู | ตารางเป็นการ์ดเมื่อที่แคบกว่า 896px |
+| 1280px ขึ้นไป | เมนูพร้อมข้อความ | ตารางเต็ม |
+| 1920px ขึ้นไป (`3xl:`) | เมนูพร้อมข้อความ | เนื้อหากว้างได้ถึง 1600px และงานค้างใน Dashboard แยก 3 คอลัมน์ |
+
+- จอสัมผัสทุกขนาด: ปุ่มสูงอย่างน้อย 44px ใช้ `pointer-coarse:` ไม่ดูจากความกว้างจอ
+- จอเตี้ย (`short:`): หัวและท้ายของ popup กับแถบปุ่มของฟอร์มเตี้ยลง ช่องลายเซ็นย่อให้เห็นทั้งกรอบ
+- แถบที่ชิดขอบจอใช้ `safe-x` และ `safe-bottom` เพื่อไม่ให้ปุ่มอยู่ใต้รอยบากหรือแถบ home ของมือถือ
+- `FilterBar`: ถ้ามีตัวกรองอื่นนอกจากช่องค้นหาตั้งแต่ 2 ช่อง ให้ส่ง `activeCount` แล้วจอกว้างไม่ถึง 640px จะพับไว้หลังปุ่ม "ตัวกรอง"
+- หน้าพิมพ์เป็นกระดาษ A4 เท่าจริง บนจอเล็กเลื่อนซ้ายขวาดูได้ ขนาดที่พิมพ์ไม่เปลี่ยน
 
 ## 7. โครงสร้าง server
 

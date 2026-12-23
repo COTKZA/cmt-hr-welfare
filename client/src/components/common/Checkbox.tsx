@@ -6,8 +6,8 @@ interface Props extends Omit<ComponentProps<"input">, "type"> {
 
 export default function Checkbox({ label, ...props }: Props) {
   return (
-    <label className="inline-flex min-h-11 cursor-pointer items-center gap-2">
-      <input type="checkbox" className="size-5 accent-navy" {...props} />
+    <label className="choice">
+      <input type="checkbox" {...props} />
       {label}
     </label>
   );

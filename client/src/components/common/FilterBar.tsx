@@ -1,20 +1,72 @@
-import type { ReactNode } from "react";
+import { SlidersHorizontal, X } from "lucide-react";
+import { type ReactNode, useId, useState } from "react";
+import Button from "./Button";
 
 interface Props {
+  /** ตัวกรองสถานะแบบปุ่ม อยู่แถวบน */
+  status?: ReactNode;
+  search: ReactNode;
+  /** ตัวกรองอื่น */
   children: ReactNode;
-  /** ปุ่มด้านขวา เช่น พิมพ์ หรือปุ่มหลักของหน้า */
-  actions?: ReactNode;
+  /** ส่งมาเมื่อตัวกรองอื่นมีหลายช่อง: มือถือจะพับไว้หลังปุ่ม และบอกว่าใช้อยู่กี่ช่อง */
+  activeCount?: number;
+  filtered: boolean;
+  onClear: () => void;
 }
 
-export default function FilterBar({ children, actions }: Props) {
+export default function FilterBar({
+  status,
+  search,
+  children,
+  activeCount,
+  filtered,
+  onClear,
+}: Props) {
+  const moreId = useId();
+  const [open, setOpen] = useState(false);
+  const [clearCount, setClearCount] = useState(0);
+  const collapsible = activeCount !== undefined;
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      {children}
-      {actions && (
-        <div className="ml-auto flex flex-wrap gap-3 max-md:w-full max-md:*:w-full">
-          {actions}
+    <div
+      role="search"
+      className="space-y-4 rounded-card border border-linen bg-surface p-4 max-sm:space-y-3 max-sm:p-3"
+    >
+      {status}
+      {/* key ใหม่เมื่อล้าง ช่องค้นหาที่จำข้อความไว้เองจึงว่างตาม */}
+      <div key={clearCount} className="flex flex-wrap items-center gap-3">
+        <div className="flex min-w-0 grow flex-wrap gap-2 max-sm:w-full sm:max-w-sm sm:basis-64">
+          {search}
+          {collapsible && (
+            <Button
+              variant="secondary"
+              className="grow sm:hidden"
+              aria-expanded={open}
+              aria-controls={moreId}
+              onClick={() => setOpen(!open)}
+            >
+              <SlidersHorizontal size={18} aria-hidden /> ตัวกรอง
+              {activeCount > 0 && ` (${activeCount})`}
+            </Button>
+          )}
         </div>
-      )}
+        <div
+          id={moreId}
+          className={`flex flex-wrap gap-3 max-sm:w-full ${collapsible && !open ? "max-sm:hidden" : ""}`}
+        >
+          {children}
+        </div>
+        {filtered && (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              onClear();
+              setClearCount((count) => count + 1);
+            }}
+          >
+            <X size={18} aria-hidden /> ล้างตัวกรอง
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

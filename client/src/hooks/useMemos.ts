@@ -37,11 +37,19 @@ export function useSaveMemo(id?: number) {
 }
 
 export function useDeleteMemo() {
-  return useMutation({ mutationFn: memosService.remove });
+  return useMutation({
+    mutationFn: memosService.remove,
+    meta: { success: "ลบเรียบร้อยแล้ว" },
+  });
 }
 
 export function useSignMemo(id: number, action: "review" | "approve") {
-  return useMutation({ mutationFn: () => memosService[action](id) });
+  return useMutation({
+    mutationFn: () => memosService[action](id),
+    meta: {
+      success: action === "review" ? "ทบทวน Memo แล้ว" : "อนุมัติ Memo แล้ว",
+    },
+  });
 }
 
 export function useSaveMemoResponse(memoId: number, responseId?: number) {
@@ -57,5 +65,6 @@ export function useCloseMemoResponse(memoId: number, responseId: number) {
   return useMutation({
     mutationFn: (positionId: number | null) =>
       memosService.closeResponse(memoId, responseId, positionId),
+    meta: { success: "ปิดเรื่องแล้ว" },
   });
 }

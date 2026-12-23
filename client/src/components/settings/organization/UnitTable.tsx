@@ -18,7 +18,7 @@ export default function UnitTable({ noun, units, onEdit }: Props) {
 
   const columns: Column<OrganizationUnit>[] = [
     { header: "รหัส", cell: (unit) => unit.code },
-    { header: `ชื่อ${noun}`, cell: (unit) => unit.nameTh },
+    { header: `ชื่อ${noun}`, role: "title", cell: (unit) => unit.nameTh },
     {
       header: "สถานะ",
       cell: (unit) => <StatusBadge status={activeStatus(unit.isActive)} />,
@@ -27,6 +27,7 @@ export default function UnitTable({ noun, units, onEdit }: Props) {
   if (onEdit) {
     columns.push({
       header: "จัดการ",
+      role: "actions",
       align: "right",
       cell: (unit) => (
         <IconButton

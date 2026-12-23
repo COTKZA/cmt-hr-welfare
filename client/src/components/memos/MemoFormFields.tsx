@@ -47,7 +47,7 @@ export default function MemoFormFields({
       )}
     >
       {memo?.reviewedAt && (
-        <p className="rounded-control bg-warning/10 px-3 py-2 text-warning">
+        <p className="rounded-control bg-warning-tint px-3 py-2 text-warning">
           Memo นี้ทบทวนแล้ว ถ้าบันทึกการแก้ไขจะต้องทบทวนใหม่
         </p>
       )}

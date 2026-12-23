@@ -26,13 +26,18 @@ export default function UserTable({
       rowKey={(user) => user.id}
       columns={[
         { header: "ชื่อผู้ใช้", cell: (user) => user.username },
-        { header: "ชื่อ-สกุล", cell: (user) => user.fullName },
+        {
+          header: "ชื่อ-สกุล",
+          role: "title",
+          cell: (user) => <span className="font-medium">{user.fullName}</span>,
+        },
         { header: "สิทธิ์", cell: (user) => roleLabels[user.role] },
         {
           header: "จัดการ",
+          role: "actions",
           align: "right",
           cell: (user) => (
-            <span className="inline-flex">
+            <>
               <IconButton
                 icon={Pencil}
                 label={`แก้ไข ${user.username}`}
@@ -51,7 +56,7 @@ export default function UserTable({
                   onClick={() => onDelete(user)}
                 />
               )}
-            </span>
+            </>
           ),
         },
       ]}

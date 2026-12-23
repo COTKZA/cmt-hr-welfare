@@ -1,7 +1,8 @@
-import { Link } from "react-router";
 import DataTable from "@/components/common/DataTable";
+import RowLink from "@/components/common/RowLink";
 import StatusBadge from "@/components/common/StatusBadge";
 import { formatDate } from "@/utils/date";
+import { employmentStatus } from "@/utils/status";
 import type { Employee } from "@/types/employees";
 
 export default function EmployeeTable({
@@ -18,13 +19,9 @@ export default function EmployeeTable({
         { header: "รหัส", cell: (employee) => employee.employeeCode },
         {
           header: "ชื่อ-สกุล",
+          role: "title",
           cell: (employee) => (
-            <Link
-              to={`/employees/${employee.id}`}
-              className="inline-flex min-h-11 items-center font-medium text-navy underline-offset-4 hover:underline"
-            >
-              {employee.name}
-            </Link>
+            <RowLink to={`/employees/${employee.id}`}>{employee.name}</RowLink>
           ),
         },
         { header: "บริษัท", cell: (employee) => employee.company.code },
@@ -40,13 +37,7 @@ export default function EmployeeTable({
         {
           header: "สถานะ",
           cell: (employee) => (
-            <StatusBadge
-              status={
-                employee.isActive
-                  ? { label: "ทำงานอยู่", tone: "success" }
-                  : { label: "พ้นสภาพ", tone: "neutral" }
-              }
-            />
+            <StatusBadge status={employmentStatus(employee.isActive)} />
           ),
         },
       ]}

@@ -4,12 +4,11 @@ import DescriptionList from "@/components/common/DescriptionList";
 import Modal from "@/components/common/Modal";
 import QueryBoundary from "@/components/common/QueryBoundary";
 import SignatureImage from "@/components/common/SignatureImage";
-import StatusBadge from "@/components/common/StatusBadge";
+import StatusSteps from "@/components/common/StatusSteps";
 import { useSickVisit } from "@/hooks/useSickVisits";
 import { buttonClass } from "@/utils/button-class";
 import { formatDate, formatDateTime } from "@/utils/date";
 import { formatMoney } from "@/utils/money";
-import { sickVisitStatus } from "@/utils/status";
 import type { SickVisit } from "@/types/sick-visits";
 
 function details(visit: SickVisit) {
@@ -19,30 +18,17 @@ function details(visit: SickVisit) {
       value: `${visit.employee.name} (${visit.employee.code})`,
     },
     { label: "แผนก", value: visit.department.nameTh },
-    { label: "วันที่เยี่ยมไข้", value: formatDate(visit.visitDate) },
     { label: "ค่าใช้จ่าย (บาท)", value: formatMoney(visit.visitCost) },
     // server ไม่ส่งช่องนี้มาให้ผู้ที่ไม่มีสิทธิ์
     ...(visit.illnessCause === undefined
       ? []
       : [{ label: "สาเหตุการเจ็บป่วย", value: visit.illnessCause }]),
     {
-      label: "อนุมัติ",
-      value:
-        visit.approvedDate &&
-        `${visit.approvedBy}\n${formatDate(visit.approvedDate)}`,
-    },
-    {
-      label: "รับของ",
-      value:
-        visit.receivedAt &&
-        `${visit.receivedByName}\n${formatDateTime(visit.receivedAt)}`,
-    },
-    {
       label: "Memo รายงาน",
       value: visit.memo && (
         <Link
           to={`/memos/${visit.memo.id}`}
-          className="text-navy underline underline-offset-4"
+          className="block w-fit text-navy underline decoration-brass underline-offset-4 pointer-coarse:py-2.5"
         >
           {visit.memo.memoNo}
         </Link>
@@ -50,6 +36,28 @@ function details(visit: SickVisit) {
     },
   ];
 }
+
+const steps = (visit: SickVisit) => [
+  {
+    label: "เยี่ยมไข้",
+    detail: formatDate(visit.visitDate),
+    done: true,
+  },
+  {
+    label: "อนุมัติ",
+    detail:
+      visit.approvedDate &&
+      `${visit.approvedBy}\n${formatDate(visit.approvedDate)}`,
+    done: visit.approvedDate !== null,
+  },
+  {
+    label: "รับของ",
+    detail:
+      visit.receivedAt &&
+      `${visit.receivedByName}\n${formatDateTime(visit.receivedAt)}`,
+    done: visit.receivedAt !== null,
+  },
+];
 
 interface Props {
   visitId: number;
@@ -93,14 +101,17 @@ export default function SickVisitDetailModal({
     >
       <QueryBoundary query={query}>
         {(data) => (
-          <div className="space-y-4">
-            <StatusBadge status={sickVisitStatus[data.status]} />
+          <div className="space-y-6">
+            <StatusSteps steps={steps(data)} />
             <DescriptionList items={details(data)} />
             {data.signature && (
-              <SignatureImage
-                name={data.signature}
-                signer={data.receivedByName ?? ""}
-              />
+              <div>
+                <p className="text-sm text-muted">ลายเซ็นผู้รับ</p>{" "}
+                <SignatureImage
+                  name={data.signature}
+                  signer={data.receivedByName ?? ""}
+                />
+              </div>
             )}
           </div>
         )}

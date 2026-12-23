@@ -5,7 +5,8 @@ import type { NewHireIssueStatus } from "@/types/new-hire-issues";
 import type { SickVisitStatus } from "@/types/sick-visits";
 import type { UniformResponseStatus } from "@/types/uniform-surveys";
 
-export type Tone = "success" | "warning" | "neutral";
+/** warning = รอขั้นแรก, info = ผ่านมาแล้วบางขั้น, success = จบแล้ว */
+export type Tone = "success" | "warning" | "info" | "neutral";
 export interface StatusLabel {
   label: string;
   tone: Tone;
@@ -13,13 +14,13 @@ export interface StatusLabel {
 
 export const memoStatus: Record<MemoStatus, StatusLabel> = {
   WAITING_REVIEW: { label: "รอทบทวน", tone: "warning" },
-  WAITING_APPROVAL: { label: "รออนุมัติ", tone: "warning" },
+  WAITING_APPROVAL: { label: "รออนุมัติ", tone: "info" },
   APPROVED: { label: "อนุมัติแล้ว", tone: "success" },
 };
 
 export const sickVisitStatus: Record<SickVisitStatus, StatusLabel> = {
   WAITING_APPROVAL: { label: "รออนุมัติ", tone: "warning" },
-  WAITING_RECEIPT: { label: "รอรับของ", tone: "warning" },
+  WAITING_RECEIPT: { label: "รอรับของ", tone: "info" },
   RECEIVED: { label: "รับแล้ว", tone: "success" },
 };
 
@@ -36,7 +37,7 @@ export const newHireIssueStatus: Record<NewHireIssueStatus, StatusLabel> = {
 export const uniformResponseStatus: Record<UniformResponseStatus, StatusLabel> =
   {
     NOT_RESPONDED: { label: "ยังไม่ตอบ", tone: "neutral" },
-    RESPONDED: { label: "ตอบแล้ว", tone: "warning" },
+    RESPONDED: { label: "ตอบแล้ว", tone: "info" },
     RECEIVED: { label: "รับเสื้อแล้ว", tone: "success" },
   };
 
@@ -44,6 +45,11 @@ export const activeStatus = (isActive: boolean): StatusLabel =>
   isActive
     ? { label: "ใช้งาน", tone: "success" }
     : { label: "ปิดใช้งาน", tone: "neutral" };
+
+export const employmentStatus = (isActive: boolean): StatusLabel =>
+  isActive
+    ? { label: "ทำงานอยู่", tone: "success" }
+    : { label: "พ้นสภาพ", tone: "neutral" };
 
 export const urgencyLabels: Record<MemoUrgency, string> = {
   WITHIN_6_DAYS: "ไม่เกิน 6 วันทำการ",

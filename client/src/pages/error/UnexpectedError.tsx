@@ -1,3 +1,4 @@
+import { CircleAlert } from "lucide-react";
 import Button from "@/components/common/Button";
 import EmptyState from "@/components/common/EmptyState";
 
@@ -5,7 +6,9 @@ import EmptyState from "@/components/common/EmptyState";
 const UnexpectedError = () => (
   <main className="mx-auto max-w-xl p-4 pt-16">
     <EmptyState
-      message="หน้าจอทำงานผิดพลาด กรุณาเปิดใหม่ ถ้ายังไม่หายกรุณาแจ้งผู้ดูแลระบบ"
+      icon={CircleAlert}
+      title="หน้าจอทำงานผิดพลาด"
+      message="กรุณาเปิดใหม่ ถ้ายังไม่หายกรุณาแจ้งผู้ดูแลระบบ"
       action={
         <Button onClick={() => window.location.assign("/")}>
           เปิดหน้าแรกใหม่

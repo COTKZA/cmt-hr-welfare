@@ -89,7 +89,7 @@ export default function MemoResponseModal({
       </FormField>
       <fieldset>
         <legend className="mb-1 font-medium">แจ้งให้ผู้เกี่ยวข้องทราบแล้วโดย</legend>
-        <div className="flex flex-wrap gap-x-6">
+        <div className="flex flex-wrap gap-2">
           <Checkbox label="บอกกล่าวโดยตรง" {...register("viaDirect")} />
           <Checkbox label="ทางโทรศัพท์" {...register("viaPhone")} />
           <Checkbox label="การประชุมชี้แจง" {...register("viaMeeting")} />

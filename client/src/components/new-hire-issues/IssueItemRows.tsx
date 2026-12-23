@@ -54,9 +54,14 @@ export default function IssueItemRows({ form, items, savedPrices }: Props) {
         return (
           <div
             key={field.id}
-            className="grid items-start gap-4 border-b border-linen pb-4 sm:grid-cols-[2fr_1fr_1fr_1fr_auto]"
+            className="grid grid-cols-2 items-start gap-4 border-b border-linen pb-4 sm:grid-cols-[2fr_1fr_1fr_1fr_auto]"
           >
-            <FormField label="แบบ" error={rowErrors?.itemId?.message} required>
+            <FormField
+              className="max-sm:col-span-2"
+              label="แบบ"
+              error={rowErrors?.itemId?.message}
+              required
+            >
               <Select
                 placeholder="เลือกแบบ"
                 options={items
@@ -131,7 +136,7 @@ export default function IssueItemRows({ form, items, savedPrices }: Props) {
                   : formatMoney(price * (row.quantity || 0))}
               </p>
             </div>
-            <div className="sm:pt-8">
+            <div className="max-sm:self-end max-sm:justify-self-end sm:pt-8">
               {fields.length > 1 && (
                 <IconButton
                   icon={Trash2}

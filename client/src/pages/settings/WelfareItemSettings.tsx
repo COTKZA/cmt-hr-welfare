@@ -1,6 +1,7 @@
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import Button from "@/components/common/Button";
-import FilterBar from "@/components/common/FilterBar";
+import PageHeader from "@/components/common/PageHeader";
 import QueryBoundary from "@/components/common/QueryBoundary";
 import ItemFormModal from "@/components/settings/welfare-items/ItemFormModal";
 import ItemTable from "@/components/settings/welfare-items/ItemTable";
@@ -20,17 +21,16 @@ const WelfareItemSettings = () => {
 
   return (
     <>
-      <FilterBar
+      <PageHeader
+        description="ต้องกำหนดราคาก่อน จึงเบิกให้พนักงานเริ่มงานใหม่ได้"
         actions={
           canManage && (
             <Button onClick={() => setModal({ type: "create" })}>
-              เพิ่มสิ่งของ
+              <Plus size={18} aria-hidden /> เพิ่มสิ่งของ
             </Button>
           )
         }
-      >
-        <p className="text-muted">ต้องกำหนดราคาก่อน จึงเบิกให้พนักงานเริ่มงานใหม่ได้</p>
-      </FilterBar>
+      />
       <QueryBoundary query={items}>
         {(data) => (
           <ItemTable

@@ -1,11 +1,13 @@
+import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import BackLink from "@/components/common/BackLink";
 import Button from "@/components/common/Button";
 import Card from "@/components/common/Card";
 import ConfirmModal from "@/components/common/ConfirmModal";
+import PageHeader from "@/components/common/PageHeader";
 import QueryBoundary from "@/components/common/QueryBoundary";
-import StatusBadge from "@/components/common/StatusBadge";
+import StatusSteps from "@/components/common/StatusSteps";
 import NewHireIssueInfo from "@/components/new-hire-issues/NewHireIssueInfo";
 import ReceiveIssueModal from "@/components/new-hire-issues/ReceiveIssueModal";
 import { useCan } from "@/hooks/useAuth";
@@ -14,6 +16,7 @@ import {
   useNewHireIssue,
 } from "@/hooks/useNewHireIssues";
 import { buttonClass } from "@/utils/button-class";
+import { formatDate, formatDateTime } from "@/utils/date";
 import { newHireIssueStatus } from "@/utils/status";
 
 const NewHireIssueDetail = () => {
@@ -34,26 +37,50 @@ const NewHireIssueDetail = () => {
       <QueryBoundary query={issue}>
         {(data) => (
           <>
-            <div className="flex flex-wrap items-center gap-3">
-              <StatusBadge status={newHireIssueStatus[data.status]} />
-              {canManage && data.status === "WAITING_RECEIPT" && (
-                <div className="ml-auto flex flex-wrap gap-3">
-                  <Button
-                    variant="secondary"
-                    onClick={() => setModal("delete")}
-                  >
-                    ลบ
-                  </Button>
-                  <Link
-                    to={`/new-hire-issues/${id}/edit`}
-                    className={buttonClass("secondary")}
-                  >
-                    แก้ไข
-                  </Link>
-                  <Button onClick={() => setModal("receive")}>ลงชื่อรับของ</Button>
-                </div>
-              )}
-            </div>
+            <PageHeader
+              title={data.employee.name}
+              status={newHireIssueStatus[data.status]}
+              description="ของสำหรับพนักงานเริ่มงานใหม่"
+              actions={
+                canManage &&
+                data.status === "WAITING_RECEIPT" && (
+                  <>
+                    {" "}
+                    <Button
+                      variant="secondary"
+                      onClick={() => setModal("delete")}
+                    >
+                      <Trash2 size={18} aria-hidden /> ลบ
+                    </Button>
+                    <Link
+                      to={`/new-hire-issues/${id}/edit`}
+                      className={buttonClass("secondary")}
+                    >
+                      <Pencil size={18} aria-hidden /> แก้ไข
+                    </Link>
+                    <Button onClick={() => setModal("receive")}>
+                      ลงชื่อรับของ
+                    </Button>
+                  </>
+                )
+              }
+            />
+            <Card>
+              <StatusSteps
+                steps={[
+                  {
+                    label: "สร้างรายการเบิก",
+                    detail: formatDate(data.issueDate),
+                    done: true,
+                  },
+                  {
+                    label: "ลงชื่อรับของ",
+                    detail: data.receivedAt && formatDateTime(data.receivedAt),
+                    done: data.receivedAt !== null,
+                  },
+                ]}
+              />
+            </Card>
             <Card>
               <NewHireIssueInfo issue={data} />
             </Card>

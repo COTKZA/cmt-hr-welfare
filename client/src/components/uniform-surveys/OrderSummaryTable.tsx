@@ -29,7 +29,7 @@ export default function OrderSummaryTable({
   }
 
   const columns: Column<UniformSummaryRow>[] = [
-    { header: "แบบเสื้อ", cell: (row) => row.itemName },
+    { header: "แบบเสื้อ", role: "title", cell: (row) => row.itemName },
     ...sizes.map(({ code }): Column<UniformSummaryRow> => ({
       header: code,
       align: "right",

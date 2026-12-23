@@ -12,7 +12,7 @@ interface Props {
   children: ReactNode;
 }
 
-/** กรอบของหน้าฟอร์มเต็มหน้า */
+/** กรอบของหน้าฟอร์มเต็มหน้า ปุ่มบันทึกติดอยู่ท้ายจอเสมอ */
 export default function PageForm({
   dirty,
   pending,
@@ -23,9 +23,12 @@ export default function PageForm({
   const navigate = useNavigate();
   return (
     <form onSubmit={onSubmit} noValidate className="max-w-4xl space-y-6">
+      <p className="text-sm text-muted">
+        ช่องที่มี <span className="text-danger">*</span> ต้องกรอก
+      </p>
       {children}
       <ErrorMessage error={error} />
-      <div className="flex flex-wrap justify-end gap-3">
+      <div className="sticky bottom-0 z-10 flex justify-end gap-3 border-t border-linen-dark bg-wool pt-4 safe-bottom max-sm:*:flex-1 short:pt-2 short:[--gutter:0.5rem]">
         <Button
           variant="secondary"
           disabled={pending}
@@ -33,7 +36,7 @@ export default function PageForm({
         >
           ยกเลิก
         </Button>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" className="min-w-28" disabled={pending}>
           {pending ? "กำลังบันทึก..." : "บันทึก"}
         </Button>
       </div>

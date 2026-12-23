@@ -1,8 +1,10 @@
+import { Pencil } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router";
 import BackLink from "@/components/common/BackLink";
 import Button from "@/components/common/Button";
 import Card from "@/components/common/Card";
+import PageHeader from "@/components/common/PageHeader";
 import QueryBoundary from "@/components/common/QueryBoundary";
 import EmployeeFormModal from "@/components/employees/EmployeeFormModal";
 import EmployeeProfile from "@/components/employees/EmployeeProfile";
@@ -10,6 +12,7 @@ import EndEmploymentModal from "@/components/employees/EndEmploymentModal";
 import WelfareHistory from "@/components/employees/WelfareHistory";
 import { useCan } from "@/hooks/useAuth";
 import { useEmployee, useWelfareHistory } from "@/hooks/useEmployees";
+import { employmentStatus } from "@/utils/status";
 
 const EmployeeDetail = () => {
   const id = Number(useParams().id);
@@ -25,19 +28,23 @@ const EmployeeDetail = () => {
       <QueryBoundary query={employee}>
         {(data) => (
           <>
-            <Card
+            <PageHeader
               title={`${data.titleTh ?? ""}${data.name}`}
+              status={employmentStatus(data.isActive)}
               actions={
                 canManage && (
-                  <div className="flex flex-wrap gap-3">
+                  <>
                     <Button variant="secondary" onClick={() => setModal("end")}>
                       บันทึกพ้นสภาพ
                     </Button>
-                    <Button onClick={() => setModal("edit")}>แก้ไข</Button>
-                  </div>
+                    <Button onClick={() => setModal("edit")}>
+                      <Pencil size={18} aria-hidden /> แก้ไข
+                    </Button>
+                  </>
                 )
               }
-            >
+            />
+            <Card>
               <EmployeeProfile employee={data} />
             </Card>
             {modal === "edit" && (

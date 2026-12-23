@@ -19,7 +19,7 @@ export default function IconButton({
       onClick={onClick}
       title={label}
       aria-label={label}
-      className={`inline-flex size-11 items-center justify-center rounded-control transition-colors duration-150 hover:bg-wool ${tone === "danger" ? "text-danger" : "text-navy"}`}
+      className={`inline-flex size-9 shrink-0 items-center justify-center rounded-control transition-colors duration-150 pointer-coarse:size-11 ${tone === "danger" ? "text-danger hover:bg-danger-tint" : "text-navy hover:bg-navy-tint"}`}
     >
       <Icon size={18} aria-hidden />
     </button>

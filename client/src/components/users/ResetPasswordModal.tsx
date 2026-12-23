@@ -1,6 +1,7 @@
 import { useForm } from "react-hook-form";
 import FormField from "@/components/common/FormField";
 import FormModal from "@/components/common/FormModal";
+import PasswordInput from "@/components/common/PasswordInput";
 import { useResetPassword } from "@/hooks/useUsers";
 import { passwordRule } from "@/utils/form";
 import type { User } from "@/types/auth";
@@ -38,10 +39,8 @@ export default function ResetPasswordModal({ user, onClose }: Props) {
         hint="อย่างน้อย 8 ตัวอักษร"
         required
       >
-        <input
-          type="password"
+        <PasswordInput
           autoComplete="new-password"
-          className="control"
           {...register("password", passwordRule)}
         />
       </FormField>

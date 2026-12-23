@@ -1,7 +1,7 @@
 import { Trash2 } from "lucide-react";
-import { Link } from "react-router";
 import DataTable from "@/components/common/DataTable";
 import IconButton from "@/components/common/IconButton";
+import RowLink from "@/components/common/RowLink";
 import StatusBadge from "@/components/common/StatusBadge";
 import { formatDate } from "@/utils/date";
 import { formatMoney } from "@/utils/money";
@@ -22,13 +22,11 @@ export default function FuneralClaimTable({ claims, onDelete }: Props) {
       columns={[
         {
           header: "ลำดับที่",
+          role: "title",
           cell: (claim) => (
-            <Link
-              to={`/funeral-claims/${claim.id}`}
-              className="inline-flex min-h-11 items-center font-medium text-navy underline-offset-4 hover:underline"
-            >
+            <RowLink to={`/funeral-claims/${claim.id}`}>
               {claim.seqNo}/{claim.claimYearBe}
-            </Link>
+            </RowLink>
           ),
         },
         {
@@ -56,6 +54,7 @@ export default function FuneralClaimTable({ claims, onDelete }: Props) {
           ? [
               {
                 header: "จัดการ",
+                role: "actions" as const,
                 align: "right" as const,
                 cell: (claim: FuneralClaim) =>
                   claim.status !== "SETTLED" && (

@@ -17,9 +17,6 @@ function requests(memo: Memo) {
   ].filter((text) => text !== false);
 }
 
-const signed = (name: string | null, at: string | null) =>
-  name && `${name}\n${formatDateTime(at)}`;
-
 export default function MemoInfo({ memo }: { memo: Memo }) {
   return (
     <div className="space-y-6">
@@ -36,7 +33,9 @@ export default function MemoInfo({ memo }: { memo: Memo }) {
       />
       <div>
         <p className="text-sm text-muted">ข้อความ</p>
-        <p className="break-words whitespace-pre-line">{memo.body}</p>
+        <p className="mt-1 max-w-prose border-l-3 border-brass pl-4 break-words whitespace-pre-line">
+          {memo.body}
+        </p>
       </div>
       <DescriptionList
         items={[
@@ -50,23 +49,11 @@ export default function MemoInfo({ memo }: { memo: Memo }) {
               <Link
                 key={visit.id}
                 to={`/sick-visits?view=${visit.id}`}
-                className="block text-navy underline underline-offset-4"
+                className="block w-fit text-navy underline decoration-brass underline-offset-4 pointer-coarse:py-2.5"
               >
                 วันที่เยี่ยม {formatDate(visit.visitDate)}
               </Link>
             )),
-          },
-          {
-            label: "ผู้จัดเตรียม",
-            value: signed(memo.preparedBy, memo.createdAt),
-          },
-          {
-            label: "ผู้ทบทวน",
-            value: signed(memo.reviewedBy, memo.reviewedAt),
-          },
-          {
-            label: "ผู้อนุมัติ",
-            value: signed(memo.approvedBy, memo.approvedAt),
           },
         ].filter((item) => !Array.isArray(item.value) || item.value.length > 0)}
       />

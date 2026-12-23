@@ -1,6 +1,6 @@
-import { Link } from "react-router";
 import DataTable from "@/components/common/DataTable";
 import EmptyState from "@/components/common/EmptyState";
+import RowLink from "@/components/common/RowLink";
 import StatusBadge from "@/components/common/StatusBadge";
 import { formatDate } from "@/utils/date";
 import { formatMoney } from "@/utils/money";
@@ -36,13 +36,11 @@ export default function WelfareHistory({
         { header: "วันที่", cell: (entry) => formatDate(entry.date) },
         {
           header: "สวัสดิการ",
+          role: "title",
           cell: (entry) => (
-            <Link
-              to={types[entry.type].to(entry.id)}
-              className="inline-flex min-h-11 items-center font-medium text-navy underline-offset-4 hover:underline"
-            >
+            <RowLink to={types[entry.type].to(entry.id)}>
               {types[entry.type].label}
-            </Link>
+            </RowLink>
           ),
         },
         { header: "รายละเอียด", cell: (entry) => entry.detail },

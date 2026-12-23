@@ -61,19 +61,21 @@ export default function ServicePeriodFields({
       </div>
       <ErrorMessage error={error} />
       {complete && data ? (
-        <DescriptionList
-          items={[
-            { label: "วันเริ่มงาน", value: formatDate(data.hireDate) },
-            {
-              label: "อายุงาน",
-              value:
-                data.serviceMonths === null
-                  ? "วันที่นับอายุงานอยู่ก่อนวันเริ่มงาน"
-                  : formatMonths(data.serviceMonths),
-            },
-            { label: "เงินสวัสดิการตามอัตรา", value: describeAmount() },
-          ]}
-        />
+        <div className="rounded-control bg-brass-tint p-4">
+          <DescriptionList
+            items={[
+              { label: "วันเริ่มงาน", value: formatDate(data.hireDate) },
+              {
+                label: "อายุงาน",
+                value:
+                  data.serviceMonths === null
+                    ? "วันที่นับอายุงานอยู่ก่อนวันเริ่มงาน"
+                    : formatMonths(data.serviceMonths),
+              },
+              { label: "เงินสวัสดิการตามอัตรา", value: describeAmount() },
+            ]}
+          />
+        </div>
       ) : (
         <p className="text-muted">
           เลือกพนักงาน ความสัมพันธ์ และวันที่ให้ครบ เพื่อดูอายุงานและยอดเงิน

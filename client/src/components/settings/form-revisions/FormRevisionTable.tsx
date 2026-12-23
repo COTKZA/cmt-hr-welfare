@@ -14,7 +14,11 @@ export default function FormRevisionTable({
       rowKey={(revision) => revision.id}
       columns={[
         { header: "รหัสฟอร์ม", cell: (revision) => revision.formCode },
-        { header: "ชื่อแบบฟอร์ม", cell: (revision) => revision.titleTh },
+        {
+          header: "ชื่อแบบฟอร์ม",
+          role: "title",
+          cell: (revision) => revision.titleTh,
+        },
         {
           header: "แก้ไขครั้งที่",
           align: "right",

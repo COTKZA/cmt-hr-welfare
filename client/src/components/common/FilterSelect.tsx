@@ -17,9 +17,11 @@ export default function FilterSelect({
   onChange,
 }: Props) {
   return (
-    <label className="block w-full sm:w-auto">
+    <label className="block w-full sm:w-44">
       <span className="sr-only">{label}</span>
       <Select
+        // เห็นชัดว่ากำลังกรองช่องไหนอยู่
+        className={value ? "border-navy bg-navy-tint" : ""}
         options={options}
         placeholder={allLabel}
         value={value}

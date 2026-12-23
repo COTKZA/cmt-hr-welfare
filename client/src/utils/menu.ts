@@ -13,6 +13,7 @@ import {
   UserCog,
   Users,
 } from "lucide-react";
+import type { DashboardData } from "@/types/dashboard";
 import type { Permission } from "./permissions";
 
 export interface MenuItem {
@@ -20,6 +21,8 @@ export interface MenuItem {
   label: string;
   icon: LucideIcon;
   permission?: Permission;
+  /** งานค้างที่นับรวมเป็นตัวเลขท้ายเมนู */
+  pending?: (keyof DashboardData["pending"])[];
 }
 
 export const menuGroups: { label: string | null; items: MenuItem[] }[] = [
@@ -33,11 +36,31 @@ export const menuGroups: { label: string | null; items: MenuItem[] }[] = [
   {
     label: "สวัสดิการ",
     items: [
-      { to: "/funeral-claims", label: "ฌาปนกิจ", icon: Flower2 },
-      { to: "/sick-visits", label: "เยี่ยมไข้", icon: HeartPulse },
-      { to: "/new-hire-issues", label: "พนักงานเริ่มงานใหม่", icon: Gift },
+      {
+        to: "/funeral-claims",
+        label: "ฌาปนกิจ",
+        icon: Flower2,
+        pending: ["funeralClaimsToSettle"],
+      },
+      {
+        to: "/sick-visits",
+        label: "เยี่ยมไข้",
+        icon: HeartPulse,
+        pending: ["sickVisitsToApprove", "sickVisitsToReceive"],
+      },
+      {
+        to: "/new-hire-issues",
+        label: "พนักงานเริ่มงานใหม่",
+        icon: Gift,
+        pending: ["newHireIssuesToReceive"],
+      },
       { to: "/uniform-surveys", label: "เสื้อฟอร์มประจำปี", icon: Shirt },
-      { to: "/memos", label: "บันทึกข้อความ", icon: FileText },
+      {
+        to: "/memos",
+        label: "บันทึกข้อความ",
+        icon: FileText,
+        pending: ["memosToReview", "memosToApprove"],
+      },
     ],
   },
   {

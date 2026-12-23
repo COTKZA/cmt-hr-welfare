@@ -35,12 +35,16 @@ export function useSaveNewHireIssue(id?: number) {
 }
 
 export function useDeleteNewHireIssue() {
-  return useMutation({ mutationFn: newHireIssuesService.remove });
+  return useMutation({
+    mutationFn: newHireIssuesService.remove,
+    meta: { success: "ลบเรียบร้อยแล้ว" },
+  });
 }
 
 export function useReceiveNewHireIssue(id: number) {
   return useMutation({
     mutationFn: (signature: string) =>
       newHireIssuesService.receive(id, signature),
+    meta: { success: "บันทึกการรับของแล้ว" },
   });
 }

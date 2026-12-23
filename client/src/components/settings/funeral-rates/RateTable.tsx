@@ -25,7 +25,11 @@ export default function RateTable({ rates, onEdit }: Props) {
     );
   }
   const columns: Column<FuneralRate>[] = [
-    { header: "ความสัมพันธ์", cell: (rate) => rate.relationship.nameTh },
+    {
+      header: "ความสัมพันธ์",
+      role: "title",
+      cell: (rate) => rate.relationship.nameTh,
+    },
     { header: "อายุงาน", cell: describeService },
     {
       header: "จำนวนเงิน (บาท)",
@@ -42,6 +46,7 @@ export default function RateTable({ rates, onEdit }: Props) {
   if (onEdit) {
     columns.push({
       header: "จัดการ",
+      role: "actions",
       align: "right",
       cell: (rate) => (
         <IconButton

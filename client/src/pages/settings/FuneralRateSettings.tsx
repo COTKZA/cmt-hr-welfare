@@ -1,5 +1,7 @@
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import Button from "@/components/common/Button";
+import PageHeader from "@/components/common/PageHeader";
 import QueryBoundary from "@/components/common/QueryBoundary";
 import RateFormModal from "@/components/settings/funeral-rates/RateFormModal";
 import RateTable from "@/components/settings/funeral-rates/RateTable";
@@ -22,6 +24,7 @@ const FuneralRateSettings = () => {
 
   return (
     <>
+      <PageHeader description="ระบบใช้อัตราเงินเสนอยอดให้ตอนสรุปรายการฌาปนกิจ" />
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2>อัตราเงิน</h2>
@@ -30,7 +33,7 @@ const FuneralRateSettings = () => {
               disabled={!relationships.data}
               onClick={() => setModal({ type: "rate" })}
             >
-              เพิ่มอัตราเงิน
+              <Plus size={18} aria-hidden /> เพิ่มอัตราเงิน
             </Button>
           )}
         </div>
@@ -55,7 +58,7 @@ const FuneralRateSettings = () => {
               variant="secondary"
               onClick={() => setModal({ type: "relationship" })}
             >
-              เพิ่มความสัมพันธ์
+              <Plus size={18} aria-hidden /> เพิ่มความสัมพันธ์
             </Button>
           )}
         </div>

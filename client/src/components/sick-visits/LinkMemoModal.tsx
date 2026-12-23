@@ -21,7 +21,7 @@ export default function LinkMemoModal({ visit, onClose }: Props) {
   const choice = (id: number | null, label: string) => (
     <label
       key={id ?? "none"}
-      className="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 hover:bg-wool"
+      className="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 transition-colors duration-150 hover:bg-wool has-checked:bg-navy-tint"
     >
       <input
         type="radio"
