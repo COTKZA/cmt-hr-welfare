@@ -29,7 +29,7 @@ const EmployeeDetail = () => {
         {(data) => (
           <>
             <PageHeader
-              title={`${data.titleTh ?? ""}${data.name}`}
+              title={`${data.titlePrefix ?? ""}${data.name}`}
               status={employmentStatus(data.isActive)}
               actions={
                 canManage && (

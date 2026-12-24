@@ -18,7 +18,7 @@ export class CreateEmployeeDto {
   employeeCode: string;
 
   @IsNullableText(30)
-  titleTh?: string | null;
+  titlePrefix?: string | null;
 
   @IsText(100)
   firstName: string;

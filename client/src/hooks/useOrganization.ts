@@ -2,7 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { organizationService } from "@/services/organization.service";
 import type { UnitInput, UnitKind } from "@/types/organization";
 
-export function useUnits(kind: UnitKind) {
+export function useUnits<K extends UnitKind>(kind: K) {
   return useQuery({
     queryKey: [kind],
     queryFn: () => organizationService.list(kind),

@@ -11,7 +11,7 @@ import type { Employee } from "@/types/employees";
 interface FormValues {
   companyId: string;
   employeeCode: string;
-  titleTh: string;
+  titlePrefix: string;
   firstName: string;
   lastName: string;
   departmentId: string;
@@ -38,7 +38,7 @@ export default function EmployeeFormModal({ employee, onClose }: Props) {
     defaultValues: {
       companyId: employee?.company.id.toString() ?? "",
       employeeCode: employee?.employeeCode ?? "",
-      titleTh: employee?.titleTh ?? "",
+      titlePrefix: employee?.titlePrefix ?? "",
       firstName: employee?.firstName ?? "",
       lastName: employee?.lastName ?? "",
       departmentId: employee?.department.id.toString() ?? "",
@@ -52,7 +52,7 @@ export default function EmployeeFormModal({ employee, onClose }: Props) {
       {
         companyId: Number(values.companyId),
         employeeCode: values.employeeCode,
-        titleTh: emptyToNull(values.titleTh),
+        titlePrefix: emptyToNull(values.titlePrefix),
         firstName: values.firstName,
         lastName: values.lastName,
         departmentId: Number(values.departmentId),
@@ -99,7 +99,7 @@ export default function EmployeeFormModal({ employee, onClose }: Props) {
             className="control"
             maxLength={30}
             list="employee-titles"
-            {...register("titleTh")}
+            {...register("titlePrefix")}
           />
           <datalist id="employee-titles">
             <option value="นาย" />

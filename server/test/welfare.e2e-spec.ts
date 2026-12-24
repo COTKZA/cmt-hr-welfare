@@ -102,6 +102,36 @@ describe('Welfare API (e2e)', () => {
     });
   });
 
+  it('keeps positions by Thai name, with an optional English name', async () => {
+    const position = { nameTh: 'พนักงานทอมือ', nameEn: 'Hand Tufter' };
+    const created = await admin
+      .post('/api/positions')
+      .send(position)
+      .expect(201);
+    expect(created.body).toEqual({
+      ...position,
+      id: created.body.id,
+      isActive: true,
+    });
+    await admin.post('/api/positions').send(position).expect(409);
+    await admin.post('/api/positions').send({ nameEn: 'x' }).expect(400);
+    await hr.post('/api/positions').send({ nameTh: 'x' }).expect(403);
+    const cleared = await admin
+      .patch(`/api/positions/${created.body.id}`)
+      .send({ nameEn: '' })
+      .expect(200);
+    expect(cleared.body).toMatchObject({ ...position, nameEn: null });
+
+    const employee = await hr
+      .patch(`/api/employees/${employeeId}`)
+      .send({ positionId: created.body.id, titlePrefix: 'นาย' })
+      .expect(200);
+    expect(employee.body).toMatchObject({
+      titlePrefix: 'นาย',
+      position: { id: created.body.id, nameTh: position.nameTh },
+    });
+  });
+
   it('runs a memo from draft to closed, and links it to a sick visit', async () => {
     const visit = await hr
       .post('/api/sick-visits')

@@ -40,7 +40,7 @@ function toResponse(row: EmployeeRow) {
   return {
     id: row.id,
     employeeCode: row.employee_code,
-    titleTh: row.title_th,
+    titlePrefix: row.title_prefix,
     firstName: row.first_name,
     lastName: row.last_name,
     name: employeeName(row),
@@ -79,7 +79,7 @@ export class EmployeesService {
       this.repository.create({
         company_id: dto.companyId,
         employee_code: dto.employeeCode,
-        title_th: dto.titleTh,
+        title_prefix: dto.titlePrefix,
         first_name: dto.firstName,
         last_name: dto.lastName,
         department_id: dto.departmentId,
@@ -100,7 +100,7 @@ export class EmployeesService {
       this.repository.update(id, {
         company_id: dto.companyId,
         employee_code: dto.employeeCode,
-        title_th: dto.titleTh,
+        title_prefix: dto.titlePrefix,
         first_name: dto.firstName,
         last_name: dto.lastName,
         department_id: dto.departmentId,

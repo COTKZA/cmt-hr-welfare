@@ -35,7 +35,7 @@ model employees {
   id                Int                 @id @default(autoincrement()) @db.UnsignedInt
   company_id        Int                 @db.UnsignedInt
   employee_code     String              @db.VarChar(20)
-  title_th          String?             @db.VarChar(30)
+  title_prefix      String?             @db.VarChar(30)
   first_name        String              @db.VarChar(100)
   last_name         String              @db.VarChar(100)
   department_id     Int                 @db.UnsignedInt
@@ -243,8 +243,8 @@ model new_hire_issues {
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 model positions {
   id                                                           Int                 @id @default(autoincrement()) @db.UnsignedInt
-  code                                                         String              @unique(map: "uk_positions_code") @db.VarChar(20)
-  name_th                                                      String              @db.VarChar(150)
+  name_th                                                      String              @unique(map: "uk_positions_name_th") @db.VarChar(150)
+  name_en                                                      String?             @db.VarChar(150)
   is_active                                                    Boolean             @default(true)
   employees                                                    employees[]
   memo_responses_memo_responses_closed_position_idTopositions  memo_responses[]    @relation("memo_responses_closed_position_idTopositions")

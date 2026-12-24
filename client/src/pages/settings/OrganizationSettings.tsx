@@ -57,6 +57,7 @@ const OrganizationSettings = () => {
       <QueryBoundary query={units}>
         {(data) => (
           <UnitTable
+            kind={kind}
             noun={noun}
             units={data}
             onEdit={canManage ? setEditing : undefined}

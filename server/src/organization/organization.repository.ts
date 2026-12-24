@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
-export type UnitKind = 'companies' | 'departments' | 'positions';
+export type UnitKind = 'companies' | 'departments';
 
 export interface UnitRow {
   id: number;
@@ -12,7 +13,7 @@ export interface UnitRow {
 
 type UnitData = Omit<UnitRow, 'id' | 'is_active'> & { is_active?: boolean };
 
-/** สามตารางนี้มีคอลัมน์เหมือนกัน จึงเรียกผ่านรูปแบบเดียวกันได้ */
+/** สองตารางนี้มีคอลัมน์เหมือนกัน จึงเรียกผ่านรูปแบบเดียวกันได้ */
 interface UnitTable {
   findMany(args: { orderBy: { code: 'asc' } }): Promise<UnitRow[]>;
   create(args: { data: UnitData }): Promise<UnitRow>;
@@ -36,6 +37,18 @@ export class OrganizationRepository {
 
   update(kind: UnitKind, id: number, data: Partial<UnitData>) {
     return this.table(kind).update({ where: { id }, data });
+  }
+
+  listPositions() {
+    return this.prisma.positions.findMany({ orderBy: { name_th: 'asc' } });
+  }
+
+  createPosition(data: Prisma.positionsCreateInput) {
+    return this.prisma.positions.create({ data });
+  }
+
+  updatePosition(id: number, data: Prisma.positionsUpdateInput) {
+    return this.prisma.positions.update({ where: { id }, data });
   }
 
   private table(kind: UnitKind): UnitTable {

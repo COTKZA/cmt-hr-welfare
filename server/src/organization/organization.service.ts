@@ -1,8 +1,11 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { isUniqueViolation } from '../common/document-no.js';
+import type { positions } from '../generated/prisma/client.js';
 import type {
   CreateDepartmentDto,
+  CreatePositionDto,
   UpdateDepartmentDto,
+  UpdatePositionDto,
 } from './dto/organization.dto.js';
 import {
   OrganizationRepository,
@@ -19,6 +22,15 @@ function toResponse(row: UnitRow) {
   };
 }
 
+function toPosition(row: positions) {
+  return {
+    id: row.id,
+    nameTh: row.name_th,
+    nameEn: row.name_en,
+    isActive: row.is_active,
+  };
+}
+
 @Injectable()
 export class OrganizationService {
   constructor(private readonly repository: OrganizationRepository) {}
@@ -27,32 +39,64 @@ export class OrganizationService {
     return (await this.repository.list(kind)).map(toResponse);
   }
 
-  create(kind: UnitKind, dto: CreateDepartmentDto) {
-    return this.rejectDuplicate(
+  async create(kind: UnitKind, dto: CreateDepartmentDto) {
+    const row = await this.rejectDuplicate(
       this.repository.create(kind, {
         code: dto.code,
         name_th: dto.nameTh,
         is_active: dto.isActive,
       }),
+      'มีรหัสนี้อยู่แล้ว',
     );
+    return toResponse(row);
   }
 
-  update(kind: UnitKind, id: number, dto: UpdateDepartmentDto) {
-    return this.rejectDuplicate(
+  async update(kind: UnitKind, id: number, dto: UpdateDepartmentDto) {
+    const row = await this.rejectDuplicate(
       this.repository.update(kind, id, {
         code: dto.code,
         name_th: dto.nameTh,
         is_active: dto.isActive,
       }),
+      'มีรหัสนี้อยู่แล้ว',
     );
+    return toResponse(row);
   }
 
-  private async rejectDuplicate(saving: Promise<UnitRow>) {
+  async listPositions() {
+    return (await this.repository.listPositions()).map(toPosition);
+  }
+
+  async createPosition(dto: CreatePositionDto) {
+    const row = await this.rejectDuplicate(
+      this.repository.createPosition({
+        name_th: dto.nameTh,
+        name_en: dto.nameEn,
+        is_active: dto.isActive,
+      }),
+      'มีชื่อตำแหน่งนี้อยู่แล้ว',
+    );
+    return toPosition(row);
+  }
+
+  async updatePosition(id: number, dto: UpdatePositionDto) {
+    const row = await this.rejectDuplicate(
+      this.repository.updatePosition(id, {
+        name_th: dto.nameTh,
+        name_en: dto.nameEn,
+        is_active: dto.isActive,
+      }),
+      'มีชื่อตำแหน่งนี้อยู่แล้ว',
+    );
+    return toPosition(row);
+  }
+
+  private async rejectDuplicate<T>(saving: Promise<T>, message: string) {
     try {
-      return toResponse(await saving);
+      return await saving;
     } catch (error) {
       if (isUniqueViolation(error)) {
-        throw new ConflictException('มีรหัสนี้อยู่แล้ว');
+        throw new ConflictException(message);
       }
       throw error;
     }

@@ -3,7 +3,7 @@ import type { NamedRef } from "./common";
 export interface Employee {
   id: number;
   employeeCode: string;
-  titleTh: string | null;
+  titlePrefix: string | null;
   firstName: string;
   lastName: string;
   name: string;
@@ -18,7 +18,7 @@ export interface Employee {
 export interface EmployeeInput {
   companyId: number;
   employeeCode: string;
-  titleTh: string | null;
+  titlePrefix: string | null;
   firstName: string;
   lastName: string;
   departmentId: number;

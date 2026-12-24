@@ -9,7 +9,7 @@
 |---|---|---|
 | `client/` | React 19, Vite, React Router 8, TanStack Query, React Hook Form, Tailwind 4, axios | หน้าจอทั้งหมด |
 | `server/` | NestJS 12 (ESM), Prisma 7 + adapter MariaDB, class-validator | API ที่ `/api/...` และกฎธุรกิจ |
-| `sql/` | MySQL 8 ฐานข้อมูล `hr_welfare_db_new` | โครงสร้างตารางตัวจริง แก้ที่นี่ก่อนแล้วจึง `prisma db pull` |
+| `sql/` | MySQL 8 ฐานข้อมูล `cmt_hr_db_new` | `hr_welfare_db.sql` คือโครงสร้างตารางตัวจริงพร้อมข้อมูลพนักงาน แก้ที่นี่ก่อนแล้วจึง `prisma db pull` ส่วน `update_*.sql` ใช้ปรับฐานข้อมูลที่สร้างไว้แล้วให้ตรง |
 | `.claude/` | skill `impeccable` 4.13.20 (ติดตั้งด้วย `npx impeccable install`) | ช่วย Claude ออกแบบและตรวจ UI ของ `client/` เรียกด้วย `/impeccable` |
 
 มีทั้งหมด **21 หน้าหลัก + 5 หน้าพิมพ์ + 3 หน้าข้อผิดพลาด** และ **28 popup**
@@ -108,6 +108,8 @@ Dashboard มีปุ่มทางลัดไปสร้างรายก�
 | ทะเบียนแบบฟอร์ม (ข้อความท้ายกระดาษ) | `/settings/form-revisions` | `settings/FormRevisionSettings.tsx` | เพิ่มครั้งที่แก้ไข |
 
 ข้อมูลหลักไม่ลบ ใช้เปิด/ปิด `is_active` แทน
+
+บริษัทและแผนกมีรหัส (`code`) ส่วนตำแหน่งไม่มีรหัส มีชื่อไทย (`positions.name_th` ห้ามซ้ำ) และชื่ออังกฤษ (`positions.name_en` เว้นว่างหรือซ้ำได้) `PositionFormModal` จึงเป็นฟอร์มแยก ไม่ใช้ `UnitFormModal` ร่วมกับบริษัทและแผนก
 
 popup เพิ่ม/แก้ไขผู้ใช้มีช่องชื่อ-สกุล (`users.full_name`) ใช้แสดงเป็นผู้ลงชื่อในเอกสาร ผู้ใช้ที่เคยลงชื่อในเอกสารแล้วลบไม่ได้
 
@@ -451,8 +453,8 @@ server: `@nestjs/authentication`, `@nestjs/authorization`, `@nestjs/storage` (�
 
 ### ครั้งแรก
 
-1. รัน `sql/hr_welfare_db.sql` ใน MySQL 8 ไฟล์นี้สร้างฐานข้อมูลชื่อ `hr_welfare_db_new`
-2. ใน `server/.env` ตั้ง `DATABASE_URL` ให้ชี้ฐานข้อมูล `hr_welfare_db_new` ค่าอื่นดูจาก `server/.env.example`
+1. สร้างฐานข้อมูลเปล่าชื่อ `cmt_hr_db_new` ใน MySQL 8 แล้ว import `sql/hr_welfare_db.sql` เข้าไป (ไฟล์ export จาก phpMyAdmin ไม่ได้สร้างฐานข้อมูลให้)
+2. ใน `server/.env` ตั้ง `DATABASE_URL` ให้ชี้ฐานข้อมูล `cmt_hr_db_new` ค่าอื่นดูจาก `server/.env.example`
 3. ใน `server/` รันตามลำดับ
 
    ```powershell
@@ -475,18 +477,20 @@ server: `@nestjs/authentication`, `@nestjs/authorization`, `@nestjs/storage` (�
 
 ### ตั้งค่าข้อมูลก่อนใช้จริง
 
-1. ตั้งค่า → องค์กร: เพิ่มแผนกและตำแหน่ง (SQL มีให้เฉพาะบริษัท)
+1. ตั้งค่า → องค์กร: ตรวจบริษัท แผนก และตำแหน่ง (SQL มีข้อมูลจาก Excel แล้ว ตำแหน่ง 154 รายการ ในนั้น 9 รายการยังไม่มีชื่ออังกฤษ)
 2. ตั้งค่า → แบบเสื้อและราคา: กำหนดราคา ถ้าไม่มีราคาจะเบิกให้พนักงานใหม่ไม่ได้
 3. ตั้งค่า → อัตราเงินฌาปนกิจ: กำหนดอัตรา ถ้าไม่มี HR กรอกยอดเองได้
 4. ผู้ใช้งาน: เพิ่มบัญชี hr และ ceo แล้วจึงเพิ่มพนักงาน
 
 ### เมื่อแก้ตารางใน SQL
 
-แก้ `sql/hr_welfare_db.sql` ปรับฐานข้อมูลจริงให้ตรง แล้วรัน `bun prisma db pull` และ `bun prisma generate` ใน `server/`
+แก้ `sql/hr_welfare_db.sql` ปรับฐานข้อมูลจริงให้ตรงด้วยไฟล์ `sql/update_*.sql` แล้วรัน `bun prisma db pull` และ `bun prisma generate` ใน `server/`
+
+`sql/update_positions_employees.sql` (24 ธ.ค. 2569): เปลี่ยน `employees.title_th` เป็น `title_prefix`, `positions.code` เป็น `name_en` แล้วใส่ตำแหน่ง 154 รายการและ `employees.position_id` ให้พนักงาน 486 คน ใช้กับฐานข้อมูลที่สร้างก่อนวันนั้นเท่านั้น และรันครั้งเดียว
 
 ### ทดสอบ
 
-ใน `server/`: `bun run test` ทดสอบการคำนวณวันที่ และ `bun run test:e2e` ทดสอบ API ทั้งระบบ โดยสร้างฐานข้อมูลแยกชื่อ `hr_welfare_db_test` จากไฟล์ SQL บน MySQL เดียวกับ `DATABASE_URL` และลบสร้างใหม่ทุกครั้ง ไม่แตะ `hr_welfare_db_new`
+ใน `server/`: `bun run test` ทดสอบการคำนวณวันที่ และ `bun run test:e2e` ทดสอบ API ทั้งระบบ โดยสร้างฐานข้อมูลแยกชื่อ `hr_welfare_db_test` จากไฟล์ SQL บน MySQL เดียวกับ `DATABASE_URL` และลบสร้างใหม่ทุกครั้ง ไม่แตะ `cmt_hr_db_new` ตัวไฟล์ SQL จึงต้องไม่มีคำสั่ง `USE` หรือ `CREATE DATABASE`
 
 ### ขึ้นเครื่อง server จริง
 
