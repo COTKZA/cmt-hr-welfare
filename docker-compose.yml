@@ -1,9 +1,7 @@
-# Production, deployed with Dokploy. Set the variables from .env.example there.
-# Dokploy's Traefik terminates HTTPS and routes the domain to hr-client on PORT.
+# Set the variables from .env.example in .env, or in the Environment tab of Dokploy.
 # MySQL runs outside this project.
 
 services:
-  # Service names are unique because dokploy-network is shared with other apps.
   hr-server:
     build: ./server
     restart: unless-stopped
@@ -14,10 +12,6 @@ services:
       TRUST_PROXY: 1
     volumes:
       - uploads:/app/uploads
-    networks:
-      - default
-      # Reaches a MySQL service managed by Dokploy.
-      - dokploy-network
     extra_hosts:
       # Reaches MySQL on the host itself.
       - host.docker.internal:host-gateway
@@ -25,17 +19,11 @@ services:
   hr-client:
     build: ./client
     restart: unless-stopped
-    environment:
-      PORT: ${PORT:-80}
-    expose:
-      - ${PORT:-80}
+    ports:
+      - ${PORT:-8080}:80
     depends_on:
       hr-server:
         condition: service_healthy
-
-networks:
-  dokploy-network:
-    external: true
 
 volumes:
   # Signature files. Back up together with the database.

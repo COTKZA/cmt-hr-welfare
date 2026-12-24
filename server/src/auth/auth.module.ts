@@ -15,16 +15,21 @@ import { PrismaSessionStore } from './session.store.js';
     // Must precede AuthorizationModule, whose guard needs the user resolved here.
     AuthenticationModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService<Env, true>) => ({
-        session: {
-          absoluteTtl: '7d',
-          idleTtl: '12h',
-          trustedOrigins: [config.get('FRONTEND_URL')],
-          metadata: (request) => ({
-            userAgent: request.headers['user-agent']?.slice(0, 255) ?? null,
-          }),
-        },
-      }),
+      useFactory: (config: ConfigService<Env, true>) => {
+        const frontendUrl: string = config.get('FRONTEND_URL');
+        return {
+          session: {
+            absoluteTtl: '7d',
+            idleTtl: '12h',
+            trustedOrigins: [frontendUrl],
+            // Browsers drop Secure cookies on plain HTTP, which would block sign-in by IP.
+            cookie: { secure: frontendUrl.startsWith('https://') },
+            metadata: (request) => ({
+              userAgent: request.headers['user-agent']?.slice(0, 255) ?? null,
+            }),
+          },
+        };
+      },
     }),
     AuthorizationModule.forRoot(),
     ThrottlerModule.forRoot([{ limit: 10, ttl: 60_000 }]),

@@ -435,7 +435,7 @@ memos/
 - **เลขที่เอกสาร:** ฌาปนกิจนับต่อปี Memo นับต่อแผนกต่อปี (`แผนก-ปี-001`) ออกเลขใน transaction และลองใหม่เมื่อชนค่า UNIQUE
 - **ค่าคัดลอก ณ วันทำรายการ:** แผนก ตำแหน่ง วันเริ่มงาน และราคา server เป็นผู้ใส่ ไม่รับจาก client
 - **การ login:** ใช้ cookie session ของ `@nestjs/authentication` เก็บในตาราง `sessions` ลบผู้ใช้หรือตั้งรหัสผ่านใหม่แล้ว session เดิมต้องใช้ไม่ได้ทันที และใส่ `FRONTEND_URL` ใน `session.trustedOrigins`
-- **HTTPS:** cookie ของ session ส่งผ่าน HTTPS เท่านั้น ยกเว้น `localhost` เครื่อง server จริงจึงต้องมี HTTPS
+- **HTTPS:** ถ้า `FRONTEND_URL` ขึ้นต้นด้วย `https://` cookie ของ session จะส่งผ่าน HTTPS เท่านั้น ถ้าเป็น `http://` จะเข้าสู่ระบบผ่าน http ได้ แต่รหัสผ่านและข้อมูลส่งแบบไม่เข้ารหัส ใช้ได้เฉพาะในเครือข่ายบริษัท
 - **รหัสผ่าน:** ใช้ `PasswordHasher` (scrypt) ของ package เดียวกัน login ผิดได้ไม่เกิน 10 ครั้งต่อนาทีต่อเครื่อง
 - **ผู้ลงชื่อในเอกสาร:** ผู้จัดเตรียม ผู้ทบทวน ผู้อนุมัติ และผู้ปิดเรื่อง server ใส่ `users.id` ของคนที่ login ไม่รับจาก client และแสดงชื่อจาก `users.full_name` ยกเว้นผู้ดำเนินการในคำตอบ Memo (`handled_by`) ให้เลือกจากพนักงาน เพราะ HR บันทึกแทนหน่วยงานอื่นที่ไม่มีบัญชี ส่วนตำแหน่งของผู้ปิดเรื่องเลือกใน popup
 - **เงินฌาปนกิจ:** เสนอยอดจาก `funeral_benefit_rates` ทั้งกรณีญาติและพนักงานเสียชีวิตเอง (`SELF`) ตามความสัมพันธ์ บริษัท ระดับ (`employees.level`) และอายุงาน บริษัทที่มีอัตราของตัวเอง (ชค.) ไม่ใช้อัตราทั่วไป (`company_id` ว่าง) กฎเลือกอัตราอยู่ที่ `funeral-claims/pick-rate.ts` ที่เดียว ถ้าไม่มีอัตราที่ตรง HR กรอกยอดเอง และ HR แก้ยอดที่เสนอได้ตอนสรุปเงินเสมอ
@@ -507,14 +507,13 @@ server: `@nestjs/authentication`, `@nestjs/authorization`, `@nestjs/storage` (�
 
 ### ขึ้นเครื่อง server จริง (Dokploy)
 
-ผู้ใช้ → Traefik ของ Dokploy (ทำ HTTPS) → `hr-client` (nginx ส่งหน้าเว็บ และส่งต่อ `/api`) → `hr-server` ไม่มี container ใดเปิด port ออกนอก Docker
+ผู้ใช้ → `http://IP:PORT` → `hr-client` (nginx ส่งหน้าเว็บ และส่งต่อ `/api`) → `hr-server` ซึ่งไม่เปิด port ออกนอก Docker
 
 | ไฟล์ | หน้าที่ |
 |---|---|
 | `docker-compose.yml` | `hr-client`, `hr-server` และ volume `uploads` ที่เก็บลายเซ็น |
-| `docker-compose.override.yml` | ใช้ในเครื่องตัวเองเท่านั้น เปิด port ให้เว็บ Dokploy ไม่อ่านไฟล์นี้ |
-| `.env.example` | ค่าที่ต้องตั้ง: `DATABASE_URL`, `FRONTEND_URL` และ `PORT` ของเว็บ (ไม่ใส่ = 80) |
-| `client/Dockerfile`, `client/nginx/default.conf.template` | build ด้วย Bun 1.4.5 แล้วส่งไฟล์ด้วย nginx ซึ่งใส่ค่า `PORT` ให้ตอนเริ่มรัน |
+| `.env.example` | ค่าที่ต้องตั้ง: `DATABASE_URL`, `FRONTEND_URL` และ `PORT` ที่เปิดบนเครื่อง (ไม่ใส่ = 8080) |
+| `client/Dockerfile`, `client/nginx/default.conf` | build ด้วย Bun 1.4.5 แล้วส่งไฟล์ด้วย nginx |
 | `server/Dockerfile` | build และรันด้วย Bun 1.4.5 ไม่ใช้ root |
 
 1. สร้างผู้ใช้ MySQL ของระบบนี้ และ import `sql/hr_welfare_db.sql`
@@ -525,12 +524,13 @@ server: `@nestjs/authentication`, `@nestjs/authorization`, `@nestjs/storage` (�
    ```
 
 2. Dokploy → General: เลือก branch ที่มีไฟล์ชุดนี้ และ Compose Path เป็น `./docker-compose.yml`
-3. Dokploy → Environment: ใส่ค่าตาม `.env.example` (`FRONTEND_URL` คือที่อยู่เว็บจริง ต้องตรงทุกตัวอักษร)
-4. Dokploy → Domains: เพิ่มโดเมน เลือก service `hr-client` ใส่ port ให้ตรงกับ `PORT` และเปิด HTTPS
-5. กด Deploy แล้วสร้าง admin คนแรก (ถ้ายังไม่มี) ใน terminal ของ `hr-server`: `bun dist/scripts/create-admin.js admin "ชื่อ สกุล"`
+3. Dokploy → Environment: ใส่ค่าตาม `.env.example` เช่น `PORT=8080` และ `FRONTEND_URL=http://IP:8080` ซึ่งต้องตรงกับที่อยู่ในเบราว์เซอร์ทุกตัวอักษร (ห้ามใช้ port 80, 443, 3000 เพราะ Dokploy ใช้อยู่)
+4. กด Deploy แล้วสร้าง admin คนแรก (ถ้ายังไม่มี) ใน terminal ของ `hr-server`: `bun dist/scripts/create-admin.js admin "ชื่อ สกุล"`
 
-รันแบบเดียวกันในเครื่องตัวเอง: คัดลอก `.env.example` เป็น `.env` ตั้ง `PORT=8080` และ `FRONTEND_URL=http://localhost:8080` แล้วรัน `docker compose up -d --build` ถ้าเปลี่ยน port ต้องแก้ทั้งสองค่าให้ตรงกัน
+เมื่อมีโดเมน: เพิ่มใน Dokploy → Domains เลือก service `hr-client` port `80` เปิด HTTPS เปลี่ยน `FRONTEND_URL` เป็น `https://โดเมน` แล้ว Deploy ใหม่
 
-- ต้องมี HTTPS เพราะ cookie ของ session ส่งผ่าน HTTPS เท่านั้น ยกเว้น `localhost`
+รันในเครื่องตัวเอง: คัดลอก `.env.example` เป็น `.env` แล้วรัน `docker compose up -d --build` เปิดที่ `http://localhost:8080`
+
+- การเปิดผ่าน `http://` ไม่เข้ารหัส ใช้เฉพาะในเครือข่ายบริษัท ห้ามเปิด port นี้ออกอินเทอร์เน็ต
 - ผู้ใช้ MySQL ที่มีรหัสผ่านและไม่ได้ต่อแบบ TLS ต้องต่อท้าย `DATABASE_URL` ด้วย `?allowPublicKeyRetrieval=true` ไม่อย่างนั้น server จะต่อไม่ได้หลัง MySQL restart
 - สำรองทั้งฐานข้อมูลและ volume `uploads` ห้ามลบ volume นี้ หรือใช้ `docker compose down -v` เพราะลายเซ็นจะหายทั้งหมด
