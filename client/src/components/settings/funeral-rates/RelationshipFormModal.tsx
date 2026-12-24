@@ -49,6 +49,7 @@ export default function RelationshipFormModal({
         >
           <input
             className="control uppercase"
+            placeholder="เช่น FATHER"
             maxLength={20}
             {...register("code", codeRule)}
           />
@@ -57,6 +58,7 @@ export default function RelationshipFormModal({
       <FormField label="ความสัมพันธ์" error={errors.nameTh?.message} required>
         <input
           className="control"
+          placeholder="เช่น บิดา"
           maxLength={100}
           {...register("nameTh", required("ความสัมพันธ์"))}
         />

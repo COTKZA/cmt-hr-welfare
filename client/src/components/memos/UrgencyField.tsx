@@ -34,6 +34,7 @@ export default function UrgencyField({
         >
           <input
             className="control"
+            placeholder="เช่น ภายในสิ้นเดือนนี้"
             maxLength={200}
             {...form.register("urgencyOther", {
               ...required("ความเร่งด่วน"),

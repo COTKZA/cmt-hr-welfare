@@ -6,6 +6,7 @@ export default function CompanyFormModal(props: UnitFormProps) {
       {...props}
       kind="companies"
       noun="บริษัท"
+      codeExample="CMT"
       codeLength={10}
       nameLength={200}
     />

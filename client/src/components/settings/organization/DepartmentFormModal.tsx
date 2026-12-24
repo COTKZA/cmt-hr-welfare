@@ -6,6 +6,7 @@ export default function DepartmentFormModal(props: UnitFormProps) {
       {...props}
       kind="departments"
       noun="แผนก"
+      codeExample="ACF"
       codeLength={20}
       nameLength={150}
       codeHint={

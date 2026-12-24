@@ -85,6 +85,7 @@ export default function MemoFormFields({
             <FormField label="เรียน" error={errors.toText?.message} required>
               <input
                 className="control"
+                placeholder="เช่น ผู้จัดการฝ่ายบุคคล"
                 maxLength={500}
                 {...register("toText", required("ผู้รับ"))}
               />
@@ -92,6 +93,7 @@ export default function MemoFormFields({
             <FormField label="สำเนาเรียน" className="sm:col-span-2">
               <input
                 className="control"
+                placeholder="เช่น ผู้จัดการโรงงาน, ฝ่ายบัญชี"
                 maxLength={500}
                 {...register("ccText")}
               />
@@ -101,6 +103,7 @@ export default function MemoFormFields({
             <FormField label="เรื่อง" error={errors.subject?.message} required>
               <input
                 className="control"
+                placeholder="เช่น ขออนุมัติซ่อมเครื่องปรับอากาศ"
                 maxLength={300}
                 {...register("subject", required("เรื่อง"))}
               />

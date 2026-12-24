@@ -44,6 +44,7 @@ export default function ItemFormModal({ item, onClose }: Props) {
           <FormField label="รหัส" error={errors.code?.message} required>
             <input
               className="control uppercase"
+              placeholder="เช่น POLO_M"
               maxLength={20}
               {...register("code", codeRule)}
             />
@@ -66,6 +67,7 @@ export default function ItemFormModal({ item, onClose }: Props) {
       <FormField label="ชื่อ" error={errors.nameTh?.message} required>
         <input
           className="control"
+          placeholder="เช่น โปโล (ช)"
           maxLength={100}
           {...register("nameTh", required("ชื่อ"))}
         />

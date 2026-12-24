@@ -25,6 +25,7 @@ export default function LoginForm() {
           className="control"
           autoComplete="username"
           autoCapitalize="none"
+          placeholder="ชื่อผู้ใช้"
           autoFocus
           {...register("username", { required: "กรุณากรอกชื่อผู้ใช้" })}
         />
@@ -32,6 +33,7 @@ export default function LoginForm() {
       <FormField label="รหัสผ่าน" error={errors.password?.message}>
         <PasswordInput
           autoComplete="current-password"
+          placeholder="รหัสผ่าน"
           {...register("password", { required: "กรุณากรอกรหัสผ่าน" })}
         />
       </FormField>

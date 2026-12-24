@@ -53,6 +53,7 @@ export default function UserFormModal({ user, onClose }: Props) {
         <input
           className="control"
           autoComplete="off"
+          placeholder="เช่น somchai.j"
           autoCapitalize="none"
           {...register("username", {
             required: "กรุณากรอกชื่อผู้ใช้",

@@ -48,12 +48,18 @@ export default function PositionFormModal({ unit, onClose }: UnitFormProps) {
       >
         <input
           className="control"
+          placeholder="เช่น เจ้าหน้าที่การตลาด"
           maxLength={150}
           {...register("nameTh", required("ชื่อตำแหน่ง"))}
         />
       </FormField>
       <FormField label="ชื่อตำแหน่ง (อังกฤษ)">
-        <input className="control" maxLength={150} {...register("nameEn")} />
+        <input
+          className="control"
+          placeholder="เช่น Marketing Officer"
+          maxLength={150}
+          {...register("nameEn")}
+        />
       </FormField>
       <Checkbox label="ใช้งานอยู่" {...register("isActive")} />
     </FormModal>

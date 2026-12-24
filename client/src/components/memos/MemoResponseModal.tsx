@@ -84,6 +84,7 @@ export default function MemoResponseModal({
           rows={2}
           maxLength={1000}
           className="control h-auto py-2"
+          placeholder="เช่น หัวหน้าแผนก, ฝ่ายบัญชี"
           {...register("relatedPersons")}
         />
       </FormField>
@@ -100,6 +101,7 @@ export default function MemoResponseModal({
         <FormField label="ช่องทางอื่นๆ">
           <input
             className="control"
+            placeholder="เช่น อีเมล, ไลน์กลุ่ม"
             maxLength={200}
             {...register("viaOther")}
           />

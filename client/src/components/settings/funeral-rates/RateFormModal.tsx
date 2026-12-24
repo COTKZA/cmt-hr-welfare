@@ -117,6 +117,7 @@ export default function RateFormModal({ rate, relationships, onClose }: Props) {
             min={1}
             max={99}
             className="control"
+            placeholder="เช่น 4"
             {...register("minLevel", { ...levelRule, deps: "maxLevel" })}
           />
         </FormField>
@@ -126,6 +127,7 @@ export default function RateFormModal({ rate, relationships, onClose }: Props) {
             min={1}
             max={99}
             className="control"
+            placeholder="เช่น 7"
             {...register("maxLevel", {
               validate: {
                 level: levelRule.validate,
@@ -172,6 +174,7 @@ export default function RateFormModal({ rate, relationships, onClose }: Props) {
             min={1}
             max={1200}
             className="control"
+            placeholder="เช่น 36"
             {...register("maxServiceMonths", {
               validate: (value, form) =>
                 value === "" ||

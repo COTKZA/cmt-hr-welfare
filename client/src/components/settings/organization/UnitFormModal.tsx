@@ -19,6 +19,7 @@ interface Props extends UnitFormProps {
   kind: UnitKind;
   /** Display name of the unit type, e.g. "แผนก". */
   noun: string;
+  codeExample: string;
   codeLength: number;
   nameLength: number;
   codeHint?: string;
@@ -29,6 +30,7 @@ export default function UnitFormModal({
   unit,
   kind,
   noun,
+  codeExample,
   codeLength,
   nameLength,
   codeHint,
@@ -66,6 +68,7 @@ export default function UnitFormModal({
       >
         <input
           className="control uppercase"
+          placeholder={`เช่น ${codeExample}`}
           maxLength={codeLength}
           {...register("code", codeRule)}
         />

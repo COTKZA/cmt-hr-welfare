@@ -104,6 +104,7 @@ export default function EmployeeFormModal({ employee, onClose }: Props) {
         >
           <input
             className="control"
+            placeholder="เช่น 6800001"
             maxLength={20}
             {...register("employeeCode", required("รหัสพนักงาน"))}
           />
@@ -111,6 +112,7 @@ export default function EmployeeFormModal({ employee, onClose }: Props) {
         <FormField label="คำนำหน้า">
           <input
             className="control"
+            placeholder="เช่น นาย, นาง, นางสาว"
             maxLength={30}
             list="employee-titles"
             {...register("titlePrefix")}
@@ -162,6 +164,7 @@ export default function EmployeeFormModal({ employee, onClose }: Props) {
             min={1}
             max={99}
             className="control"
+            placeholder="เช่น 5"
             {...register("level", levelRule)}
           />
         </FormField>

@@ -58,6 +58,7 @@ export default function RequestOptionsField({
             >
               <input
                 className="control"
+                placeholder="เช่น ใบเสร็จรับเงินตัวจริง"
                 maxLength={200}
                 {...register("returnItem", required("สิ่งที่ให้ส่งคืน"))}
               />
