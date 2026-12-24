@@ -39,7 +39,10 @@ export default function EndEmploymentModal({ employee, onClose }: Props) {
         name="endDate"
         rules={{
           validate: (value) =>
-            !value || value >= employee.hireDate || "ต้องไม่ก่อนวันเริ่มงาน",
+            !value ||
+            !employee.hireDate ||
+            value >= employee.hireDate ||
+            "ต้องไม่ก่อนวันเริ่มงาน",
         }}
         render={({ field, fieldState }) => (
           <FormField

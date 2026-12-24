@@ -281,6 +281,7 @@ client/src/
 │       ├── StatusFilter.tsx              กรองสถานะด้วยการกดครั้งเดียว
 │       ├── StatusSteps.tsx               ขั้นตอนของเอกสาร ทำแล้ว/รอทำ
 │       ├── RowLink, RowAction            กดได้ทั้งแถว และปุ่มงานถัดไปของแถว
+│       │                                 IconButton เป็นปุ่มไอคอน ส่ง to แทน onClick เมื่อต้องการเปลี่ยนหน้า
 │       ├── FormField, ErrorMessage, DescriptionList, EmptyState, StatusBadge
 │       ├── DataTable, Pagination, FilterBar, FilterSelect, SearchInput,
 │       │   DateRangeFilter, YearFilter
@@ -431,6 +432,7 @@ memos/
 - **เงินฌาปนกิจ:** กรณีญาติเสียชีวิต เสนอยอดจาก `funeral_benefit_rates` ตามอายุงาน กรณีพนักงานเสียชีวิตเอง (`SELF`) HR กรอกยอดเอง รวมการคำนวณไว้ที่ `funeral-claims.service.ts` ที่เดียว ถ้าภายหลังต้องการคำนวณกรณี `SELF` ให้เพิ่มคอลัมน์ระดับใน `positions` และ `funeral_benefit_rates`
 - **คอลัมน์คำนวณ:** ห้ามเขียน `service_months` และ `line_total` เพราะ MySQL คำนวณเอง
 - **ราคา:** `item_variants.current_price` เริ่มต้นเป็นค่าว่างทุกไซซ์ ต้องกำหนดราคาก่อนจึงเบิกได้
+- **ประเภทพนักงาน:** `employees.employee_type` เป็น `PERMANENT` (ประจำ) หรือ `TEMPORARY` (ชั่วคราว) พนักงานประจำต้องมี `hire_date` ตรวจทั้งที่ server และ CHECK `ck_employees_hire_date` ส่วนชั่วคราวเว้นว่างได้ สิทธิสวัสดิการของสองประเภทใช้กฎเดียวกันคือดูตามอายุงาน ถ้าไม่มีวันเริ่มงานจะไม่มีสิทธิเสื้อฟอร์มประจำปี และบันทึกฌาปนกิจไม่ได้จนกว่าจะเพิ่มวันที่
 - **เสื้อฟอร์มประจำปี:** ตรวจอายุงานจาก `v_uniform_eligible_employees` และจำนวนไม่เกิน `max_shirts`
 - **view:** อ่านด้วย `$queryRaw` แบบมีพารามิเตอร์ใน repository ใช้ 5 จาก 6 ตัว (`v_fr_ga_004` ไม่ได้ใช้)
 - **อัตราเงินฌาปนกิจ:** ช่วงอายุงานและวันที่ใช้ของความสัมพันธ์เดียวกันห้ามทับกัน
@@ -487,6 +489,10 @@ server: `@nestjs/authentication`, `@nestjs/authorization`, `@nestjs/storage` (�
 แก้ `sql/hr_welfare_db.sql` ปรับฐานข้อมูลจริงให้ตรงด้วยไฟล์ `sql/update_*.sql` แล้วรัน `bun prisma db pull` และ `bun prisma generate` ใน `server/`
 
 `sql/update_positions_employees.sql` (24 ธ.ค. 2569): เปลี่ยน `employees.title_th` เป็น `title_prefix`, `positions.code` เป็น `name_en` แล้วใส่ตำแหน่ง 154 รายการและ `employees.position_id` ให้พนักงาน 486 คน ใช้กับฐานข้อมูลที่สร้างก่อนวันนั้นเท่านั้น และรันครั้งเดียว
+
+`sql/update_employee_type.sql` (24 ธ.ค. 2569): เพิ่ม `employees.employee_type` ให้ `hire_date` ว่างได้ และใส่ประเภทชั่วคราวให้ 4 คนที่ไม่มีวันเริ่มงาน (6750099, 6750108, 6750109, 6750115) รันครั้งเดียวต่อจากไฟล์ข้างบน
+
+ไฟล์ export จาก phpMyAdmin ไม่มี CHECK constraint ติดมาด้วย ถ้า export ทับ `sql/hr_welfare_db.sql` ต้องเพิ่ม CHECK กลับเอง
 
 ### ทดสอบ
 

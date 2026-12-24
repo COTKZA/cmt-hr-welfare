@@ -13,9 +13,10 @@ import { useUrlFilters } from "@/hooks/useUrlFilters";
 
 const EmployeeList = () => {
   const { values, page, filtered, setFilter, setPage, clearFilters } =
-    useUrlFilters(["q", "companyId", "departmentId", "status"], {
-      status: "ACTIVE",
-    });
+    useUrlFilters(
+      ["q", "companyId", "departmentId", "employeeType", "status"],
+      { status: "ACTIVE" },
+    );
   const employees = useEmployees({ ...values, page });
   const canManage = useCan()("manageWelfare");
   // อยู่ใน URL เพื่อให้ทางลัดจาก Dashboard เปิด popup ได้เลย

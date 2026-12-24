@@ -7,7 +7,6 @@ import {
 import {
   fromDbDate,
   fromDbDateOrNull,
-  toDbDate,
   toDbDateOrNull,
   today,
 } from '../common/dates.js';
@@ -15,6 +14,7 @@ import { isUniqueViolation } from '../common/document-no.js';
 import { toPage } from '../common/list-query.dto.js';
 import { toMoney, toMoneyOrNull } from '../common/money.js';
 import { employeeName } from '../common/names.js';
+import type { employees_employee_type } from '../generated/prisma/enums.js';
 import type {
   CreateEmployeeDto,
   ListEmployeesDto,
@@ -54,7 +54,8 @@ function toResponse(row: EmployeeRow) {
       id: row.positions.id,
       nameTh: row.positions.name_th,
     },
-    hireDate: fromDbDate(row.hire_date),
+    employeeType: row.employee_type,
+    hireDate: fromDbDateOrNull(row.hire_date),
     endDate,
     isActive: endDate === null || endDate > today(),
   };
@@ -74,7 +75,7 @@ export class EmployeesService {
   }
 
   create(dto: CreateEmployeeDto) {
-    this.checkDates(dto.hireDate, dto.endDate);
+    this.checkDates(dto.employeeType ?? 'PERMANENT', dto.hireDate, dto.endDate);
     return this.rejectDuplicate(
       this.repository.create({
         company_id: dto.companyId,
@@ -84,7 +85,8 @@ export class EmployeesService {
         last_name: dto.lastName,
         department_id: dto.departmentId,
         position_id: dto.positionId,
-        hire_date: toDbDate(dto.hireDate),
+        employee_type: dto.employeeType,
+        hire_date: toDbDateOrNull(dto.hireDate),
         end_date: toDbDateOrNull(dto.endDate),
       }),
     );
@@ -93,7 +95,10 @@ export class EmployeesService {
   async update(id: number, dto: UpdateEmployeeDto) {
     const row = await this.load(id);
     this.checkDates(
-      dto.hireDate ?? fromDbDate(row.hire_date),
+      dto.employeeType ?? row.employee_type,
+      dto.hireDate === undefined
+        ? fromDbDateOrNull(row.hire_date)
+        : dto.hireDate,
       dto.endDate === undefined ? fromDbDateOrNull(row.end_date) : dto.endDate,
     );
     return this.rejectDuplicate(
@@ -105,7 +110,9 @@ export class EmployeesService {
         last_name: dto.lastName,
         department_id: dto.departmentId,
         position_id: dto.positionId,
-        hire_date: dto.hireDate && toDbDate(dto.hireDate),
+        employee_type: dto.employeeType,
+        hire_date:
+          dto.hireDate === undefined ? undefined : toDbDateOrNull(dto.hireDate),
         end_date:
           dto.endDate === undefined ? undefined : toDbDateOrNull(dto.endDate),
       }),
@@ -164,8 +171,15 @@ export class EmployeesService {
     return row;
   }
 
-  private checkDates(hireDate: string, endDate: string | null | undefined) {
-    if (endDate && endDate < hireDate) {
+  private checkDates(
+    type: employees_employee_type,
+    hireDate: string | null | undefined,
+    endDate: string | null | undefined,
+  ) {
+    if (type === 'PERMANENT' && !hireDate) {
+      throw new BadRequestException('พนักงานประจำต้องมีวันเริ่มงาน');
+    }
+    if (hireDate && endDate && endDate < hireDate) {
       throw new BadRequestException('วันพ้นสภาพต้องไม่ก่อนวันเริ่มงาน');
     }
   }

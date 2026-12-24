@@ -77,9 +77,11 @@ export default function ServicePeriodFields({
           />
         </div>
       ) : (
-        <p className="text-muted">
-          เลือกพนักงาน ความสัมพันธ์ และวันที่ให้ครบ เพื่อดูอายุงานและยอดเงิน
-        </p>
+        !error && (
+          <p className="text-muted">
+            เลือกพนักงาน ความสัมพันธ์ และวันที่ให้ครบ เพื่อดูอายุงานและยอดเงิน
+          </p>
+        )
       )}
     </div>
   );

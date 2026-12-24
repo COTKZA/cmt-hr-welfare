@@ -1,4 +1,4 @@
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import DateInput from "@/components/common/DateInput";
 import FormField from "@/components/common/FormField";
 import FormModal from "@/components/common/FormModal";
@@ -6,7 +6,8 @@ import Select from "@/components/common/Select";
 import { useSaveEmployee } from "@/hooks/useEmployees";
 import { useUnitOptions } from "@/hooks/useOrganization";
 import { emptyToNull, required } from "@/utils/form";
-import type { Employee } from "@/types/employees";
+import { employeeTypeOptions } from "@/utils/status";
+import type { Employee, EmployeeType } from "@/types/employees";
 
 interface FormValues {
   companyId: string;
@@ -16,6 +17,7 @@ interface FormValues {
   lastName: string;
   departmentId: string;
   positionId: string;
+  employeeType: EmployeeType;
   hireDate: string;
 }
 
@@ -43,9 +45,12 @@ export default function EmployeeFormModal({ employee, onClose }: Props) {
       lastName: employee?.lastName ?? "",
       departmentId: employee?.department.id.toString() ?? "",
       positionId: employee?.position?.id.toString() ?? "",
+      employeeType: employee?.employeeType ?? "PERMANENT",
       hireDate: employee?.hireDate ?? "",
     },
   });
+
+  const temporary = useWatch({ control, name: "employeeType" }) === "TEMPORARY";
 
   const submit = handleSubmit((values) =>
     save.mutate(
@@ -57,7 +62,8 @@ export default function EmployeeFormModal({ employee, onClose }: Props) {
         lastName: values.lastName,
         departmentId: Number(values.departmentId),
         positionId: values.positionId ? Number(values.positionId) : null,
-        hireDate: values.hireDate,
+        employeeType: values.employeeType,
+        hireDate: emptyToNull(values.hireDate),
       },
       { onSuccess: onClose },
     ),
@@ -138,15 +144,31 @@ export default function EmployeeFormModal({ employee, onClose }: Props) {
             {...register("positionId")}
           />
         </FormField>
+        <FormField label="ประเภทพนักงาน" required>
+          <Select
+            options={employeeTypeOptions}
+            {...register("employeeType", { deps: "hireDate" })}
+          />
+        </FormField>
         <Controller
           control={control}
           name="hireDate"
-          rules={required("วันเริ่มงาน")}
+          rules={{
+            validate: (value, values) =>
+              values.employeeType === "TEMPORARY" ||
+              value !== "" ||
+              "กรุณากรอกวันเริ่มงาน",
+          }}
           render={({ field, fieldState }) => (
             <FormField
               label="วันเริ่มงาน"
               error={fieldState.error?.message}
-              required
+              hint={
+                temporary
+                  ? "เว้นว่างได้ แต่จะยังใช้สวัสดิการที่นับอายุงานไม่ได้"
+                  : undefined
+              }
+              required={!temporary}
             >
               <DateInput {...field} />
             </FormField>

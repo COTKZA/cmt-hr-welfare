@@ -3,8 +3,9 @@ import FilterSelect from "@/components/common/FilterSelect";
 import SearchInput from "@/components/common/SearchInput";
 import StatusFilter from "@/components/common/StatusFilter";
 import { useUnits } from "@/hooks/useOrganization";
+import { employeeTypeOptions } from "@/utils/status";
 
-type Key = "q" | "companyId" | "departmentId" | "status";
+type Key = "q" | "companyId" | "departmentId" | "employeeType" | "status";
 
 interface Props {
   values: Record<Key, string>;
@@ -45,7 +46,9 @@ export default function EmployeeFilters({
         />
       }
       activeCount={
-        [values.companyId, values.departmentId].filter(Boolean).length
+        [values.companyId, values.departmentId, values.employeeType].filter(
+          Boolean,
+        ).length
       }
     >
       <FilterSelect
@@ -61,6 +64,13 @@ export default function EmployeeFilters({
         options={departments.map((d) => ({ value: d.id, label: d.nameTh }))}
         value={values.departmentId}
         onChange={(value) => onChange("departmentId", value)}
+      />
+      <FilterSelect
+        label="ประเภทพนักงาน"
+        allLabel="ทุกประเภท"
+        options={employeeTypeOptions}
+        value={values.employeeType}
+        onChange={(value) => onChange("employeeType", value)}
       />
     </FilterBar>
   );

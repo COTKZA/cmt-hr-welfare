@@ -132,6 +132,59 @@ describe('Welfare API (e2e)', () => {
     });
   });
 
+  it('lets only temporary employees have no hire date', async () => {
+    const companies = await admin.get('/api/companies').expect(200);
+    const input = {
+      companyId: companies.body[0].id,
+      employeeCode: 'T001',
+      firstName: 'ชั่วคราว',
+      lastName: 'ทดสอบ',
+      departmentId,
+      hireDate: null,
+    };
+    await hr.post('/api/employees').send(input).expect(400); // ไม่ระบุ = ประจำ
+    const created = await hr
+      .post('/api/employees')
+      .send({ ...input, employeeType: 'TEMPORARY' })
+      .expect(201);
+    expect(created.body).toMatchObject({
+      employeeType: 'TEMPORARY',
+      hireDate: null,
+    });
+    const url = `/api/employees/${created.body.id}`;
+    await hr.patch(url).send({ employeeType: 'PERMANENT' }).expect(400);
+
+    const list = await hr
+      .get('/api/employees')
+      .query({ employeeType: 'TEMPORARY' })
+      .expect(200);
+    expect(list.body.items.map((e: { id: number }) => e.id)).toEqual([
+      created.body.id,
+    ]);
+    // นับอายุงานไม่ได้ จนกว่าจะมีวันเริ่มงาน
+    await hr
+      .get('/api/funeral-claims/estimate')
+      .query({
+        employeeId: created.body.id,
+        relationshipCode: 'FATHER',
+        deathDate: '2026-12-09',
+        serviceUntilDate: '2026-12-09',
+      })
+      .expect(400);
+
+    const hired = await hr
+      .patch(url)
+      .send({ employeeType: 'PERMANENT', hireDate: '2026-12-01' })
+      .expect(200);
+    expect(hired.body.hireDate).toBe('2026-12-01');
+    await hr.patch(url).send({ hireDate: null }).expect(400);
+    // คืนเป็นชั่วคราวที่ไม่มีวันเริ่มงาน เพื่อดูว่าไม่ได้สิทธิเสื้อในข้อถัดไป
+    await hr
+      .patch(url)
+      .send({ employeeType: 'TEMPORARY', hireDate: null })
+      .expect(200);
+  });
+
   it('runs a memo from draft to closed, and links it to a sick visit', async () => {
     const visit = await hr
       .post('/api/sick-visits')
@@ -466,6 +519,6 @@ describe('Welfare API (e2e)', () => {
     const { body } = await ceo.get('/api/dashboard').expect(200);
     expect(body.pending.funeralClaimsToSettle.total).toBe(2);
     expect(body.pending.memosToReview.total).toBe(1);
-    expect(body.summary).toMatchObject({ activeEmployees: 2, funeralCount: 2 });
+    expect(body.summary).toMatchObject({ activeEmployees: 3, funeralCount: 2 });
   });
 });

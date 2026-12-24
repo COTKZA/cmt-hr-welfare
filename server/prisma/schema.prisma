@@ -32,21 +32,22 @@ model departments {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 model employees {
-  id                Int                 @id @default(autoincrement()) @db.UnsignedInt
-  company_id        Int                 @db.UnsignedInt
-  employee_code     String              @db.VarChar(20)
-  title_prefix      String?             @db.VarChar(30)
-  first_name        String              @db.VarChar(100)
-  last_name         String              @db.VarChar(100)
-  department_id     Int                 @db.UnsignedInt
-  position_id       Int?                @db.UnsignedInt
-  hire_date         DateTime            @db.Date
-  end_date          DateTime?           @db.Date
-  created_at        DateTime            @default(now()) @db.DateTime(0)
-  updated_at        DateTime            @default(now()) @db.DateTime(0)
-  companies         companies           @relation(fields: [company_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_employees_company")
-  departments       departments         @relation(fields: [department_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_employees_department")
-  positions         positions?          @relation(fields: [position_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_employees_position")
+  id                Int                     @id @default(autoincrement()) @db.UnsignedInt
+  company_id        Int                     @db.UnsignedInt
+  employee_code     String                  @db.VarChar(20)
+  title_prefix      String?                 @db.VarChar(30)
+  first_name        String                  @db.VarChar(100)
+  last_name         String                  @db.VarChar(100)
+  department_id     Int                     @db.UnsignedInt
+  position_id       Int?                    @db.UnsignedInt
+  employee_type     employees_employee_type @default(PERMANENT)
+  hire_date         DateTime?               @db.Date
+  end_date          DateTime?               @db.Date
+  created_at        DateTime                @default(now()) @db.DateTime(0)
+  updated_at        DateTime                @default(now()) @db.DateTime(0)
+  companies         companies               @relation(fields: [company_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_employees_company")
+  departments       departments             @relation(fields: [department_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_employees_department")
+  positions         positions?              @relation(fields: [position_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_employees_position")
   funeral_claims    funeral_claims[]
   memo_responses    memo_responses[]
   new_hire_issues   new_hire_issues?
@@ -419,4 +420,9 @@ enum memos_urgency {
   WITHIN_HALF_DAY
   IMMEDIATE
   OTHER
+}
+
+enum employees_employee_type {
+  PERMANENT
+  TEMPORARY
 }

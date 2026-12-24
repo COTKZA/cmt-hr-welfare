@@ -179,6 +179,11 @@ export class FuneralClaimsService {
   private async hireDate(employeeId: number): Promise<string> {
     const employee = await this.repository.findEmployee(employeeId);
     if (!employee) throw new BadRequestException('ไม่พบพนักงาน');
+    if (!employee.hire_date) {
+      throw new BadRequestException(
+        'พนักงานคนนี้ยังไม่มีวันเริ่มงาน กรุณาเพิ่มในข้อมูลพนักงานก่อน',
+      );
+    }
     return fromDbDate(employee.hire_date);
   }
 

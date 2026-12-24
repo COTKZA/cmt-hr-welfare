@@ -143,7 +143,7 @@ export class UniformSurveysService {
         },
         departmentName: row.department_name,
         positionName: row.position_name,
-        hireDate: fromDbDate(row.hire_date),
+        hireDate: fromDbDateOrNull(row.hire_date),
         response: response ? toAnswer(response) : null,
         status: statusOf(response),
       };

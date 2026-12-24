@@ -1,4 +1,5 @@
 import type { Role } from "@/types/auth";
+import type { EmployeeType } from "@/types/employees";
 import type { FuneralClaimStatus } from "@/types/funeral-claims";
 import type { MemoStatus, MemoUrgency } from "@/types/memos";
 import type { NewHireIssueStatus } from "@/types/new-hire-issues";
@@ -50,6 +51,15 @@ export const employmentStatus = (isActive: boolean): StatusLabel =>
   isActive
     ? { label: "ทำงานอยู่", tone: "success" }
     : { label: "พ้นสภาพ", tone: "neutral" };
+
+export const employeeTypeLabels: Record<EmployeeType, string> = {
+  PERMANENT: "ประจำ",
+  TEMPORARY: "ชั่วคราว",
+};
+
+export const employeeTypeOptions = Object.entries(employeeTypeLabels).map(
+  ([value, label]) => ({ value, label }),
+);
 
 export const urgencyLabels: Record<MemoUrgency, string> = {
   WITHIN_6_DAYS: "ไม่เกิน 6 วันทำการ",
