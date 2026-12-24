@@ -12,7 +12,7 @@ export default function AppLayout() {
   const closeDrawer = () => drawer.current?.close();
   const [changingPassword, setChangingPassword] = useState(false);
 
-  // หมุนจอหรือขยายหน้าต่างระหว่างที่เมนูเปิดอยู่
+  // Close the drawer when the screen is rotated or resized to the desktop layout.
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 80rem)");
     const close = () => drawer.current?.close();

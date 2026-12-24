@@ -7,7 +7,7 @@ const Login = () => {
   const { data: user } = useMe();
   const location = useLocation();
 
-  // login แล้วกลับไปหน้าที่ตั้งใจเปิดตอนแรก
+  // Return to the page originally requested.
   if (user) {
     const from = (location.state as { from?: string } | null)?.from;
     return <Navigate to={from ?? "/"} replace />;

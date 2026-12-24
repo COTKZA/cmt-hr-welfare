@@ -3,12 +3,13 @@ import { type ReactNode, useId, useState } from "react";
 import Button from "./Button";
 
 interface Props {
-  /** ตัวกรองสถานะแบบปุ่ม อยู่แถวบน */
   status?: ReactNode;
   search: ReactNode;
-  /** ตัวกรองอื่น */
   children: ReactNode;
-  /** ส่งมาเมื่อตัวกรองอื่นมีหลายช่อง: มือถือจะพับไว้หลังปุ่ม และบอกว่าใช้อยู่กี่ช่อง */
+  /**
+   * Pass when there are several extra filters: on mobile they collapse behind a
+   * button showing this count.
+   */
   activeCount?: number;
   filtered: boolean;
   onClear: () => void;
@@ -32,7 +33,7 @@ export default function FilterBar({
       className="space-y-4 rounded-card border border-linen bg-surface p-4 max-sm:space-y-3 max-sm:p-3"
     >
       {status}
-      {/* key ใหม่เมื่อล้าง ช่องค้นหาที่จำข้อความไว้เองจึงว่างตาม */}
+      {/* A new key on clear also resets the search input, which keeps its own text state. */}
       <div key={clearCount} className="flex flex-wrap items-center gap-3">
         <div className="flex min-w-0 grow flex-wrap gap-2 max-sm:w-full sm:max-w-sm sm:basis-64">
           {search}

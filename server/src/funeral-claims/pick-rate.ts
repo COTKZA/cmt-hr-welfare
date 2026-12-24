@@ -13,8 +13,9 @@ interface Target {
 }
 
 /**
- * เลือกอัตราของความสัมพันธ์เดียวกันที่ใช้อยู่ ณ วันที่เสียชีวิต
- * ถ้าบริษัทของพนักงานมีอัตราของตัวเอง จะไม่ใช้อัตราทั่วไป (company_id = null)
+ * Picks the matching rate for one relationship on the date of death.
+ * A company with its own rates never falls back to the general ones
+ * (company_id = null).
  */
 export function pickRate<T extends RateRange>(
   rates: T[],

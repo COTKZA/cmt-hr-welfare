@@ -1,7 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router";
 
-/** วางไว้เหนือ PageHeader */
 export default function BackLink({ to, label }: { to: string; label: string }) {
   return (
     <Link

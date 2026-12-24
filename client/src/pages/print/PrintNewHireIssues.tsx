@@ -7,7 +7,7 @@ import { useNewHirePrint } from "@/hooks/useNewHireIssues";
 import { formatLongDate, today } from "@/utils/date";
 import { formatMoney } from "@/utils/money";
 
-/** ประเภทเสื้อเรียงตามแบบฟอร์ม */
+/** In paper form order. */
 const shirts = [
   ["POLO_M", "โปโล (ช)"],
   ["POLO_F", "โปโล (ญ)"],
@@ -79,7 +79,7 @@ const head = (
   </>
 );
 
-/** FR-WL-003 รายวัน */
+/** FR-WL-003, one per day. */
 const PrintNewHireIssues = () => {
   const [params] = useSearchParams();
   const date = params.get("date") ?? today();

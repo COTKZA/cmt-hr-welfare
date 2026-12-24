@@ -11,8 +11,8 @@ export function isUniqueViolation(error: unknown): boolean {
 }
 
 /**
- * ออกเลขที่เอกสารลำดับถัดไปแล้วบันทึก ถ้ามีคนออกเลขเดียวกันไปก่อน
- * (ชน UNIQUE) จะอ่านเลขล่าสุดแล้วลองใหม่
+ * Creates a record with the next document number. If another request takes the
+ * number first (unique violation), reads the latest number and retries.
  */
 export async function createWithNextNumber<T>(
   readLast: () => Promise<number | null>,

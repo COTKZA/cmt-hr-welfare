@@ -26,7 +26,7 @@ export interface EligibleEmployeeRow {
   hire_date: Date | null;
 }
 
-/** แถวจาก v_fr_wl_011 คอลัมน์จำนวนต่อแบบต่อไซซ์อ่านผ่านชื่อคอลัมน์ */
+/** Row of v_fr_wl_011. Quantities per item and size are read by column name. */
 export interface UniformPrintRow {
   response_id: number;
   employee_name: string;
@@ -64,7 +64,7 @@ export class UniformSurveysRepository {
     return this.prisma.uniform_surveys.update({ where: { id }, data });
   }
 
-  /** จำนวนผู้มีสิทธิ ผู้ตอบ และผู้รับเสื้อแล้ว ของทุกรอบ */
+  /** Eligible, responded and received counts for every survey. */
   async counts() {
     const [eligible, responded, received] = await Promise.all([
       this.prisma.$queryRaw<{ survey_id: number; n: bigint }[]>`
@@ -92,8 +92,8 @@ export class UniformSurveysRepository {
   }
 
   /**
-   * ผู้มีสิทธิในรอบนี้ รวมผู้ที่ตอบไว้แล้วแม้ภายหลังไม่อยู่ในเกณฑ์
-   * ผู้ที่ตอบแล้วแสดงแผนกและตำแหน่ง ณ วันที่สำรวจ
+   * Eligible employees, plus anyone who already responded.
+   * Respondents show their department and position at the time of the survey.
    */
   listEmployees(
     surveyId: number,
@@ -172,7 +172,7 @@ export class UniformSurveysRepository {
     });
   }
 
-  /** แทนที่คำตอบทั้งชุด คืน false ถ้ารับเสื้อไปแล้ว */
+  /** Replaces the whole response. Returns false if already received. */
   updateUnreceived(
     id: number,
     data: Prisma.uniform_responsesUncheckedUpdateManyInput,

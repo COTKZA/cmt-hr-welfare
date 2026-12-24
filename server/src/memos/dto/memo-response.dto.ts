@@ -31,7 +31,7 @@ export class SaveMemoResponseDto {
   @IsNullableText(1000)
   otherNote?: string | null;
 
-  /** ผู้ดำเนินการเป็นพนักงาน เพราะอาจไม่มีบัญชีผู้ใช้ */
+  /** References an employee, who may not have a user account. */
   @IsInt()
   @IsPositive()
   handledById: number;

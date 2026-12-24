@@ -5,7 +5,7 @@ interface Props {
   signer: string;
 }
 
-/** ลายเซ็นในช่องตาราง ว่างไว้ให้เซ็นด้วยมือถ้ายังไม่ได้ลงชื่อในระบบ */
+/** Empty until signed in the system, so it can be signed by hand. */
 export default function PrintSignature({ name, signer }: Props) {
   if (!name) return null;
   return (

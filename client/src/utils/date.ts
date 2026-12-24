@@ -1,4 +1,4 @@
-/** วันที่ใน API เป็น 'YYYY-MM-DD' (ค.ศ.) หน้าจอแสดงเป็น พ.ศ. */
+/** API dates are 'YYYY-MM-DD' in the Common Era; the UI shows the Buddhist Era. */
 const timeZone = "Asia/Bangkok";
 
 const shortDate = new Intl.DateTimeFormat("th-TH-u-ca-buddhist", {
@@ -27,14 +27,14 @@ const isoDate = new Intl.DateTimeFormat("en-CA", {
 });
 
 function format(formatter: Intl.DateTimeFormat, date: Date) {
-  // บางเครื่องเติมคำว่า "พ.ศ." นำหน้าปี ตัดออกให้เหมือนกันทุกเครื่อง
+  // Some platforms prefix the year with "พ.ศ."; strip it for consistent output.
   return formatter
     .formatToParts(date)
     .filter((part) => part.type !== "era")
     .map((part) => part.value.replace(/พ\.ศ\.\s*/, ""))
     .join("")
     .trim()
-    .replace(/\s+/g, " "); // ไม่ตัดบรรทัดกลางวันที่
+    .replace(/\s+/g, " "); // Non-breaking spaces keep the date on one line.
 }
 
 const parse = (value: string) =>
@@ -66,7 +66,7 @@ export function currentYearBe(): number {
   return Number(today().slice(0, 4)) + 543;
 }
 
-/** ค่าในช่อง datetime-local เป็นเวลาไทยเสมอ */
+/** `datetime-local` values are always in Thai local time. */
 export function toDateTimeInput(value: string | null): string {
   if (!value) return "";
   return `${isoDate.format(new Date(value))}T${formatTime(value)}`;

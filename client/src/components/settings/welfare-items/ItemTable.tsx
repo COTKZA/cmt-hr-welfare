@@ -9,7 +9,7 @@ import type { WelfareItem } from "@/types/welfare-items";
 
 interface Props {
   items: WelfareItem[];
-  /** ไม่ส่งมา = ดูได้อย่างเดียว */
+  /** Omit for read-only. */
   onEdit?: (item: WelfareItem) => void;
   onEditPrices?: (item: WelfareItem) => void;
 }

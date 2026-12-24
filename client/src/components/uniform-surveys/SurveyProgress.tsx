@@ -1,6 +1,5 @@
 import { formatNumber } from "@/utils/money";
 
-/** จำนวนคนเทียบกับผู้มีสิทธิทั้งหมดของรอบ */
 export default function SurveyProgress({
   value,
   total,

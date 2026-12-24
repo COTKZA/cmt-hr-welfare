@@ -26,7 +26,7 @@ export function useMemoPrint(id: number) {
   });
 }
 
-/** แก้ไขจะไม่ส่งหน่วยงานและรายการเยี่ยมไข้ เพราะเปลี่ยนไม่ได้ */
+/** Updates omit the department and sick visit, which cannot change. */
 export function useSaveMemo(id?: number) {
   return useMutation({
     mutationFn: ({ departmentId, sickVisitId, ...input }: MemoCreateInput) =>

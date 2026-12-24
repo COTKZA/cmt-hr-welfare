@@ -3,15 +3,15 @@ import { Link } from "react-router";
 
 type Props = { children: ReactNode } & (
   | { to: string; onClick?: undefined }
-  /** เปิด popup แทนการเปลี่ยนหน้า */
+  /** Opens a modal instead of navigating. */
   | { to?: undefined; onClick: () => void }
 );
 
-// ::after คลุมทั้งแถว กดตรงไหนของแถวก็เปิดได้
+// `::after` covers the row, making all of it clickable.
 const className =
   "text-left font-medium text-navy underline-offset-4 after:absolute after:inset-0 hover:underline";
 
-/** ลิงก์หลักของแถวใน DataTable */
+/** Primary link of a DataTable row. */
 export default function RowLink({ to, onClick, children }: Props) {
   if (to !== undefined) {
     return (

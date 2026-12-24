@@ -6,7 +6,7 @@ import {
 } from '@nestjs/authentication';
 import type { AuthUser } from './auth-user.js';
 
-/** อ่าน cookie แล้วคืนผู้ใช้ที่ session.store อ่านมาพร้อมกันแล้ว */
+/** Resolves the user already loaded with the session record. */
 @Injectable()
 export class SessionAuth extends SessionCookieProvider<AuthUser> {
   constructor(registry: AuthenticationRegistry) {

@@ -9,7 +9,10 @@ interface Props extends Omit<
   onChange: (value: string) => void;
 }
 
-/** ปฏิทินของ browser แสดงปีตามเครื่อง จึงแสดงวันที่แบบ พ.ศ. กำกับไว้เสมอ */
+/**
+ * The native picker shows the year in the device locale, so the Buddhist Era
+ * date is always shown below it.
+ */
 export default function DateInput({ value, onChange, ...props }: Props) {
   return (
     <span className="block">

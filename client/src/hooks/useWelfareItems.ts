@@ -30,7 +30,7 @@ export function useSaveWelfareItem(id?: number) {
   });
 }
 
-/** บันทึกราคาหลายไซซ์พร้อมกัน ส่งเฉพาะไซซ์ที่แก้ */
+/** Saves only the changed prices, in parallel. */
 export function useSaveVariants() {
   return useMutation({
     mutationFn: (

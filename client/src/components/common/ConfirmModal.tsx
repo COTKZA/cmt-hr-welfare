@@ -6,7 +6,7 @@ import Modal from "./Modal";
 
 interface Props {
   title: string;
-  /** บอกให้ชัดว่าจะเกิดอะไรขึ้น */
+  /** Spell out the consequence of confirming. */
   children: ReactNode;
   confirmLabel: string;
   tone?: "primary" | "danger";

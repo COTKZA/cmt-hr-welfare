@@ -1,6 +1,6 @@
 import { useSearchParams } from "react-router";
 
-/** เก็บตัวกรองและเลขหน้าใน URL กด Back แล้วกลับมาที่เดิม */
+/** Keeps filters and page number in the URL so Back restores them. */
 export function useUrlFilters<K extends string>(
   keys: readonly K[],
   defaults: Partial<Record<K, string>> = {},
@@ -11,7 +11,10 @@ export function useUrlFilters<K extends string>(
   ) as Record<K, string>;
   const page = Math.max(1, Number(params.get("page")) || 1);
 
-  /** เปลี่ยนตัวกรองแล้วกลับไปหน้า 1 ยกเว้นค่าที่ไม่กระทบรายการ เช่น popup ที่เปิดอยู่ */
+  /**
+   * Changing a filter returns to page 1, unless it does not affect the list
+   * (e.g. an open modal).
+   */
   const setFilter = (key: K, value: string, { keepPage = false } = {}) =>
     setParams(
       (current) => {
@@ -31,7 +34,6 @@ export function useUrlFilters<K extends string>(
       return next;
     });
 
-  /** มีตัวกรองที่ต่างจากค่าเริ่มต้นอยู่หรือไม่ */
   const filtered = keys.some((key) => values[key] !== (defaults[key] ?? ""));
 
   const clearFilters = () =>

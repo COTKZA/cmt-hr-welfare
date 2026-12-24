@@ -1,7 +1,7 @@
 import type { SessionRecord } from '@nestjs/authentication';
 import type { users, users_role } from '../generated/prisma/client.js';
 
-/** ผู้ใช้ที่ login อยู่ อ่านจากฐานข้อมูลใหม่ทุก request และไม่มี password_hash */
+/** The signed-in user, reloaded on every request and without the password hash. */
 export interface AuthUser {
   id: number;
   username: string;

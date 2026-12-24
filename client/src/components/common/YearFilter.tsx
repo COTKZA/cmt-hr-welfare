@@ -11,7 +11,7 @@ const options = Array.from({ length: 6 }, (_, index) => {
   return { value: year, label: `ปี ${year}` };
 });
 
-/** ปีปัจจุบันและย้อนหลัง 5 ปี */
+/** Current year and the previous five. */
 export default function YearFilter({ value, onChange }: Props) {
   return (
     <FilterSelect

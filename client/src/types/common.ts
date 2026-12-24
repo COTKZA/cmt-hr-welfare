@@ -16,5 +16,5 @@ export interface NamedRef {
   nameTh: string;
 }
 
-/** ค่ากรองของหน้ารายการ ค่าว่างจะไม่ถูกส่งไป server */
+/** List filters. Empty values are not sent to the server. */
 export type ListFilters = Record<string, string | number | undefined>;

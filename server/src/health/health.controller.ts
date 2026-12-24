@@ -7,7 +7,7 @@ import {
 import { Public } from '@nestjs/authentication';
 import { PrismaService } from '../prisma/prisma.service.js';
 
-/** ให้ Docker ตรวจว่า server พร้อมใช้งาน อยู่นอก /api จึงเรียกผ่าน nginx ไม่ได้ */
+/** Used by the Docker health check. Outside /api, so nginx does not expose it. */
 @Controller('health')
 export class HealthController {
   private readonly logger = new Logger(HealthController.name);

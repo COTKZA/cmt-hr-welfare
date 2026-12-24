@@ -17,14 +17,14 @@ export interface UnitFormProps {
 
 interface Props extends UnitFormProps {
   kind: UnitKind;
-  /** ชื่อประเภท เช่น "แผนก" */
+  /** Display name of the unit type, e.g. "แผนก". */
   noun: string;
   codeLength: number;
   nameLength: number;
   codeHint?: string;
 }
 
-/** ฟอร์มที่ CompanyFormModal และ DepartmentFormModal ใช้ร่วมกัน */
+/** Shared by CompanyFormModal and DepartmentFormModal. */
 export default function UnitFormModal({
   unit,
   kind,

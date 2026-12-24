@@ -1,6 +1,6 @@
 import type { Prisma } from '../generated/prisma/client.js';
 
-/** DECIMAL(10,2) อยู่ในช่วงที่ number เก็บได้ตรง จึงส่งออกเป็นตัวเลข */
+/** DECIMAL(10,2) fits a JavaScript number without losing precision. */
 export function toMoney(value: Prisma.Decimal): number {
   return value.toNumber();
 }

@@ -2,13 +2,12 @@ import type { Option } from "./Select";
 
 interface Props {
   options: Option[];
-  /** ข้อความของตัวเลือกที่ไม่กรอง ไม่ส่งมา = ไม่มี */
+  /** Label of the unfiltered option. Omit to hide it. */
   allLabel?: string;
   value: string;
   onChange: (value: string) => void;
 }
 
-/** กรองสถานะด้วยการกดครั้งเดียว และเห็นทุกสถานะที่มี */
 export default function StatusFilter({
   options,
   allLabel,

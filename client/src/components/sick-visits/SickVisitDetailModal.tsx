@@ -19,7 +19,7 @@ function details(visit: SickVisit) {
     },
     { label: "แผนก", value: visit.department.nameTh },
     { label: "ค่าใช้จ่าย (บาท)", value: formatMoney(visit.visitCost) },
-    // server ไม่ส่งช่องนี้มาให้ผู้ที่ไม่มีสิทธิ์
+    // The server omits this field for users without permission.
     ...(visit.illnessCause === undefined
       ? []
       : [{ label: "สาเหตุการเจ็บป่วย", value: visit.illnessCause }]),
@@ -61,7 +61,7 @@ const steps = (visit: SickVisit) => [
 
 interface Props {
   visitId: number;
-  /** ไม่ส่งมา = ดูได้อย่างเดียว */
+  /** Omit for read-only. */
   onLinkMemo?: (visit: SickVisit) => void;
   onClose: () => void;
 }

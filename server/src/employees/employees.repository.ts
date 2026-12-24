@@ -66,7 +66,6 @@ export class EmployeesRepository {
     });
   }
 
-  /** เอกสารสวัสดิการทุกประเภทของพนักงานคนเดียว */
   welfareHistory(employee_id: number) {
     const where = { employee_id };
     return Promise.all([

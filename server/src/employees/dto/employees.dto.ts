@@ -45,24 +45,24 @@ export class CreateEmployeeDto {
   @IsPositive()
   positionId?: number | null;
 
-  /** เลขน้อย = ตำแหน่งสูง ใช้หาอัตราเงินฌาปนกิจ */
+  /** Lower is more senior. Determines the funeral benefit rate. */
   @IsNullable()
   @IsInt()
   @Min(1)
   @Max(99)
   level?: number | null;
 
-  /** ไม่ส่งมา = พนักงานประจำ */
+  /** Defaults to PERMANENT. */
   @IsOmittable()
   @IsEnum(employees_employee_type)
   employeeType?: employees_employee_type;
 
-  /** ว่างได้เฉพาะพนักงานชั่วคราว */
+  /** Required for permanent employees. */
   @IsNullable()
   @IsDateOnly()
   hireDate?: string | null;
 
-  /** วันพ้นสภาพ null = ยังทำงานอยู่ */
+  /** Date employment ends; `null` while employed. */
   @IsNullable()
   @IsDateOnly()
   endDate?: string | null;

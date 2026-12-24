@@ -1,7 +1,6 @@
 import { formatLongDate } from "@/utils/date";
 import type { FormRevision } from "@/types/form-revisions";
 
-/** รหัสฟอร์มและครั้งที่แก้ไขท้ายกระดาษ */
 export default function FormFooter({ form }: { form: FormRevision | null }) {
   if (!form) return null;
   return (

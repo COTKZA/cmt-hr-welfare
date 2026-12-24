@@ -38,7 +38,7 @@ lerna-debug.log*
 !.vscode/launch.json
 !.vscode/extensions.json
 
-# Environment variables (.env.example ต้อง commit เป็นตัวอย่าง)
+# Environment files contain secrets; only the example is committed
 .env
 .env.*
 !.env.example

@@ -10,7 +10,7 @@ export function useUnits<K extends UnitKind>(kind: K) {
   });
 }
 
-/** ตัวเลือกสำหรับช่องเลือก แสดงเฉพาะที่ใช้งานอยู่ และค่าที่เอกสารเลือกไว้เดิม */
+/** Active units, plus the one already selected on the document. */
 export function useUnitOptions(kind: UnitKind, currentId?: number | null) {
   const { data = [] } = useUnits(kind);
   return data

@@ -1,5 +1,5 @@
-# ใช้คู่กับ compose.yaml เมื่อให้ nginx ทำ HTTPS เอง
-# วางใบรับรองไว้ที่ certs/fullchain.pem และ certs/privkey.pem
+# Use with compose.yaml when nginx terminates HTTPS itself.
+# Expects certs/fullchain.pem and certs/privkey.pem.
 services:
   client:
     ports:

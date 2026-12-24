@@ -1,7 +1,7 @@
 import { applyDecorators } from '@nestjs/common';
 import { Matches, MaxLength } from 'class-validator';
 
-/** ลายเซ็นจากหน้าเว็บส่งมาเป็น data URL ของไฟล์ PNG */
+/** PNG data URL drawn in the browser. */
 export const IsSignature = () =>
   applyDecorators(
     MaxLength(400_000),

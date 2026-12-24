@@ -1,9 +1,9 @@
-/** ชื่อเต็มแบบเดียวกับที่ view ใน SQL ใช้พิมพ์แบบฟอร์ม */
+/** Same format as the SQL views behind the printed forms. */
 export function employeeName(row: { first_name: string; last_name: string }) {
   return `${row.first_name} ${row.last_name}`;
 }
 
-/** ข้อมูลย่อของพนักงานที่แนบไปกับเอกสารทุกประเภท */
+/** Employee fields embedded in every document. */
 export const employeeSummary = {
   select: {
     id: true,
@@ -22,7 +22,7 @@ export function toEmployeeSummary(row: {
   return { id: row.id, code: row.employee_code, name: employeeName(row) };
 }
 
-/** เงื่อนไขค้นหาพนักงานจากชื่อ สกุล หรือรหัส ทุกคำที่พิมพ์ต้องพบ */
+/** Every search word must match the first name, last name or employee code. */
 export function matchEmployee(q: string) {
   return {
     AND: q

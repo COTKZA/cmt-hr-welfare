@@ -81,7 +81,7 @@ export class FuneralClaimsController {
     return this.claims.settle(id, dto.benefitAmount);
   }
 
-  /** ยกเลิกการสรุปเงิน เพื่อกลับไปแก้ไขรายการได้ */
+  /** Reopens a settled claim for editing. */
   @Delete(':id/settle')
   @Can(FuneralClaimsPolicy, 'manage')
   unsettle(@Param('id', ParseIntPipe) id: number) {

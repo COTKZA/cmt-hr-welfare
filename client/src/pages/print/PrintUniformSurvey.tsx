@@ -6,7 +6,7 @@ import PrintTable from "@/components/print/PrintTable";
 import { useUniformPrint } from "@/hooks/useUniformSurveys";
 import { formatLongDate, formatMonths } from "@/utils/date";
 
-/** แบบเสื้อเรียงตามแบบฟอร์ม */
+/** In paper form order. */
 const shirts = [
   ["POLO", "เสื้อ POLO"],
   ["SPORT", "เสื้อ กีฬา"],
@@ -53,7 +53,7 @@ function TableHead({ sizes }: { sizes: string[] }) {
   );
 }
 
-/** FR-WL-011 ตามรอบและแผนก */
+/** FR-WL-011, by survey and department. */
 const PrintUniformSurvey = () => {
   const id = Number(useParams().id);
   const departmentId = Number(useSearchParams()[0].get("departmentId"));

@@ -23,7 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 
-# Environment variables (.env.example ต้อง commit เป็นตัวอย่าง)
+# Environment files contain secrets; only the example is committed
 .env
 .env.*
 !.env.example

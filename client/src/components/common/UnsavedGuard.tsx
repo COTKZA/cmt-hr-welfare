@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useBlocker } from "react-router";
 import ConfirmModal from "./ConfirmModal";
 
-/** เตือนก่อนออกจากหน้าฟอร์มทั้งที่กรอกค้างไว้ ทั้งการเปลี่ยนหน้าและปิดแท็บ */
+/** Warns before leaving a form with unsaved changes, on both navigation and tab close. */
 export default function UnsavedGuard({ when }: { when: boolean }) {
   const blocker = useBlocker(when);
 

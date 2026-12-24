@@ -33,7 +33,7 @@ const head = (
   </>
 );
 
-/** FR-WL-007 ตามช่วงวันที่เยี่ยม */
+/** FR-WL-007, by visit date range. */
 const PrintSickVisits = () => {
   const [params] = useSearchParams();
   const from = params.get("from") ?? today();
@@ -44,7 +44,7 @@ const PrintSickVisits = () => {
     <QueryBoundary query={print}>
       {({ rows, form }) => {
         const title = form?.titleTh ?? "ใบบันทึกสวัสดิการเยี่ยมไข้พนักงาน";
-        // หัวแบบฟอร์มมีวันที่อนุมัติช่องเดียว แสดงเมื่อทุกแถวอนุมัติวันเดียวกัน
+        // The form has a single approval date, shown only when every row shares it.
         const dates = new Set(rows.map((row) => row.approvedDate));
         const [approvedDate] = dates;
         return (

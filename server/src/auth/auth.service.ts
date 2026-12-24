@@ -24,7 +24,7 @@ export class AuthService {
 
   async signIn(dto: SignInDto): Promise<AuthUser> {
     const found = await this.users.findCredentials(dto.username);
-    // ตรวจรหัสผ่านก่อนเสมอ แม้ไม่พบผู้ใช้ เวลาตอบจึงไม่บอกว่ามีชื่อผู้ใช้นี้หรือไม่
+    // Always verify, even for unknown users, so response time does not reveal valid usernames.
     const valid = await this.passwords.verify(
       dto.password,
       found?.password_hash,
@@ -40,7 +40,7 @@ export class AuthService {
     await this.signInService.signOut();
   }
 
-  /** เปลี่ยนแล้วเครื่องอื่นที่ login บัญชีนี้ค้างไว้จะหลุดทั้งหมด */
+  /** Also signs the user out on every other device. */
   async changePassword(
     user: AuthUser,
     sessionId: string,

@@ -181,7 +181,7 @@ const router = createBrowserRouter([
               { path: "*", Component: NotFound, handle: title("ไม่พบหน้า") },
             ],
           },
-          // หน้าพิมพ์เปิดแท็บใหม่ ไม่มีเมนู
+          // Print pages open in a new tab without the app layout.
           {
             path: "print",
             children: [

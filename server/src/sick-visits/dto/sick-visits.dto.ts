@@ -66,7 +66,7 @@ export class ApproveSickVisitDto {
 }
 
 export class ReceiveSickVisitDto {
-  /** ผู้รับอาจเป็นญาติ จึงเป็นข้อความ */
+  /** Free text, because the receiver may be a relative. */
   @IsText(200)
   receivedByName: string;
 
@@ -75,7 +75,7 @@ export class ReceiveSickVisitDto {
 }
 
 export class LinkMemoDto {
-  /** null = ยกเลิกการผูก */
+  /** `null` unlinks the memo. */
   @IsNullable()
   @IsInt()
   @IsPositive()

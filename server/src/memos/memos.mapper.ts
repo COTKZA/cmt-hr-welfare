@@ -8,7 +8,7 @@ import type {
   MemoRow,
 } from './memos.repository.js';
 
-/** เลขที่แบบเดียวกับ v_fr_ga_004: แผนก-ปี-ลำดับ 3 หลัก */
+/** Same format as v_fr_ga_004: department-year-sequence (3 digits). */
 export function memoNo(
   departmentCode: string,
   memo: Pick<memos, 'memo_year_be' | 'seq_no'>,

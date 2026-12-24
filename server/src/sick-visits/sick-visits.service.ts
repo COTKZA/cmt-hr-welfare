@@ -33,7 +33,7 @@ function statusOf(row: SickVisitRow): SickVisitStatus {
   return row.approved_date ? 'WAITING_RECEIPT' : 'WAITING_APPROVAL';
 }
 
-/** ไม่มีช่อง illnessCause เลยเมื่อผู้เรียกไม่มีสิทธิ์เห็น */
+/** Omits `illnessCause` entirely when the caller may not see it. */
 function toResponse(row: SickVisitRow, showCause: boolean) {
   return {
     id: row.id,

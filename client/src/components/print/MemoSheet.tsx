@@ -20,7 +20,7 @@ function Check({ on, children }: { on?: boolean; children: ReactNode }) {
   );
 }
 
-/** ช่องเส้นประ ข้อมูลอยู่บนเส้น ถ้าไม่มีข้อมูลเว้นว่างไว้เขียน */
+/** Dotted line holding a value, or left blank for handwriting. */
 function Blank({
   children,
   className = "grow",
@@ -91,9 +91,9 @@ function SignLine({
 }
 
 interface Props {
-  /** null = แบบฟอร์มเปล่า */
+  /** `null` prints a blank form. */
   memo: Memo | null;
-  /** null = ยังไม่มีการตอบกลับ ส่วนที่ 2 เว้นว่างไว้เขียน */
+  /** `null` when there is no response yet; part 2 is left blank for handwriting. */
   response: MemoResponse | null;
   form: FormRevision | null;
 }

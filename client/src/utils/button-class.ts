@@ -14,11 +14,11 @@ const variants: Record<ButtonVariant, string> = {
 
 const sizes: Record<ButtonSize, string> = {
   medium: "h-11 px-4",
-  // ในแถวตาราง จอสัมผัสทุกขนาดยังสูง 44px
+  // Used in table rows. Stays 44px tall on touch screens.
   small: "h-9 px-3 text-sm pointer-coarse:h-11",
 };
 
-/** ใช้กับทั้ง <Button> และ <Link> ที่หน้าตาเป็นปุ่ม */
+/** Shared by Button and links styled as buttons. */
 export function buttonClass(
   variant: ButtonVariant = "primary",
   size: ButtonSize = "medium",

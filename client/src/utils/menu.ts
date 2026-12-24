@@ -21,7 +21,7 @@ export interface MenuItem {
   label: string;
   icon: LucideIcon;
   permission?: Permission;
-  /** งานค้างที่นับรวมเป็นตัวเลขท้ายเมนู */
+  /** Pending counts summed into the menu badge. */
   pending?: (keyof DashboardData["pending"])[];
 }
 

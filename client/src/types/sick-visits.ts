@@ -10,7 +10,7 @@ export interface SickVisit {
   department: NamedRef;
   visitDate: string;
   visitCost: number;
-  /** ไม่มีช่องนี้เมื่อผู้ใช้ไม่มีสิทธิ์เห็นข้อมูลสุขภาพ */
+  /** Omitted when the user may not see health data. */
   illnessCause?: string;
   approvedDate: string | null;
   approvedBy: string | null;

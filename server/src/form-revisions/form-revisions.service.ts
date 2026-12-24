@@ -49,7 +49,7 @@ export class FormRevisionsService {
     }
   }
 
-  /** ครั้งที่แก้ไขที่ใช้อยู่วันนี้ สำหรับข้อความท้ายกระดาษ */
+  /** Revision in effect today, printed in the form footer. */
   async current(formCode: FormCode) {
     const row = await this.prisma.form_revisions.findFirst({
       where: {

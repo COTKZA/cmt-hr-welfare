@@ -66,7 +66,7 @@ export class UsersService {
     }
     await this.repository.withAdminsLocked(async (tx, adminIds) => {
       this.keepOneAdmin(id, adminIds);
-      // session ถูกลบตาม (ON DELETE CASCADE) ส่วนผู้ที่เคยลงชื่อในเอกสาร MySQL จะไม่ให้ลบ
+      // Sessions are deleted by cascade; MySQL rejects users who have signed a document.
       await tx.users.delete({ where: { id } });
     });
   }

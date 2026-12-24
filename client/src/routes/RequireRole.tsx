@@ -3,7 +3,7 @@ import QueryBoundary from "@/components/common/QueryBoundary";
 import { useMe } from "@/hooks/useAuth";
 import { can, type Permission } from "@/utils/permissions";
 
-/** ยังไม่ login ไป /login ไม่มีสิทธิ์ไป /forbidden */
+/** Redirects to /login when signed out and to /forbidden without permission. */
 export default function RequireRole({
   permission,
 }: {

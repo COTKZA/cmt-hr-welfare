@@ -12,14 +12,14 @@ import { required } from "@/utils/form";
 import { SELF } from "@/types/funeral-claims";
 import type { ClaimFormValues } from "./claim-form";
 
-/** พนักงาน ความสัมพันธ์ และผู้เสียชีวิต ช่องสุดท้ายเปลี่ยนตามความสัมพันธ์ */
+/** The last field depends on the relationship. */
 export default function DeceasedFields({
   form,
 }: {
   form: UseFormReturn<ClaimFormValues>;
 }) {
   const { register, control } = form;
-  // อ่านผ่าน hook เพราะ form เป็น object เดิมเสมอ component นี้จึงไม่ render ใหม่เมื่อเกิด error
+  // `form` keeps a stable identity, so subscribe through the hook to re-render on errors.
   const { errors } = useFormState({ control });
   const { data: relationships = [] } = useRelationships();
   const relationshipCode = useWatch({ control, name: "relationshipCode" });
@@ -62,7 +62,7 @@ export default function DeceasedFields({
           })}
         />
       </FormField>
-      {/* key ต่างกัน ไม่ให้สองช่องใช้ input ตัวเดียวกัน ค่าที่กรอกจึงไม่หาย */}
+      {/* Distinct keys stop both fields from sharing one input, which would lose the typed value. */}
       {isSelf ? (
         <FormField
           key="informantName"

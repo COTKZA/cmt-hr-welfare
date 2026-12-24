@@ -1,4 +1,4 @@
-/** เครื่องหมายกี่ทอและพรมม้วนของ The Carpet Maker สีตามตัวอักษรที่ครอบอยู่ */
+/** Loom and rolled carpet mark of The Carpet Maker. Inherits the surrounding text color. */
 export default function Logo({ className = "size-8" }: { className?: string }) {
   return (
     <svg

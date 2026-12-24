@@ -1,7 +1,7 @@
-# ค่าจริงของ production มีรหัสผ่านฐานข้อมูล (.env.production.example ต้อง commit เป็นตัวอย่าง)
+# Environment files contain secrets; only the example is committed
 .env
 .env.*
 !.env.production.example
 
-# ใบรับรอง HTTPS และกุญแจ ห้าม commit
+# TLS certificate and private key
 /certs/

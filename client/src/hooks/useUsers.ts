@@ -6,7 +6,7 @@ export function useUsers() {
   return useQuery({ queryKey: ["users"], queryFn: usersService.list });
 }
 
-/** ไม่มี id = สร้างใหม่ ซึ่งต้องมีรหัสผ่าน */
+/** Without an ID, creates a user, which requires a password. */
 export function useSaveUser(id?: number) {
   return useMutation({
     mutationFn: ({ password, ...input }: UserInput & { password: string }) =>

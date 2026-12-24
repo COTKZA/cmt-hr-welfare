@@ -9,7 +9,6 @@ interface Props {
   children: ReactNode;
 }
 
-/** ชื่อช่องอยู่เหนือช่อง ข้อความผิดพลาดอยู่ใต้ช่อง */
 export default function FormField({
   label,
   error,

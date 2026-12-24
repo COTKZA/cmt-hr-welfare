@@ -1,4 +1,4 @@
-/** บริษัทและแผนกมีรหัส ตำแหน่งมีชื่ออังกฤษแทน */
+/** Companies and departments have a code; positions have an English name instead. */
 export interface OrganizationUnit {
   id: number;
   code?: string;

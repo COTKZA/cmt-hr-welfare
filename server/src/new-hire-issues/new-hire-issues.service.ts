@@ -83,7 +83,7 @@ export class NewHireIssuesService {
     return this.findOne(id);
   }
 
-  /** รายการเดิมใช้ราคาที่บันทึกไว้ รายการที่เพิ่มใหม่ใช้ราคาปัจจุบัน */
+  /** Existing items keep their stored price; new items use the current one. */
   async update(id: number, dto: SaveNewHireIssueDto) {
     const row = await this.load(id);
     const savedPrices = new Map(

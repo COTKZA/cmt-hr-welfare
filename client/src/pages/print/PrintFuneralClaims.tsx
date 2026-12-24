@@ -37,7 +37,7 @@ const head = (
   </>
 );
 
-/** FR-WL-002 รายปี */
+/** FR-WL-002, one per year. */
 const PrintFuneralClaims = () => {
   const [params] = useSearchParams();
   const year = Number(params.get("year")) || currentYearBe();

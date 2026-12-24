@@ -30,7 +30,7 @@ export function useFuneralPrint(year: number) {
   });
 }
 
-/** null = ยังกรอกไม่ครบ */
+/** `null` while the form is incomplete. */
 export function useBenefitEstimate(query: EstimateQuery | null) {
   return useQuery({
     queryKey: ["funeral-claims", "estimate", query],

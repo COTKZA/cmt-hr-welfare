@@ -63,7 +63,7 @@ export interface Memo extends MemoListItem {
   responses: MemoResponse[];
 }
 
-/** ช่องที่แก้ไขได้หลังสร้างแล้ว (หน่วยงานเป็นส่วนหนึ่งของเลขที่จึงแก้ไม่ได้) */
+/** Fields editable after creation. The department is part of the memo number and cannot change. */
 export interface MemoUpdateInput {
   toText: string;
   ccText: string | null;

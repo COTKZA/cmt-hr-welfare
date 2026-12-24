@@ -19,7 +19,7 @@ import {
 import { OrganizationPolicy } from './organization.policy.js';
 import { OrganizationService } from './organization.service.js';
 
-/** ทุกคนที่ login อ่านรายชื่อได้ เพราะตัวกรองและฟอร์มของทุกหน้าใช้ */
+/** Readable by every signed-in user, because filters and forms across the app need it. */
 @Controller('companies')
 export class CompaniesController {
   constructor(private readonly organization: OrganizationService) {}

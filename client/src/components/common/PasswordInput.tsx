@@ -1,7 +1,6 @@
 import { Eye, EyeOff } from "lucide-react";
 import { type ComponentProps, useState } from "react";
 
-/** ช่องรหัสผ่านที่กดดูสิ่งที่พิมพ์ได้ */
 export default function PasswordInput(
   props: Omit<ComponentProps<"input">, "type" | "className">,
 ) {

@@ -11,7 +11,7 @@ export default function UrgencyField({
 }) {
   const { control } = form;
   const urgency = useWatch({ control, name: "urgency" });
-  // อ่านผ่าน hook เพราะ form เป็น object เดิมเสมอ component นี้จึงไม่ render ใหม่เมื่อเกิด error
+  // `form` keeps a stable identity, so subscribe through the hook to re-render on errors.
   const { errors } = useFormState({ control });
   return (
     <fieldset className="space-y-4">

@@ -9,12 +9,12 @@ interface Props {
   pending: boolean;
   error: unknown;
   onSubmit: SubmitEventHandler<HTMLFormElement>;
-  /** จอกว้างวางเป็นซ้ายและขวา children ต้องมี 2 ส่วน */
+  /** On wide screens, lays out exactly two children side by side. */
   twoColumns?: boolean;
   children: ReactNode;
 }
 
-/** กรอบของหน้าฟอร์มเต็มหน้า ปุ่มบันทึกติดอยู่ท้ายจอเสมอ */
+/** Full-page form layout with a sticky action bar. */
 export default function PageForm({
   dirty,
   pending,

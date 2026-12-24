@@ -7,7 +7,7 @@ export class SickVisitsPolicy {
     return hasRole(user, 'admin', 'hr');
   }
 
-  /** สาเหตุการเจ็บป่วยเป็นข้อมูลสุขภาพ ceo ไม่เห็น */
+  /** Illness causes are health data and are hidden from executives. */
   viewIllnessCause(user: AuthUser | null) {
     return hasRole(user, 'admin', 'hr');
   }

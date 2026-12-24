@@ -31,7 +31,7 @@ interface OpenModal {
 const SickVisitList = () => {
   const { values, page, filtered, setFilter, setPage, clearFilters } =
     useUrlFilters(["q", "from", "to", "departmentId", "status"]);
-  // popup ที่หน้าอื่นลิงก์มาเปิดได้: view = ดูรายการ, new = เพิ่มรายการ
+  // Modals that other pages can link to: `view` shows a visit, `new` creates one.
   const { values: popup, setFilter: setPopup } = useUrlFilters(["view", "new"]);
   const visits = useSickVisits({ ...values, page });
   const remove = useDeleteSickVisit();
@@ -45,7 +45,7 @@ const SickVisitList = () => {
     remove.reset();
   };
 
-  // พิมพ์ตามช่วงวันที่ที่กรองอยู่ ถ้าไม่ได้กรองใช้ตั้งแต่ต้นเดือนถึงวันนี้
+  // Prints the filtered range, or the current month to date.
   const printFrom = values.from || `${today().slice(0, 7)}-01`;
   const printTo = values.to || today();
 

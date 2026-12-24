@@ -17,10 +17,10 @@ import {
   IsText,
 } from '../../common/validators.js';
 
-/** พนักงานเสียชีวิตเอง */
+/** Relationship code used when the employee is the deceased. */
 export const SELF = 'SELF';
 
-/** ใช้ทั้งสร้างและแก้ไข เพราะช่องขึ้นต่อกันตามความสัมพันธ์ จึงส่งครบทุกครั้ง */
+/** Used for create and update; fields depend on the relationship, so all are sent every time. */
 export class SaveFuneralClaimDto {
   @IsDateOnly()
   notifiedDate: string;
@@ -29,7 +29,7 @@ export class SaveFuneralClaimDto {
   @IsPositive()
   employeeId: number;
 
-  /** บังคับเมื่อพนักงานเสียชีวิตเอง */
+  /** Required when the employee is the deceased. */
   @ValidateIf((dto: SaveFuneralClaimDto) => dto.relationshipCode === SELF)
   @IsText(200)
   informantName?: string | null;

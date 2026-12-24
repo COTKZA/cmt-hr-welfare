@@ -7,7 +7,7 @@ type Props = {
   tone?: "default" | "danger";
 } & (
   | { onClick: () => void; to?: undefined }
-  /** เปลี่ยนหน้า */
+  /** Navigates instead of running an action. */
   | { to: string; onClick?: undefined }
 );
 

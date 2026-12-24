@@ -13,7 +13,7 @@ export function useMe() {
   });
 }
 
-/** ใช้ได้เฉพาะในหน้าที่ผ่าน RequireRole มาแล้ว */
+/** Only valid below RequireRole. */
 export function useCan() {
   const { data: user } = useMe();
   return (permission: Permission) => !!user && can(user.role, permission);
@@ -35,7 +35,7 @@ export function useSignOut() {
   });
 }
 
-/** ล้างข้อมูลของผู้ใช้เดิมออกจากเครื่อง RequireRole จะพาไปหน้า login */
+/** Clears the previous user's cached data; RequireRole then redirects to sign-in. */
 export function signOutLocally() {
   queryClient.removeQueries({
     predicate: ({ queryKey }) => queryKey[0] !== "me",

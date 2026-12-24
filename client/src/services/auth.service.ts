@@ -8,7 +8,7 @@ export const authService = {
 
   signOut: () => api.post("/api/auth/sign-out"),
 
-  /** null = ยังไม่ได้ login */
+  /** `null` when signed out. */
   me: async (): Promise<User | null> => {
     try {
       return (await api.get<User>("/api/auth/me")).data;

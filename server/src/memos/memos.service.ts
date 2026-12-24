@@ -18,7 +18,7 @@ import type { UpdateMemoDto } from './dto/update-memo.dto.js';
 import { toMemoDetail, toMemoListItem } from './memos.mapper.js';
 import { type MemoRow, MemosRepository } from './memos.repository.js';
 
-/** ช่องที่ผูกกับช่องทำเครื่องหมาย จะเก็บเฉพาะเมื่อเลือกช่องนั้น */
+/** Detail fields are stored only when their checkbox is selected. */
 function toColumns(dto: UpdateMemoDto) {
   return {
     to_text: dto.toText,
@@ -69,7 +69,7 @@ export class MemosService {
     return this.findOne(id);
   }
 
-  /** แก้เนื้อหาหลังทบทวนแล้ว ต้องทบทวนใหม่ */
+  /** Editing a reviewed memo requires a new review. */
   async update(id: number, dto: UpdateMemoDto) {
     await this.load(id);
     const updated = await this.repository.updateIf(
@@ -107,7 +107,7 @@ export class MemosService {
     if (!memo.reviewed_at) {
       throw new ConflictException('ต้องทบทวน Memo ก่อนอนุมัติ');
     }
-    // เทียบเวลาทบทวนด้วย เพื่อไม่ให้อนุมัติเนื้อหาที่ถูกแก้ระหว่างที่เปิดอ่านอยู่
+    // Match the review time so content edited in the meantime cannot be approved.
     const updated = await this.repository.updateIf(
       id,
       { reviewed_at: memo.reviewed_at, approved_at: null },

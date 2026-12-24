@@ -4,7 +4,7 @@ import MemoSheet from "@/components/print/MemoSheet";
 import PrintLayout from "@/components/print/PrintLayout";
 import { useMemoPrint } from "@/hooks/useMemos";
 
-/** FR-GA-004 รายใบ ถ้ามีหลายหน่วยงานตอบกลับ พิมพ์แผ่นละ 1 คำตอบ */
+/** FR-GA-004. Prints one page per response. */
 const PrintMemo = () => {
   const print = useMemoPrint(Number(useParams().id));
   return (

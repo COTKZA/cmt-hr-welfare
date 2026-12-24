@@ -16,14 +16,14 @@ export type FuneralClaimRow = Prisma.funeral_claimsGetPayload<{
   include: typeof include;
 }>;
 
-/** ข้อมูลพนักงานที่ใช้หาอายุงานและอัตราเงิน */
+/** Employee fields that determine the service period and benefit rate. */
 export interface ClaimEmployee {
   hire_date: Date | null;
   company_id: number;
   level: number | null;
 }
 
-/** แถวจาก v_fr_wl_002 */
+/** Row of v_fr_wl_002. */
 export interface FuneralPrintRow {
   seq_no: number;
   notified_date: Date;
@@ -76,7 +76,7 @@ export class FuneralClaimsRepository {
     });
   }
 
-  /** ออกเลขลำดับต่อปี */
+  /** Numbered per year. */
   async create(
     data: Omit<Prisma.funeral_claimsUncheckedCreateInput, 'seq_no'>,
   ): Promise<number> {
@@ -120,7 +120,7 @@ export class FuneralClaimsRepository {
     return count > 0;
   }
 
-  /** อัตราทุกช่วงของความสัมพันธ์นี้ที่ใช้อยู่ ณ วันที่เสียชีวิต */
+  /** All rates for the relationship in effect on the date of death. */
   findRates(relationship_code: string, date: string) {
     const on = toDbDate(date);
     return this.prisma.funeral_benefit_rates.findMany({

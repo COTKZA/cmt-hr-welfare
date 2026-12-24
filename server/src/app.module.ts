@@ -19,7 +19,7 @@ import { WelfareItemsModule } from './welfare-items/welfare-items.module.js';
 
 @Module({
   imports: [
-    // เริ่มส่งข้อมูลเมื่อรัน `npx @nestjs/observe link` และมี key ใน .env แล้วเท่านั้น
+    // Sends nothing until `npx @nestjs/observe link` has written the keys to .env.
     ObserveModule.forRootAsync({
       useFactory: () => ({
         enabled: Boolean(process.env.OBSERVE_APP_KEY),

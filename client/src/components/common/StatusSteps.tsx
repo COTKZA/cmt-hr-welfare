@@ -2,12 +2,11 @@ import { Check } from "lucide-react";
 
 export interface Step {
   label: string;
-  /** ใครทำ เมื่อไร หรือยอดเท่าไร */
+  /** Who, when, or how much. */
   detail?: string | null;
   done: boolean;
 }
 
-/** เอกสารผ่านขั้นไหนมาแล้ว และรอขั้นไหนอยู่ */
 export default function StatusSteps({ steps }: { steps: Step[] }) {
   const current = steps.findIndex((step) => !step.done);
   return (
