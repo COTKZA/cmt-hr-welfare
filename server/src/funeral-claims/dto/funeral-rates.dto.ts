@@ -1,0 +1,87 @@
+import { OmitType, PartialType } from '@nestjs/mapped-types';
+import {
+  IsBoolean,
+  IsInt,
+  IsNumber,
+  IsPositive,
+  Max,
+  Min,
+} from 'class-validator';
+import {
+  IsCode,
+  IsDateOnly,
+  IsNullable,
+  IsOmittable,
+  IsText,
+} from '../../common/validators.js';
+
+export class CreateRelationshipDto {
+  @IsCode(20)
+  code: string;
+
+  @IsText(100)
+  nameTh: string;
+
+  @IsOmittable()
+  @IsInt()
+  @Min(0)
+  @Max(999)
+  sortOrder?: number;
+
+  @IsOmittable()
+  @IsBoolean()
+  isActive?: boolean;
+}
+
+export class UpdateRelationshipDto extends PartialType(
+  OmitType(CreateRelationshipDto, ['code']),
+  { skipNullProperties: false },
+) {}
+
+export class SaveFuneralRateDto {
+  @IsCode(20)
+  relationshipCode: string;
+
+  /** null = ทุกบริษัทที่ไม่มีอัตราของตัวเอง */
+  @IsNullable()
+  @IsInt()
+  @IsPositive()
+  companyId?: number | null;
+
+  /** ช่วงระดับพนักงาน รวมระดับสุดท้าย null ทั้งคู่ = ทุกระดับ */
+  @IsNullable()
+  @IsInt()
+  @Min(1)
+  @Max(99)
+  minLevel?: number | null;
+
+  @IsNullable()
+  @IsInt()
+  @Min(1)
+  @Max(99)
+  maxLevel?: number | null;
+
+  @IsInt()
+  @Min(0)
+  @Max(1200)
+  minServiceMonths: number;
+
+  /** อายุงานน้อยกว่า (เดือน) null = ไม่จำกัด */
+  @IsNullable()
+  @IsInt()
+  @Min(1)
+  @Max(1200)
+  maxServiceMonths?: number | null;
+
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(99_999_999)
+  amount: number;
+
+  @IsDateOnly()
+  effectiveFrom: string;
+
+  @IsNullable()
+  @IsDateOnly()
+  effectiveTo?: string | null;
+}

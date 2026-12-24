@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment variables (.env.example ต้อง commit เป็นตัวอย่าง)
+.env
+.env.*
+!.env.example

@@ -1,26 +1,46 @@
 import { Module } from '@nestjs/common';
-import { createObserveModule } from '@nestjs/observe';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
-import { PrismaModule } from './prisma/prisma.module.js';
 import { ConfigModule } from '@nestjs/config';
-
-export const { ObserveModule, ObserveInstrument } = createObserveModule();
+import { AuthModule } from './auth/auth.module.js';
+import { validateEnv } from './config/env.js';
+import { DashboardModule } from './dashboard/dashboard.module.js';
+import { EmployeesModule } from './employees/employees.module.js';
+import { FilesModule } from './files/files.module.js';
+import { FormRevisionsModule } from './form-revisions/form-revisions.module.js';
+import { FuneralClaimsModule } from './funeral-claims/funeral-claims.module.js';
+import { MemosModule } from './memos/memos.module.js';
+import { NewHireIssuesModule } from './new-hire-issues/new-hire-issues.module.js';
+import { ObserveModule } from './observe.js';
+import { OrganizationModule } from './organization/organization.module.js';
+import { PrismaModule } from './prisma/prisma.module.js';
+import { SickVisitsModule } from './sick-visits/sick-visits.module.js';
+import { UniformSurveysModule } from './uniform-surveys/uniform-surveys.module.js';
+import { WelfareItemsModule } from './welfare-items/welfare-items.module.js';
 
 @Module({
   imports: [
-     ConfigModule.forRoot({ isGlobal: true }),
-     PrismaModule,
-    // Distributed tracing, auto-correlated logs, request/job metrics, error
-    // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
-    // then run `npx @nestjs/observe link` to write your key pair into .env.
-    ObserveModule.forRoot({
-      appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
-      appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
-      serviceId: 'server',
+    // เริ่มส่งข้อมูลเมื่อรัน `npx @nestjs/observe link` และมี key ใน .env แล้วเท่านั้น
+    ObserveModule.forRootAsync({
+      useFactory: () => ({
+        enabled: Boolean(process.env.OBSERVE_APP_KEY),
+        appKey: process.env.OBSERVE_APP_KEY ?? '',
+        appSecret: process.env.OBSERVE_APP_SECRET ?? '',
+        serviceId: 'server',
+      }),
     }),
+    ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
+    PrismaModule,
+    AuthModule,
+    FilesModule,
+    OrganizationModule,
+    EmployeesModule,
+    WelfareItemsModule,
+    FormRevisionsModule,
+    MemosModule,
+    SickVisitsModule,
+    FuneralClaimsModule,
+    NewHireIssuesModule,
+    UniformSurveysModule,
+    DashboardModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
 })
 export class AppModule {}

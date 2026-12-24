@@ -1,13 +1,435 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
-  output   = "../generated/prisma"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "mysql"
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model companies {
+  id                    Int                     @id @default(autoincrement()) @db.UnsignedInt
+  code                  String                  @unique(map: "uk_companies_code") @db.VarChar(10)
+  name_th               String                  @db.VarChar(200)
+  is_active             Boolean                 @default(true)
+  employees             employees[]
+  funeral_benefit_rates funeral_benefit_rates[]
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model departments {
+  id                Int                 @id @default(autoincrement()) @db.UnsignedInt
+  code              String              @unique(map: "uk_departments_code") @db.VarChar(20)
+  name_th           String              @db.VarChar(150)
+  is_active         Boolean             @default(true)
+  employees         employees[]
+  memos             memos[]
+  new_hire_issues   new_hire_issues[]
+  sick_visits       sick_visits[]
+  uniform_responses uniform_responses[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model employees {
+  id                Int                     @id @default(autoincrement()) @db.UnsignedInt
+  company_id        Int                     @db.UnsignedInt
+  employee_code     String                  @db.VarChar(20)
+  title_prefix      String?                 @db.VarChar(30)
+  first_name        String                  @db.VarChar(100)
+  last_name         String                  @db.VarChar(100)
+  department_id     Int                     @db.UnsignedInt
+  position_id       Int?                    @db.UnsignedInt
+  level             Int?                    @db.UnsignedTinyInt
+  employee_type     employees_employee_type @default(PERMANENT)
+  hire_date         DateTime?               @db.Date
+  end_date          DateTime?               @db.Date
+  created_at        DateTime                @default(now()) @db.DateTime(0)
+  updated_at        DateTime                @default(now()) @db.DateTime(0)
+  companies         companies               @relation(fields: [company_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_employees_company")
+  departments       departments             @relation(fields: [department_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_employees_department")
+  positions         positions?              @relation(fields: [position_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_employees_position")
+  funeral_claims    funeral_claims[]
+  memo_responses    memo_responses[]
+  new_hire_issues   new_hire_issues?
+  sick_visits       sick_visits[]
+  uniform_responses uniform_responses[]
+
+  @@unique([company_id, employee_code], map: "uk_employees_code")
+  @@index([department_id], map: "ix_employees_department")
+  @@index([first_name, last_name], map: "ix_employees_name")
+  @@index([position_id], map: "ix_employees_position")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model form_revisions {
+  id             Int      @id @default(autoincrement()) @db.UnsignedInt
+  form_code      String   @db.VarChar(20)
+  revision_no    Int      @db.UnsignedSmallInt
+  title_th       String   @db.VarChar(200)
+  effective_date DateTime @db.Date
+
+  @@unique([form_code, revision_no], map: "uk_form_revisions")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model funeral_benefit_rates {
+  id                 Int           @id @default(autoincrement()) @db.UnsignedInt
+  relationship_code  String        @db.VarChar(20)
+  company_id         Int?          @db.UnsignedInt
+  min_level          Int?          @db.UnsignedTinyInt
+  max_level          Int?          @db.UnsignedTinyInt
+  min_service_months Int           @default(0) @db.UnsignedSmallInt
+  max_service_months Int?          @db.UnsignedSmallInt
+  amount             Decimal       @db.Decimal(10, 2)
+  effective_from     DateTime      @db.Date
+  effective_to       DateTime?     @db.Date
+  companies          companies?    @relation(fields: [company_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_funeral_rates_company")
+  relationships      relationships @relation(fields: [relationship_code], references: [code], onDelete: NoAction, onUpdate: NoAction, map: "fk_funeral_rates_relationship")
+
+  @@unique([relationship_code, company_id, min_level, min_service_months, effective_from], map: "uk_funeral_rates")
+  @@index([company_id], map: "ix_funeral_rates_company")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model funeral_claims {
+  id                 Int           @id @default(autoincrement()) @db.UnsignedInt
+  claim_year_be      Int           @db.UnsignedSmallInt
+  seq_no             Int           @db.UnsignedInt
+  notified_date      DateTime      @db.Date
+  employee_id        Int           @db.UnsignedInt
+  informant_name     String?       @db.VarChar(200)
+  deceased_name      String        @db.VarChar(200)
+  relationship_code  String        @db.VarChar(20)
+  death_date         DateTime      @db.Date
+  cremation_date     DateTime?     @db.Date
+  hire_date          DateTime      @db.Date
+  service_until_date DateTime      @db.Date
+  service_months     Int?          @db.UnsignedSmallInt
+  benefit_amount     Decimal?      @db.Decimal(10, 2)
+  created_at         DateTime      @default(now()) @db.DateTime(0)
+  updated_at         DateTime      @default(now()) @db.DateTime(0)
+  employees          employees     @relation(fields: [employee_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_funeral_claims_employee")
+  relationships      relationships @relation(fields: [relationship_code], references: [code], onDelete: NoAction, onUpdate: NoAction, map: "fk_funeral_claims_relationship")
+
+  @@unique([claim_year_be, seq_no], map: "uk_funeral_claims_no")
+  @@index([employee_id], map: "ix_funeral_claims_employee")
+  @@index([relationship_code], map: "ix_funeral_claims_relationship")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model item_variants {
+  id                     Int                      @id @default(autoincrement()) @db.UnsignedInt
+  item_id                Int                      @db.UnsignedInt
+  size_id                Int                      @db.UnsignedInt
+  current_price          Decimal?                 @db.Decimal(10, 2)
+  is_active              Boolean                  @default(true)
+  welfare_items          welfare_items            @relation(fields: [item_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_item_variants_item")
+  sizes                  sizes                    @relation(fields: [size_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_item_variants_size")
+  new_hire_issue_items   new_hire_issue_items[]
+  uniform_response_items uniform_response_items[]
+
+  @@unique([item_id, size_id], map: "uk_item_variants")
+  @@index([size_id], map: "ix_item_variants_size")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model memo_responses {
+  id                                                      Int        @id @default(autoincrement()) @db.UnsignedInt
+  memo_id                                                 Int        @db.UnsignedInt
+  related_persons                                         String?    @db.VarChar(1000)
+  via_direct                                              Boolean    @default(false)
+  via_phone                                               Boolean    @default(false)
+  via_meeting                                             Boolean    @default(false)
+  via_morning_talk                                        Boolean    @default(false)
+  via_other                                               String?    @db.VarChar(200)
+  informed_at                                             DateTime?  @db.DateTime(0)
+  other_note                                              String?    @db.VarChar(1000)
+  handled_by                                              Int        @db.UnsignedInt
+  handled_position_id                                     Int?       @db.UnsignedInt
+  handled_date                                            DateTime   @db.Date
+  closed_by                                               Int?       @db.UnsignedInt
+  closed_position_id                                      Int?       @db.UnsignedInt
+  closed_date                                             DateTime?  @db.Date
+  users                                                   users?     @relation(fields: [closed_by], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_memo_responses_closed")
+  positions_memo_responses_closed_position_idTopositions  positions? @relation("memo_responses_closed_position_idTopositions", fields: [closed_position_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_memo_responses_cpos")
+  employees                                               employees  @relation(fields: [handled_by], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_memo_responses_handled")
+  positions_memo_responses_handled_position_idTopositions positions? @relation("memo_responses_handled_position_idTopositions", fields: [handled_position_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_memo_responses_hpos")
+  memos                                                   memos      @relation(fields: [memo_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_memo_responses_memo")
+
+  @@index([closed_by], map: "ix_memo_responses_closed")
+  @@index([closed_position_id], map: "ix_memo_responses_cpos")
+  @@index([handled_by], map: "ix_memo_responses_handled")
+  @@index([handled_position_id], map: "ix_memo_responses_hpos")
+  @@index([memo_id], map: "ix_memo_responses_memo")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model memos {
+  id                             Int              @id @default(autoincrement()) @db.UnsignedInt
+  department_id                  Int              @db.UnsignedInt
+  memo_year_be                   Int              @db.UnsignedSmallInt
+  seq_no                         Int              @db.UnsignedInt
+  to_text                        String           @db.VarChar(500)
+  cc_text                        String?          @db.VarChar(500)
+  subject                        String           @db.VarChar(300)
+  urgency                        memos_urgency
+  urgency_other                  String?          @db.VarChar(200)
+  body                           String           @db.Text
+  req_handle                     Boolean          @default(false)
+  req_file                       Boolean          @default(false)
+  req_approval                   Boolean          @default(false)
+  req_comment                    Boolean          @default(false)
+  req_contact                    Boolean          @default(false)
+  contact_by_time                DateTime?        @db.Time(0)
+  req_return                     Boolean          @default(false)
+  return_item                    String?          @db.VarChar(200)
+  req_inform                     Boolean          @default(false)
+  inform_by_at                   DateTime?        @db.DateTime(0)
+  prepared_by                    Int              @db.UnsignedInt
+  reviewed_by                    Int?             @db.UnsignedInt
+  reviewed_at                    DateTime?        @db.DateTime(0)
+  approved_by                    Int?             @db.UnsignedInt
+  approved_at                    DateTime?        @db.DateTime(0)
+  created_at                     DateTime         @default(now()) @db.DateTime(0)
+  updated_at                     DateTime         @default(now()) @db.DateTime(0)
+  memo_responses                 memo_responses[]
+  users_memos_approved_byTousers users?           @relation("memos_approved_byTousers", fields: [approved_by], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_memos_approved")
+  departments                    departments      @relation(fields: [department_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_memos_department")
+  users_memos_prepared_byTousers users            @relation("memos_prepared_byTousers", fields: [prepared_by], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_memos_prepared")
+  users_memos_reviewed_byTousers users?           @relation("memos_reviewed_byTousers", fields: [reviewed_by], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_memos_reviewed")
+  sick_visits                    sick_visits[]
+
+  @@unique([department_id, memo_year_be, seq_no], map: "uk_memos_no")
+  @@index([approved_by], map: "ix_memos_approved")
+  @@index([prepared_by], map: "ix_memos_prepared")
+  @@index([reviewed_by], map: "ix_memos_reviewed")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model new_hire_issue_items {
+  id              Int             @id @default(autoincrement()) @db.UnsignedInt
+  issue_id        Int             @db.UnsignedInt
+  variant_id      Int             @db.UnsignedInt
+  quantity        Int             @default(1) @db.UnsignedSmallInt
+  unit_price      Decimal         @default(0.00) @db.Decimal(10, 2)
+  line_total      Decimal?        @db.Decimal(12, 2)
+  new_hire_issues new_hire_issues @relation(fields: [issue_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_new_hire_items_issue")
+  item_variants   item_variants   @relation(fields: [variant_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_new_hire_items_variant")
+
+  @@unique([issue_id, variant_id], map: "uk_new_hire_issue_items")
+  @@index([variant_id], map: "ix_new_hire_issue_items_variant")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model new_hire_issues {
+  id                   Int                    @id @default(autoincrement()) @db.UnsignedInt
+  issue_date           DateTime               @db.Date
+  employee_id          Int                    @unique(map: "uk_new_hire_issues_employee") @db.UnsignedInt
+  department_id        Int                    @db.UnsignedInt
+  position_id          Int?                   @db.UnsignedInt
+  received_at          DateTime?              @db.DateTime(0)
+  signature_path       String?                @db.VarChar(255)
+  created_at           DateTime               @default(now()) @db.DateTime(0)
+  updated_at           DateTime               @default(now()) @db.DateTime(0)
+  new_hire_issue_items new_hire_issue_items[]
+  departments          departments            @relation(fields: [department_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_new_hire_issues_department")
+  employees            employees              @relation(fields: [employee_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_new_hire_issues_employee")
+  positions            positions?             @relation(fields: [position_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_new_hire_issues_position")
+
+  @@index([issue_date], map: "ix_new_hire_issues_date")
+  @@index([department_id], map: "ix_new_hire_issues_department")
+  @@index([position_id], map: "ix_new_hire_issues_position")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model positions {
+  id                                                           Int                 @id @default(autoincrement()) @db.UnsignedInt
+  name_th                                                      String              @unique(map: "uk_positions_name_th") @db.VarChar(150)
+  name_en                                                      String?             @db.VarChar(150)
+  is_active                                                    Boolean             @default(true)
+  employees                                                    employees[]
+  memo_responses_memo_responses_closed_position_idTopositions  memo_responses[]    @relation("memo_responses_closed_position_idTopositions")
+  memo_responses_memo_responses_handled_position_idTopositions memo_responses[]    @relation("memo_responses_handled_position_idTopositions")
+  new_hire_issues                                              new_hire_issues[]
+  uniform_responses                                            uniform_responses[]
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model relationships {
+  code                  String                  @id @db.VarChar(20)
+  name_th               String                  @db.VarChar(100)
+  sort_order            Int                     @default(0) @db.UnsignedSmallInt
+  is_active             Boolean                 @default(true)
+  funeral_benefit_rates funeral_benefit_rates[]
+  funeral_claims        funeral_claims[]
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model sessions {
+  id             String        @id @db.VarChar(64)
+  user_id        Int           @db.UnsignedInt
+  created_at     DateTime
+  expires_at     DateTime
+  last_active_at DateTime
+  mfa            sessions_mfa?
+  metadata       Json?
+  users          users         @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_sessions_user")
+
+  @@index([expires_at], map: "ix_sessions_expires")
+  @@index([user_id], map: "ix_sessions_user")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model sick_visits {
+  id               Int         @id @default(autoincrement()) @db.UnsignedInt
+  employee_id      Int         @db.UnsignedInt
+  department_id    Int         @db.UnsignedInt
+  visit_date       DateTime    @db.Date
+  visit_cost       Decimal     @db.Decimal(10, 2)
+  illness_cause    String      @db.VarChar(500)
+  approved_date    DateTime?   @db.Date
+  approved_by      Int?        @db.UnsignedInt
+  received_by_name String?     @db.VarChar(200)
+  received_at      DateTime?   @db.DateTime(0)
+  signature_path   String?     @db.VarChar(255)
+  memo_id          Int?        @db.UnsignedInt
+  created_at       DateTime    @default(now()) @db.DateTime(0)
+  updated_at       DateTime    @default(now()) @db.DateTime(0)
+  users            users?      @relation(fields: [approved_by], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_sick_visits_approved")
+  departments      departments @relation(fields: [department_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_sick_visits_department")
+  employees        employees   @relation(fields: [employee_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_sick_visits_employee")
+  memos            memos?      @relation(fields: [memo_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_sick_visits_memo")
+
+  @@index([approved_by], map: "ix_sick_visits_approved")
+  @@index([visit_date], map: "ix_sick_visits_date")
+  @@index([department_id], map: "ix_sick_visits_department")
+  @@index([employee_id, visit_date], map: "ix_sick_visits_employee")
+  @@index([memo_id], map: "ix_sick_visits_memo")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model sizes {
+  id                Int                 @id @default(autoincrement()) @db.UnsignedInt
+  code              String              @unique(map: "uk_sizes_code") @db.VarChar(10)
+  sort_order        Int                 @db.UnsignedSmallInt
+  item_variants     item_variants[]
+  uniform_responses uniform_responses[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model uniform_response_items {
+  id                Int               @id @default(autoincrement()) @db.UnsignedInt
+  response_id       Int               @db.UnsignedInt
+  variant_id        Int               @db.UnsignedInt
+  quantity          Int               @db.UnsignedSmallInt
+  uniform_responses uniform_responses @relation(fields: [response_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_uniform_items_response")
+  item_variants     item_variants     @relation(fields: [variant_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_uniform_items_variant")
+
+  @@unique([response_id, variant_id], map: "uk_uniform_response_items")
+  @@index([variant_id], map: "ix_uniform_response_items_variant")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model uniform_responses {
+  id                     Int                      @id @default(autoincrement()) @db.UnsignedInt
+  survey_id              Int                      @db.UnsignedInt
+  employee_id            Int                      @db.UnsignedInt
+  department_id          Int                      @db.UnsignedInt
+  position_id            Int?                     @db.UnsignedInt
+  polo_size_id           Int?                     @db.UnsignedInt
+  responded_date         DateTime?                @db.Date
+  received_at            DateTime?                @db.DateTime(0)
+  signature_path         String?                  @db.VarChar(255)
+  created_at             DateTime                 @default(now()) @db.DateTime(0)
+  updated_at             DateTime                 @default(now()) @db.DateTime(0)
+  uniform_response_items uniform_response_items[]
+  departments            departments              @relation(fields: [department_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_uniform_responses_department")
+  employees              employees                @relation(fields: [employee_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_uniform_responses_employee")
+  sizes                  sizes?                   @relation(fields: [polo_size_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_uniform_responses_polo")
+  positions              positions?               @relation(fields: [position_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_uniform_responses_position")
+  uniform_surveys        uniform_surveys          @relation(fields: [survey_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_uniform_responses_survey")
+
+  @@unique([survey_id, employee_id], map: "uk_uniform_responses")
+  @@index([department_id], map: "ix_uniform_responses_department")
+  @@index([employee_id], map: "ix_uniform_responses_employee")
+  @@index([polo_size_id], map: "ix_uniform_responses_polo")
+  @@index([position_id], map: "ix_uniform_responses_position")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model uniform_surveys {
+  id                  Int                 @id @default(autoincrement()) @db.UnsignedInt
+  survey_year_be      Int                 @unique(map: "uk_uniform_surveys_year") @db.UnsignedSmallInt
+  return_due_date     DateTime            @db.Date
+  service_cutoff_date DateTime            @db.Date
+  min_service_months  Int                 @default(12) @db.UnsignedSmallInt
+  max_shirts          Int                 @default(2) @db.UnsignedSmallInt
+  uniform_responses   uniform_responses[]
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model users {
+  id                             Int              @id @default(autoincrement()) @db.UnsignedInt
+  username                       String           @unique(map: "uk_users_username") @db.VarChar(50)
+  password_hash                  String           @db.VarChar(255)
+  full_name                      String           @db.VarChar(200)
+  role                           users_role
+  created_at                     DateTime         @default(now()) @db.DateTime(0)
+  memo_responses                 memo_responses[]
+  memos_memos_approved_byTousers memos[]          @relation("memos_approved_byTousers")
+  memos_memos_prepared_byTousers memos[]          @relation("memos_prepared_byTousers")
+  memos_memos_reviewed_byTousers memos[]          @relation("memos_reviewed_byTousers")
+  sessions                       sessions[]
+  sick_visits                    sick_visits[]
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model welfare_items {
+  id            Int                    @id @default(autoincrement()) @db.UnsignedInt
+  code          String                 @unique(map: "uk_welfare_items_code") @db.VarChar(20)
+  name_th       String                 @db.VarChar(100)
+  category      welfare_items_category
+  sort_order    Int                    @default(0) @db.UnsignedSmallInt
+  is_active     Boolean                @default(true)
+  item_variants item_variants[]
+}
+
+enum welfare_items_category {
+  SHIRT
+  BOTTLE
+}
+
+enum users_role {
+  admin
+  hr
+  ceo
+}
+
+enum sessions_mfa {
+  pending
+  verified
+}
+
+enum memos_urgency {
+  WITHIN_6_DAYS
+  WITHIN_3_DAYS
+  WITHIN_1_DAY
+  WITHIN_HALF_DAY
+  IMMEDIATE
+  OTHER
+}
+
+enum employees_employee_type {
+  PERMANENT
+  TEMPORARY
 }
