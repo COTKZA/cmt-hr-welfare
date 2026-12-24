@@ -2,6 +2,7 @@ import { useSearchParams } from "react-router";
 import QueryBoundary from "@/components/common/QueryBoundary";
 import PrintLayout from "@/components/print/PrintLayout";
 import PrintSignature from "@/components/print/PrintSignature";
+import PrintTable from "@/components/print/PrintTable";
 import { useNewHirePrint } from "@/hooks/useNewHireIssues";
 import { formatLongDate, today } from "@/utils/date";
 import { formatMoney } from "@/utils/money";
@@ -19,6 +20,65 @@ const shirts = [
   ["SPORT", "Sport"],
 ];
 
+const widths = [
+  3.6,
+  6.2,
+  13.5,
+  12,
+  11.2,
+  ...shirts.map(() => 3.3),
+  4.4,
+  5,
+  6.4,
+  8,
+];
+
+const head = (
+  <>
+    <colgroup>
+      {widths.map((width, index) => (
+        <col key={index} style={{ width: `${width}%` }} />
+      ))}
+    </colgroup>
+    <thead className="shade-light text-[9pt]">
+      <tr>
+        <th rowSpan={3}>ลำดับ</th>
+        <th rowSpan={3}>รหัสพนักงาน</th>
+        <th rowSpan={3}>ชื่อ-สกุล</th>
+        <th rowSpan={3}>ตำแหน่ง</th>
+        <th rowSpan={3}>แผนก</th>
+        <th colSpan={shirts.length}>ประเภทเสื้อ</th>
+        <th rowSpan={3}>
+          จำนวน
+          <br />
+          (ตัว)
+        </th>
+        <th rowSpan={3}>
+          กระบอก
+          <br />
+          น้ำ
+        </th>
+        <th rowSpan={3}>
+          ราคารวม
+          <br />
+          (บาท)
+        </th>
+        <th rowSpan={3}>ลงชื่อผู้รับ</th>
+      </tr>
+      <tr className="text-[8pt]">
+        {shirts.map(([code, label]) => (
+          <th key={code}>{label}</th>
+        ))}
+      </tr>
+      <tr className="text-[8pt]">
+        {shirts.map(([code]) => (
+          <th key={code}>Size</th>
+        ))}
+      </tr>
+    </thead>
+  </>
+);
+
 /** FR-WL-003 รายวัน */
 const PrintNewHireIssues = () => {
   const [params] = useSearchParams();
@@ -27,84 +87,59 @@ const PrintNewHireIssues = () => {
 
   return (
     <QueryBoundary query={print}>
-      {({ rows, form }) => (
-        <PrintLayout
-          title={form?.titleTh ?? "ใบลงทะเบียนรับสวัสดิการสำหรับพนักงานเริ่มงานใหม่"}
-          orientation="landscape"
-          bothCompanies
-          corner={`วันที่ ${formatLongDate(date)}`}
-          form={form}
-        >
-          <table>
-            <thead>
-              <tr>
-                <th rowSpan={3}>ลำดับ</th>
-                <th rowSpan={3}>รหัสพนักงาน</th>
-                <th rowSpan={3}>ชื่อ-สกุล</th>
-                <th rowSpan={3}>ตำแหน่ง</th>
-                <th rowSpan={3}>แผนก</th>
-                <th colSpan={shirts.length}>ประเภทเสื้อ</th>
-                <th rowSpan={3}>
-                  จำนวน
-                  <br />
-                  (ตัว)
-                </th>
-                <th rowSpan={3}>กระบอกน้ำ</th>
-                <th rowSpan={3}>
-                  ราคารวม
-                  <br />
-                  (บาท)
-                </th>
-                <th rowSpan={3}>ลงชื่อผู้รับ</th>
-              </tr>
-              <tr>
-                {shirts.map(([code, label]) => (
-                  <th key={code}>{label}</th>
-                ))}
-              </tr>
-              <tr>
-                {shirts.map(([code]) => (
-                  <th key={code}>Size</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row, index) => (
-                <tr key={row.id}>
-                  <td className="text-center">{index + 1}</td>
-                  <td>{row.employeeCode}</td>
-                  <td>{row.employeeName}</td>
-                  <td>{row.positionName}</td>
-                  <td>{row.departmentName}</td>
+      {({ rows, form }) => {
+        const title =
+          form?.titleTh ?? "ใบลงทะเบียนรับสวัสดิการสำหรับพนักงานเริ่มงานใหม่";
+        return (
+          <PrintLayout title={title} orientation="landscape">
+            <PrintTable
+              form={form}
+              header={() => ({
+                title: (
+                  <>
+                    <h1>{title}</h1>
+                    <p className="font-semibold">วันที่ {formatLongDate(date)}</p>
+                  </>
+                ),
+                bothCompanies: true,
+              })}
+              head={head}
+              className="dotted-rows"
+              rows={rows}
+              rowKey={(row) => row.id}
+              rowsPerPage={19}
+              rowHeight={7.7}
+              cells={(row, index) => (
+                <>
+                  <td className="text-center">{row && index + 1}</td>
+                  <td className="text-center">{row?.employeeCode}</td>
+                  <td>{row?.employeeName}</td>
+                  <td>{row?.positionName}</td>
+                  <td>{row?.departmentName}</td>
                   {shirts.map(([code]) => (
                     <td key={code} className="text-center">
-                      {row.sizes[code]}
+                      {row?.sizes[code]}
                     </td>
                   ))}
-                  <td className="text-center">{row.shirtQuantity}</td>
-                  <td className="text-center">{row.bottleQuantity}</td>
+                  <td className="text-center">{row?.shirtQuantity}</td>
+                  <td className="text-center">{row?.bottleQuantity || null}</td>
                   <td className="text-right tabular-nums">
-                    {formatMoney(row.totalPrice)}
+                    {row && formatMoney(row.totalPrice)}
                   </td>
                   <td>
-                    <PrintSignature
-                      name={row.signature}
-                      signer={row.employeeName}
-                    />
+                    {row && (
+                      <PrintSignature
+                        name={row.signature}
+                        signer={row.employeeName}
+                      />
+                    )}
                   </td>
-                </tr>
-              ))}
-              {rows.length === 0 && (
-                <tr>
-                  <td colSpan={9 + shirts.length} className="text-center">
-                    ไม่มีรายการในวันนี้
-                  </td>
-                </tr>
+                </>
               )}
-            </tbody>
-          </table>
-        </PrintLayout>
-      )}
+            />
+          </PrintLayout>
+        );
+      }}
     </QueryBoundary>
   );
 };

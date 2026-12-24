@@ -12,7 +12,7 @@
 | `sql/` | MySQL 8 ฐานข้อมูล `cmt_hr_db_new` | `hr_welfare_db.sql` คือโครงสร้างตารางตัวจริงพร้อมข้อมูลพนักงาน แก้ที่นี่ก่อนแล้วจึง `prisma db pull` ส่วน `update_*.sql` ใช้ปรับฐานข้อมูลที่สร้างไว้แล้วให้ตรง |
 | `.claude/` | skill `impeccable` 4.13.20 (ติดตั้งด้วย `npx impeccable install`) | ช่วย Claude ออกแบบและตรวจ UI ของ `client/` เรียกด้วย `/impeccable` |
 
-มีทั้งหมด **21 หน้าหลัก + 5 หน้าพิมพ์ + 3 หน้าข้อผิดพลาด** และ **28 popup**
+มีทั้งหมด **21 หน้าหลัก + 6 หน้าพิมพ์ + 3 หน้าข้อผิดพลาด** และ **28 popup**
 
 วิธีติดตั้งและเริ่มใช้งานอยู่ในหัวข้อ 9
 
@@ -122,8 +122,11 @@ popup เพิ่ม/แก้ไขผู้ใช้มีช่องชื�
 | FR-WL-007 ตามช่วงวันที่ | `/print/sick-visits?from=&to=` | `print/PrintSickVisits.tsx` | `v_fr_wl_007` |
 | FR-WL-011 ตามปีและแผนก | `/print/uniform-surveys/:id?departmentId=` | `print/PrintUniformSurvey.tsx` | `v_fr_wl_011` |
 | FR-GA-004 รายใบ | `/print/memos/:id` | `print/PrintMemo.tsx` | `memos`, `memo_responses` (view มีเฉพาะส่วนที่ 1) |
+| FR-GA-004 ฟอร์มเปล่า | `/print/memos/blank` | `print/PrintBlankMemo.tsx` | ไม่มี (เปิดจากหน้ารายการ Memo) |
 | ไม่มีสิทธิ์ / ไม่พบหน้า | `/forbidden`, `*` | `error/Forbidden.tsx`, `error/NotFound.tsx` | ไม่มี |
 | หน้าจอทำงานผิดพลาด | ทุก URL | `error/UnexpectedError.tsx` | ไม่มี |
+
+หน้าพิมพ์จัดตามแบบฟอร์มจริงใน `docs_hr/` ข้อมูลเรียงจากแถวแรก แถวที่เหลือว่างไว้จนเต็มแผ่น ถ้าไม่มีข้อมูลจะได้ฟอร์มเปล่า ถ้าเกินหนึ่งแผ่นขึ้นแผ่นใหม่พร้อมหัวและท้ายฟอร์ม แถวต่อแผ่น: FR-WL-002 และ 003 = 19, FR-WL-007 = 20, FR-WL-011 = 17 แถวที่ข้อความยาวจะสูงขึ้นและแผ่นนั้นมีแถวน้อยลง
 
 ## 4. สิทธิ์การใช้งาน
 
@@ -190,7 +193,7 @@ client/src/
 │   ├── settings/                   OrganizationSettings, WelfareItemSettings,
 │   │                               FuneralRateSettings, FormRevisionSettings
 │   ├── print/                      PrintFuneralClaims, PrintNewHireIssues, PrintSickVisits,
-│   │                               PrintUniformSurvey, PrintMemo
+│   │                               PrintUniformSurvey, PrintMemo, PrintBlankMemo
 │   └── error/                      Forbidden, NotFound, UnexpectedError
 │
 ├── components/
@@ -267,9 +270,11 @@ client/src/
 │   │   ├── funeral-rates/                RelationshipFormModal, RateFormModal, RelationshipTable, RateTable
 │   │   └── form-revisions/               FormRevisionTable, FormRevisionModal
 │   ├── print/
-│   │   ├── PrintLayout.tsx               ขนาดกระดาษ หัวกระดาษ ปุ่มพิมพ์
+│   │   ├── PrintLayout.tsx               ขนาดกระดาษและปุ่มพิมพ์
+│   │   ├── PrintSheet.tsx                กระดาษ 1 แผ่น หัวและท้ายแบบฟอร์ม
+│   │   ├── PrintTable.tsx                ตารางของแบบฟอร์ม แบ่งแผ่นและเติมแถวว่าง
 │   │   ├── FormFooter.tsx                รหัสฟอร์มและครั้งที่แก้ไขท้ายกระดาษ
-│   │   ├── MemoSheet.tsx                 เนื้อหา FR-GA-004
+│   │   ├── MemoSheet.tsx                 FR-GA-004 ทั้งแบบมีข้อมูลและแบบเปล่า
 │   │   └── PrintSignature.tsx
 │   ├── layout/
 │   │   ├── AppLayout.tsx

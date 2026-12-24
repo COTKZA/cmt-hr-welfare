@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Plus, Printer } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import ConfirmModal from "@/components/common/ConfirmModal";
@@ -31,9 +31,18 @@ const MemoList = () => {
       <PageHeader
         actions={
           canWrite && (
-            <Link to="/memos/new" className={buttonClass()}>
-              <Plus size={18} aria-hidden /> สร้าง Memo
-            </Link>
+            <>
+              <Link
+                to="/print/memos/blank"
+                target="_blank"
+                className={buttonClass("secondary")}
+              >
+                <Printer size={18} aria-hidden /> พิมพ์ฟอร์มเปล่า
+              </Link>
+              <Link to="/memos/new" className={buttonClass()}>
+                <Plus size={18} aria-hidden /> สร้าง Memo
+              </Link>
+            </>
           )
         }
       />

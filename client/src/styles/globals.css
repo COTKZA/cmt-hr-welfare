@@ -199,20 +199,34 @@
   }
 }
 
-/* หน้าพิมพ์: เนื้อหาในกระดาษใช้หน่วย pt เพื่อให้ขนาดเท่าเดิมทุกเครื่องพิมพ์ */
+/* หน้าพิมพ์: เนื้อหาในกระดาษใช้หน่วย pt และ mm เพื่อให้ขนาดเท่าเดิมทุกเครื่องพิมพ์ */
 .sheet {
+  /* สูงเท่ากระดาษ A4 เสมอ เมื่อพิมพ์ ขอบกระดาษมาจาก @page จึงไม่มี padding */
+  --paper: 297mm;
+  display: flex;
+  flex-direction: column;
+  min-height: var(--paper);
+  padding: 10mm 10mm 12mm;
+  background: #fff;
+  color: #000;
   font-size: 10pt;
-  line-height: 1.4;
+  line-height: 1.25;
+
+  .sheet-landscape & {
+    --paper: 210mm;
+  }
 
   & h1 {
     font-family: var(--font-body);
     font-size: 13pt;
+    line-height: 1.35;
     color: #000;
   }
 
   & table {
     width: 100%;
     border-collapse: collapse;
+    table-layout: fixed;
   }
 
   & thead {
@@ -224,15 +238,55 @@
   }
 
   & :is(th, td) {
-    border: 0.5pt solid #000;
-    padding: 3pt 4pt;
+    border: 0.75pt solid #000;
+    padding: 0 3pt;
+    overflow-wrap: break-word;
     vertical-align: middle;
   }
 
   & th {
+    padding: 2pt 1pt;
     font-weight: 600;
     text-align: center;
   }
+
+  & td {
+    font-size: 9pt;
+  }
+
+  /* เส้นระหว่างแถวเป็นเส้นประ */
+  & .dotted-rows tbody {
+    & tr:not(:last-child) td {
+      border-bottom-style: dotted;
+    }
+
+    & tr:not(:first-child) td {
+      border-top-style: dotted;
+    }
+  }
+}
+
+/* พื้นเทาของแบบฟอร์ม พิมพ์ออกมาแม้ไม่ได้เปิดกราฟิกพื้นหลัง */
+.shade,
+.shade-light,
+.ruled {
+  print-color-adjust: exact;
+}
+
+.shade {
+  background: #bfbfbf;
+}
+
+.shade-light {
+  background: #f2f2f2;
+}
+
+/* บรรทัดเส้นประไว้เขียน ข้อความวางตรงบรรทัดพอดี */
+.ruled {
+  --line: 7.5mm;
+  line-height: var(--line);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 30' preserveAspectRatio='none'%3E%3Crect y='28' width='2' height='0.8'/%3E%3C/svg%3E")
+    0 0 / 1mm var(--line);
 }
 
 @media print {
@@ -243,5 +297,15 @@
   body {
     background: #fff;
     color: #000;
+  }
+
+  .sheet {
+    /* หักขอบบนล่าง 20 มม. และเผื่อ 2 มม. ไม่ให้ปัดเศษแล้วมีหน้าเปล่าเกินมา */
+    min-height: calc(var(--paper) - 22mm);
+    padding: 0;
+
+    &:not(:last-child) {
+      break-after: page;
+    }
   }
 }
