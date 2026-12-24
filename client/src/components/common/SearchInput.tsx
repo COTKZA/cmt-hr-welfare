@@ -7,7 +7,7 @@ interface Props {
   onChange: (value: string) => void;
 }
 
-/** ส่งคำค้นหลังหยุดพิมพ์ 300 ms */
+/** Debounces the query by 300 ms. */
 export default function SearchInput({ label, value, onChange }: Props) {
   const [text, setText] = useState(value);
   const timer = useRef<number>(undefined);

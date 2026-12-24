@@ -4,14 +4,14 @@ import FormField from "@/components/common/FormField";
 import { required } from "@/utils/form";
 import type { MemoFormValues } from "./memo-form";
 
-/** ช่อง "จึงเรียนมาเพื่อทราบ และ ..." เลือกได้หลายช่อง ช่องที่ต้องระบุเพิ่มจะเปิดใต้ตัวเลือกนั้น */
+/** Paper form section "จึงเรียนมาเพื่อทราบ และ ...". Options needing details expand in place. */
 export default function RequestOptionsField({
   form,
 }: {
   form: UseFormReturn<MemoFormValues>;
 }) {
   const { control, register } = form;
-  // อ่านผ่าน hook เพราะ form เป็น object เดิมเสมอ component นี้จึงไม่ render ใหม่เมื่อเกิด error
+  // `form` keeps a stable identity, so subscribe through the hook to re-render on errors.
   const { errors } = useFormState({ control });
   const [reqContact, reqReturn, reqInform] = useWatch({
     control,

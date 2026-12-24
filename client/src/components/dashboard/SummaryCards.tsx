@@ -11,7 +11,6 @@ interface SummaryRow {
   detail?: string;
 }
 
-/** ตัวเลขของปี กดแล้วไปหน้าของงานนั้น */
 export default function SummaryCards({
   summary,
 }: {

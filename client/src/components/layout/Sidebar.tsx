@@ -8,9 +8,9 @@ import { formatNumber } from "@/utils/money";
 import { roleLabels } from "@/utils/status";
 
 interface Props {
-  /** จอกลางแสดงเฉพาะไอคอนพร้อม tooltip */
+  /** Icons with tooltips on medium screens. */
   collapsible?: boolean;
-  /** เปิดเมนูแบบมีข้อความ จอสัมผัสไม่มี tooltip ให้อ่านชื่อไอคอน */
+  /** Opens the labelled menu; touch screens have no tooltips to explain the icons. */
   onExpand?: () => void;
   onNavigate?: () => void;
   onChangePassword: () => void;

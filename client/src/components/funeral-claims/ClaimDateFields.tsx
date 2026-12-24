@@ -4,7 +4,6 @@ import FormField from "@/components/common/FormField";
 import { required } from "@/utils/form";
 import type { ClaimFormValues } from "./claim-form";
 
-/** วันที่ทั้งหมดของรายการ */
 export default function ClaimDateFields({
   form,
 }: {
@@ -30,7 +29,7 @@ export default function ClaimDateFields({
             <DateInput
               {...field}
               onChange={(value) => {
-                // ปกตินับอายุงานถึงวันที่เสียชีวิต จึงตามให้ถ้ายังไม่ได้แก้เอง
+                // Follows the date of death until edited manually.
                 const { serviceUntilDate, deathDate } = getValues();
                 if (!serviceUntilDate || serviceUntilDate === deathDate) {
                   setValue("serviceUntilDate", value);

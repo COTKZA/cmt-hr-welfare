@@ -153,7 +153,7 @@ export class FuneralRatesService {
       effective_to: toDbDateOrNull(dto.effectiveTo),
     };
     const row = await this.prisma.$transaction(async (tx) => {
-      // ล็อกความสัมพันธ์นี้ไว้ ไม่ให้สองคนบันทึกช่วงที่ทับกันพร้อมกัน
+      // Lock the relationship so concurrent requests cannot save overlapping ranges.
       await tx.$queryRaw`
         SELECT code FROM relationships WHERE code = ${dto.relationshipCode} FOR UPDATE`;
       const overlapping = await tx.funeral_benefit_rates.findFirst({

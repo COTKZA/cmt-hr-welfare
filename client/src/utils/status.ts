@@ -6,7 +6,7 @@ import type { NewHireIssueStatus } from "@/types/new-hire-issues";
 import type { SickVisitStatus } from "@/types/sick-visits";
 import type { UniformResponseStatus } from "@/types/uniform-surveys";
 
-/** warning = รอขั้นแรก, info = ผ่านมาแล้วบางขั้น, success = จบแล้ว */
+/** `warning`: awaiting the first step, `info`: in progress, `success`: done. */
 export type Tone = "success" | "warning" | "info" | "neutral";
 export interface StatusLabel {
   label: string;
@@ -76,7 +76,6 @@ export const roleLabels: Record<Role, string> = {
   ceo: "ผู้บริหาร",
 };
 
-/** แปลงป้ายสถานะเป็นตัวเลือกของช่องกรอง */
 export function toOptions(labels: Record<string, StatusLabel>) {
   return Object.entries(labels).map(([value, { label }]) => ({ value, label }));
 }

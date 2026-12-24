@@ -12,7 +12,7 @@ import { PrismaSessionStore } from './session.store.js';
 
 @Module({
   imports: [
-    // ต้องมาก่อน AuthorizationModule: guard ตรวจสิทธิ์ใช้ผู้ใช้ที่ guard นี้หามา
+    // Must precede AuthorizationModule, whose guard needs the user resolved here.
     AuthenticationModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => ({

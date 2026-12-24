@@ -26,7 +26,7 @@ const EmployeeList = () => {
     );
   const employees = useEmployees({ ...values, page });
   const canManage = useCan()("manageWelfare");
-  // อยู่ใน URL เพื่อให้ทางลัดจาก Dashboard เปิด popup ได้เลย
+  // Kept in the URL so dashboard shortcuts can open the modal directly.
   const { values: popup, setFilter: setPopup } = useUrlFilters(["new"]);
   const setAdding = (open: boolean) =>
     setPopup("new", open ? "1" : "", { keepPage: true });

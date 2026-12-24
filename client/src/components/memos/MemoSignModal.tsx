@@ -22,7 +22,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** ใช้ทั้งทบทวนและอนุมัติ ชื่อผู้ลงชื่อมาจากบัญชีที่ login อยู่ */
+/** Shared by review and approval. The signer is the signed-in user. */
 export default function MemoSignModal({ memo, action, onClose }: Props) {
   const sign = useSignMemo(memo.id, action);
   const { data: user } = useMe();

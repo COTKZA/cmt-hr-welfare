@@ -10,7 +10,7 @@ interface Props {
   kind: UnitKind;
   noun: string;
   units: OrganizationUnit[];
-  /** ไม่ส่งมา = ดูได้อย่างเดียว */
+  /** Omit for read-only. */
   onEdit?: (unit: OrganizationUnit) => void;
 }
 

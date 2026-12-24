@@ -8,10 +8,10 @@ import {
   ValidateIf,
 } from 'class-validator';
 
-/** ไม่ส่งมาได้ แต่ห้ามเป็น null (IsOptional ปล่อย null ผ่านทุกเงื่อนไข) */
+/** May be omitted but not null, unlike IsOptional, which skips validation for null. */
 export const IsOmittable = () => ValidateIf((_, value) => value !== undefined);
 
-/** ช่องที่เว้นว่างได้: ข้อความว่างถือเป็น null */
+/** Optional field; blank strings become null. */
 export const IsNullable = () =>
   applyDecorators(
     Transform(({ value }) =>
@@ -38,7 +38,6 @@ export const IsNullableText = (max: number) =>
 
 export const IsDateOnly = () => Matches(/^\d{4}-\d{2}-\d{2}$/);
 export const IsTimeOnly = () => Matches(/^([01]\d|2[0-3]):[0-5]\d$/);
-/** รหัส: ตัวอักษรอังกฤษ ตัวเลข - _ */
 export const IsCode = (max: number) =>
   applyDecorators(
     Transform(({ value }) =>

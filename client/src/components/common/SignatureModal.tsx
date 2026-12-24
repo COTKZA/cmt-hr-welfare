@@ -11,7 +11,7 @@ const HEIGHT = 240;
 interface Props {
   title: string;
   description: string;
-  /** ให้กรอกชื่อผู้รับด้วย (เยี่ยมไข้ ผู้รับอาจเป็นญาติ) */
+  /** Also asks for the receiver's name; sick-visit gifts may be received by a relative. */
   receiverName?: string;
   pending: boolean;
   error: unknown;
@@ -19,7 +19,6 @@ interface Props {
   onClose: () => void;
 }
 
-/** ลงชื่อรับของ ใช้ร่วมกัน 3 งาน: เยี่ยมไข้ พนักงานใหม่ เสื้อฟอร์ม */
 export default function SignatureModal({
   title,
   description,
@@ -128,7 +127,7 @@ export default function SignatureModal({
             onPointerMove={move}
             onPointerUp={() => (drawing.current = false)}
             onPointerCancel={() => (drawing.current = false)}
-            // กว้างไม่เกินที่จะเห็นทั้งกรอบโดยไม่ต้องเลื่อน เพราะลากในกรอบคือการเขียน ไม่ใช่การเลื่อนจอ
+            // Never taller than the viewport: dragging inside the pad draws instead of scrolling.
             className="w-[min(100%,calc((100dvh-15rem)*8/3))] cursor-crosshair touch-none rounded-control border-2 border-dashed border-linen-dark bg-white"
           />
           <p className="mt-1 text-sm text-muted short:hidden">

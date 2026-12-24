@@ -5,11 +5,10 @@ import Button from "@/components/common/Button";
 interface Props {
   title: string;
   orientation: "portrait" | "landscape";
-  /** PrintSheet ทีละแผ่น */
+  /** One PrintSheet per page. */
   children: ReactNode;
 }
 
-/** กรอบของหน้าพิมพ์: ปุ่มพิมพ์ ขนาดกระดาษ และแผ่นกระดาษเรียงลงมา */
 export default function PrintLayout({ title, orientation, children }: Props) {
   return (
     <>

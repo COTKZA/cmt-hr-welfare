@@ -86,7 +86,7 @@ export class FuneralClaimsService {
     };
   }
 
-  /** อายุงานและยอดที่ระบบเสนอ แสดงระหว่างกรอกฟอร์ม */
+  /** Live preview while the form is being filled in. */
   async estimate(dto: EstimateBenefitDto) {
     const employee = await this.loadEmployee(dto.employeeId);
     const hireDate = hireDateOf(employee);
@@ -166,7 +166,7 @@ export class FuneralClaimsService {
     };
   }
 
-  /** ยอดเงินที่เสนอ ที่เดียวที่คำนวณเงินสวัสดิการ null = ไม่มีอัตราที่ตรง HR กรอกยอดเอง */
+  /** Suggested benefit, or `null` when no rate matches and HR enters the amount. */
   private async suggestAmount(
     employee: ClaimEmployee,
     relationshipCode: string,

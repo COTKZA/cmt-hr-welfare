@@ -8,7 +8,7 @@ export type UserRow = Omit<users, 'password_hash'>;
 export class UsersRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** ที่เดียวที่อ่าน password_hash */
+  /** The only query that reads the password hash. */
   findCredentials(username: string): Promise<users | null> {
     return this.prisma.users.findUnique({ where: { username } });
   }
@@ -25,8 +25,8 @@ export class UsersRepository {
   }
 
   /**
-   * แก้หรือลบผู้ใช้ โดยล็อกรายชื่อ admin ไว้ระหว่างตรวจ
-   * เพื่อไม่ให้สองคนลด admin พร้อมกันจนไม่เหลือ admin เลย
+   * Updates or deletes a user while holding a lock on the admin rows,
+   * so concurrent requests cannot remove the last admin.
    */
   withAdminsLocked<T>(
     work: (tx: Prisma.TransactionClient, adminIds: number[]) => Promise<T>,

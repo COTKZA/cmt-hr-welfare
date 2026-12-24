@@ -4,7 +4,7 @@ export interface Column<T> {
   header: string;
   cell: (row: T) => ReactNode;
   align?: "left" | "right";
-  /** จอเล็ก: title เป็นหัวการ์ด, actions เป็นปุ่มท้ายการ์ด */
+  /** On narrow containers, `title` becomes the card heading and `actions` the card footer. */
   role?: "title" | "actions";
 }
 
@@ -15,7 +15,7 @@ interface Props<T> {
   caption: string;
 }
 
-/** ตารางยาวเลื่อนในกรอบ เพื่อให้หัวตารางอยู่กับที่ */
+/** Longer tables scroll inside their frame so the header stays visible. */
 const LONG_TABLE = 25;
 
 const mobileCell = {
@@ -25,7 +25,7 @@ const mobileCell = {
   data: "@max-4xl:flex @max-4xl:items-baseline @max-4xl:justify-between @max-4xl:gap-4 @max-4xl:py-1",
 };
 
-/** ที่วางแคบกว่า 896px (มือถือ แท็บเล็ต) แต่ละแถวกลายเป็นการ์ด ปุ่มจึงไม่ตกขอบ */
+/** Rows become cards when the container is narrower than 896px, so actions never overflow. */
 export default function DataTable<T>({
   columns,
   rows,
@@ -72,7 +72,7 @@ export default function DataTable<T>({
                         </span>
                       )}
                       {column.role === "actions" ? (
-                        // อยู่เหนือลิงก์ที่คลุมทั้งแถว
+                        // Sits above the link that covers the whole row.
                         <span className="relative z-1 inline-flex items-center gap-1 @max-4xl:flex @max-4xl:flex-wrap @max-4xl:gap-2">
                           {content}
                         </span>

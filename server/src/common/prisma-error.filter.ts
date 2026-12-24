@@ -7,7 +7,7 @@ import {
 import { BaseExceptionFilter } from '@nestjs/core';
 import { Prisma } from '../generated/prisma/client.js';
 
-/** แปลงข้อผิดพลาดจากฐานข้อมูลที่เกิดจากข้อมูลของผู้ใช้ให้เป็น 404/409 ที่เหลือเป็น 500 */
+/** Maps database errors caused by user input to 404 or 409; the rest stay 500. */
 @Catch(Prisma.PrismaClientKnownRequestError)
 export class PrismaErrorFilter extends BaseExceptionFilter {
   catch(error: Prisma.PrismaClientKnownRequestError, host: ArgumentsHost) {

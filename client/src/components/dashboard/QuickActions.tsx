@@ -9,7 +9,6 @@ const actions = [
   { to: "/employees?new=1", label: "เพิ่มพนักงาน", icon: UserPlus },
 ];
 
-/** ทางลัดไปงานที่เริ่มทำบ่อย */
 export default function QuickActions() {
   return (
     <nav aria-label="เริ่มงานใหม่">
@@ -17,7 +16,7 @@ export default function QuickActions() {
         {actions.map(({ to, label, icon: Icon }) => (
           <li
             key={to}
-            // แถวสุดท้ายยืดเต็มเสมอ ไม่เหลือช่องว่าง
+            // Lets the last row stretch so no gap is left.
             className="grow basis-[calc(50%-0.75rem)] sm:basis-[30%] xl:basis-0"
           >
             <Link

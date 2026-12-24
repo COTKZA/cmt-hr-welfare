@@ -8,7 +8,6 @@ import type { Prisma, sessions } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { toAuthUser } from './auth-user.js';
 
-/** เก็บ cookie session ในตาราง sessions */
 @Injectable()
 export class PrismaSessionStore implements SessionStore {
   constructor(
@@ -45,7 +44,7 @@ export class PrismaSessionStore implements SessionStore {
     });
   }
 
-  /** แก้เฉพาะ session ที่ยังอยู่ เพื่อไม่ให้ session ที่ logout ไปแล้วกลับมา */
+  /** Updates existing sessions only, so a signed-out session is never revived. */
   async touchSession(id: string, lastActiveAt: Date): Promise<void> {
     await this.prisma.sessions.updateMany({
       where: { id, last_active_at: { lt: lastActiveAt } },

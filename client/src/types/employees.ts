@@ -1,6 +1,5 @@
 import type { NamedRef } from "./common";
 
-/** ประจำ / ชั่วคราว */
 export type EmployeeType = "PERMANENT" | "TEMPORARY";
 
 export interface Employee {
@@ -13,10 +12,10 @@ export interface Employee {
   company: NamedRef & { code: string };
   department: NamedRef;
   position: NamedRef | null;
-  /** เลขน้อย = ตำแหน่งสูง */
+  /** Lower is more senior. */
   level: number | null;
   employeeType: EmployeeType;
-  /** ว่างได้เฉพาะพนักงานชั่วคราว */
+  /** Only temporary employees may have none. */
   hireDate: string | null;
   endDate: string | null;
   isActive: boolean;

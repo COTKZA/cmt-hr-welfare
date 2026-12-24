@@ -5,7 +5,7 @@ import { useFormRevisions } from "@/hooks/useFormRevisions";
 import { today } from "@/utils/date";
 import type { FormRevision } from "@/types/form-revisions";
 
-/** ครั้งที่แก้ไขล่าสุดที่เริ่มใช้แล้ว */
+/** Latest revision already in effect. */
 function currentRevision(revisions: FormRevision[]) {
   return (
     revisions
@@ -19,7 +19,7 @@ function currentRevision(revisions: FormRevision[]) {
   );
 }
 
-/** FR-GA-004 แบบฟอร์มเปล่าไว้เขียนด้วยมือ */
+/** FR-GA-004, blank for handwriting. */
 const PrintBlankMemo = () => {
   const revisions = useFormRevisions();
   return (

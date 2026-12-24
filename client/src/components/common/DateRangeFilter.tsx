@@ -6,7 +6,7 @@ interface Props {
 
 export default function DateRangeFilter({ from, to, onChange }: Props) {
   return (
-    // อยู่ด้วยกันเสมอ ไม่แยกคนละบรรทัด
+    // Keeps both dates on the same line.
     <div className="flex gap-3 max-sm:w-full max-sm:flex-col">
       <label className="flex w-full items-center gap-2 sm:w-auto">
         <span className="text-sm text-muted max-sm:w-12">ตั้งแต่</span>

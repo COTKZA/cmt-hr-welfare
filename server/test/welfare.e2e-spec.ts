@@ -147,7 +147,7 @@ describe('Welfare API (e2e)', () => {
       departmentId,
       hireDate: null,
     };
-    await hr.post('/api/employees').send(input).expect(400); // ไม่ระบุ = ประจำ
+    await hr.post('/api/employees').send(input).expect(400); // defaults to PERMANENT
     const created = await hr
       .post('/api/employees')
       .send({ ...input, employeeType: 'TEMPORARY' })
@@ -166,7 +166,7 @@ describe('Welfare API (e2e)', () => {
     expect(list.body.items.map((e: { id: number }) => e.id)).toEqual([
       created.body.id,
     ]);
-    // นับอายุงานไม่ได้ จนกว่าจะมีวันเริ่มงาน
+    // Service cannot be calculated without a hire date.
     await hr
       .get('/api/funeral-claims/estimate')
       .query({
@@ -183,7 +183,8 @@ describe('Welfare API (e2e)', () => {
       .expect(200);
     expect(hired.body.hireDate).toBe('2026-12-01');
     await hr.patch(url).send({ hireDate: null }).expect(400);
-    // คืนเป็นชั่วคราวที่ไม่มีวันเริ่มงาน เพื่อดูว่าไม่ได้สิทธิเสื้อในข้อถัดไป
+    // Reset to a temporary employee without a hire date, who must not be
+    // eligible in the uniform survey test below.
     await hr
       .patch(url)
       .send({ employeeType: 'TEMPORARY', hireDate: null })
@@ -230,7 +231,7 @@ describe('Welfare API (e2e)', () => {
       hr.post('/api/memos').send(memoInput),
     ]);
     expect([memo.status, second.status]).toEqual([201, 201]);
-    // สร้างพร้อมกันต้องได้เลขไม่ซ้ำ
+    // Concurrent requests must get different numbers.
     expect(new Set([memo.body.memoNo, second.body.memoNo]).size).toBe(2);
     expect(memo.body).toMatchObject({
       contactByTime: '16:30',
@@ -238,11 +239,11 @@ describe('Welfare API (e2e)', () => {
     });
 
     const url = `/api/memos/${memo.body.id}`;
-    await ceo.post(`${url}/approve`).expect(409); // ยังไม่ทบทวน
+    await ceo.post(`${url}/approve`).expect(409); // not reviewed yet
     await hr.post(`${url}/review`).expect(200);
     const { departmentId: _, ...changes } = memoInput;
     const edited = await hr.patch(url).send(changes).expect(200);
-    expect(edited.body.status).toBe('WAITING_REVIEW'); // แก้แล้วต้องทบทวนใหม่
+    expect(edited.body.status).toBe('WAITING_REVIEW'); // edits require a new review
     await hr.post(`${url}/review`).expect(200);
     await hr.post(`${url}/approve`).expect(403);
     const approved = await ceo.post(`${url}/approve`).expect(200);
@@ -295,7 +296,7 @@ describe('Welfare API (e2e)', () => {
     const list = await hr.get('/api/sick-visits').expect(200);
     const url = `/api/sick-visits/${list.body.items[0].id}`;
     const receipt = { receivedByName: 'ญาติ', signature: SIGNATURE };
-    await hr.post(`${url}/receive`).send(receipt).expect(409); // ยังไม่อนุมัติ
+    await hr.post(`${url}/receive`).send(receipt).expect(409); // not approved yet
     await hr
       .post(`${url}/approve`)
       .send({ approvedDate: '2026-12-03' })
@@ -329,7 +330,7 @@ describe('Welfare API (e2e)', () => {
     await admin
       .post('/api/funeral-rates')
       .send({ ...rate, minServiceMonths: 100 })
-      .expect(409); // ช่วงทับกัน
+      .expect(409); // overlapping range
 
     const claim = {
       notifiedDate: '2026-12-10',
@@ -347,7 +348,7 @@ describe('Welfare API (e2e)', () => {
       claimYearBe: 2569,
       seqNo: 1,
       hireDate: '2020-01-15',
-      serviceMonths: 82, // MySQL คำนวณ
+      serviceMonths: 82, // calculated by MySQL
       suggestedAmount: 3000,
     });
     const estimate = await hr
@@ -359,19 +360,19 @@ describe('Welfare API (e2e)', () => {
         serviceUntilDate: claim.serviceUntilDate,
       })
       .expect(200);
-    expect(estimate.body.serviceMonths).toBe(82); // ตรงกับ MySQL
+    expect(estimate.body.serviceMonths).toBe(82); // matches MySQL
 
     await hr
       .post('/api/funeral-claims')
       .send({ ...claim, relationshipCode: 'SELF' })
-      .expect(400); // ไม่มีชื่อผู้แจ้ง
+      .expect(400); // missing informant name
     const self = await hr
       .post('/api/funeral-claims')
       .send({ ...claim, relationshipCode: 'SELF', informantName: 'ภรรยา' })
       .expect(201);
     expect(self.body).toMatchObject({ seqNo: 2, suggestedAmount: null });
 
-    // พนักงานเสียชีวิตเอง ใช้อัตราตามระดับ
+    // When the employee is the deceased, the rate depends on their level.
     const selfRate = {
       ...rate,
       relationshipCode: 'SELF',
@@ -388,7 +389,7 @@ describe('Welfare API (e2e)', () => {
     await admin
       .post('/api/funeral-rates')
       .send({ ...selfRate, minLevel: 12, maxLevel: 12 })
-      .expect(409); // ระดับทับกัน
+      .expect(409); // overlapping levels
     await admin
       .post('/api/funeral-rates')
       .send({ ...selfRate, minLevel: 4, maxLevel: 9, amount: 15000 })
@@ -396,14 +397,14 @@ describe('Welfare API (e2e)', () => {
     const suggested = async () =>
       (await hr.get(`/api/funeral-claims/${self.body.id}`).expect(200)).body
         .suggestedAmount;
-    expect(await suggested()).toBeNull(); // พนักงานยังไม่มีระดับ
+    expect(await suggested()).toBeNull(); // the employee has no level yet
     await hr
       .patch(`/api/employees/${employeeId}`)
       .send({ level: 11 })
       .expect(200);
     expect(await suggested()).toBe(5000);
 
-    // บริษัทที่มีอัตราของตัวเองไม่ใช้อัตราทั่วไป
+    // A company with its own rates does not use the general ones.
     const companies = await admin.get('/api/companies').expect(200);
     await admin
       .post('/api/funeral-rates')
@@ -438,7 +439,7 @@ describe('Welfare API (e2e)', () => {
       employeeId,
       items: [{ variantId: shirt, quantity: 2 }],
     };
-    await hr.post('/api/new-hire-issues').send(issue).expect(400); // ยังไม่มีราคา
+    await hr.post('/api/new-hire-issues').send(issue).expect(400); // no price yet
     await admin
       .patch(`/api/item-variants/${shirt}`)
       .send({ currentPrice: 250.25 })
@@ -449,7 +450,7 @@ describe('Welfare API (e2e)', () => {
         ...issue,
         items: [{ variantId: variantOf('POLO', 'L'), quantity: 1 }],
       })
-      .expect(400); // แบบที่ใช้เฉพาะแบบสำรวจ
+      .expect(400); // survey-only item
     const created = await hr
       .post('/api/new-hire-issues')
       .send(issue)
@@ -457,7 +458,7 @@ describe('Welfare API (e2e)', () => {
     expect(created.body).toMatchObject({ totalPrice: 500.5, shirtQuantity: 2 });
     await hr.post('/api/new-hire-issues').send(issue).expect(409);
 
-    // ราคาเปลี่ยนแล้ว เอกสารเดิมยังใช้ราคาเดิม
+    // Existing documents keep their price after a price change.
     await admin
       .patch(`/api/item-variants/${shirt}`)
       .send({ currentPrice: 300 })
@@ -544,7 +545,7 @@ describe('Welfare API (e2e)', () => {
       respondedCount: 1,
       receivedCount: 1,
     });
-    // ใช้ตัวกรองและคำค้นที่มีอักขระพิเศษ
+    // Search terms with special characters are escaped.
     const none = await hr
       .get(`${url}/employees`)
       .query({ q: "%'" })

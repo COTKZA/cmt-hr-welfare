@@ -14,7 +14,7 @@ interface Props {
 
 export default function FormRevisionModal({ revisions, onClose }: Props) {
   const create = useCreateFormRevision();
-  // รายการเรียงครั้งล่าสุดก่อน จึงได้ครั้งล่าสุดของแต่ละฟอร์ม
+  // Sorted newest first, so the first match is the latest revision of each form.
   const latest = new Map<string, FormRevision>();
   for (const revision of revisions) {
     if (!latest.has(revision.formCode)) latest.set(revision.formCode, revision);

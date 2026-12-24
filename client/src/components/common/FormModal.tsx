@@ -15,7 +15,7 @@ interface Props {
   children: ReactNode;
 }
 
-/** popup ที่เป็นฟอร์ม: ปุ่มยกเลิก ปุ่มบันทึก และข้อผิดพลาดจาก server */
+/** Modal form with cancel and save buttons and the server error. */
 export default function FormModal({
   title,
   submitLabel = "บันทึก",

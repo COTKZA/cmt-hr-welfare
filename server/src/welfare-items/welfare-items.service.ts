@@ -58,7 +58,7 @@ export class WelfareItemsService {
     return rows.map((row) => ({ id: row.id, code: row.code }));
   }
 
-  /** สร้างแบบใหม่พร้อมไซซ์ครบชุด: เสื้อมีทุกไซซ์ ของอื่นมีไซซ์ FREE เท่านั้น */
+  /** Creates the item with its variants: every size for shirts, FREE for everything else. */
   async create(dto: CreateWelfareItemDto) {
     const sizes = await this.prisma.sizes.findMany({
       where: { code: dto.category === 'SHIRT' ? { not: 'FREE' } : 'FREE' },

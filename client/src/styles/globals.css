@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
-/* จอเตี้ย เช่น มือถือแนวนอน ต้องเหลือที่ให้เนื้อหา */
+/* Short screens, e.g. phones in landscape, need the room for content. */
 @custom-variant short (@media (height < 30rem));
-/* จอโน้ตบุ๊กที่ไม่สูงมาก เมนูต้องเห็นครบโดยไม่ต้องเลื่อน */
+/* Shorter laptop screens: the whole menu fits without scrolling. */
 @custom-variant tight (@media (height < 50rem));
-/* เมนูเปิดจากปุ่ม (มือถือทั้งแนวตั้งและแนวนอน) */
+/* Drawer navigation (phones in either orientation). */
 @custom-variant drawer (@media not ((width >= 48rem) and (height >= 30rem)));
-/* เมนูอยู่ข้างจอเสมอ: ไอคอนก่อน แล้วมีข้อความตั้งแต่ xl */
+/* Persistent sidebar: icons only, with labels from xl. */
 @custom-variant rail (@media (width >= 48rem) and (height >= 30rem));
 
-/* สีหลักมาจากเว็บไซต์ thecarpetmaker.com ฟอนต์โหลดใน index.html */
+/* Core colors come from thecarpetmaker.com. Fonts are loaded in index.html. */
 @theme {
-  /* จอใหญ่ 1920px ขึ้นไป */
+  /* 1920px and wider. */
   --breakpoint-3xl: 120rem;
 
   --color-navy: #323b55;
@@ -52,7 +52,7 @@
 @layer base {
   html {
     scrollbar-gutter: stable;
-    /* เว้นที่ให้แถบปุ่มบันทึกที่ติดอยู่ท้ายจอ */
+    /* Leaves room for the sticky action bar. */
     scroll-padding-bottom: 6rem;
   }
 
@@ -113,7 +113,8 @@
   }
 }
 
-/* แถบขอบทอ: จุดจำของระบบ ใช้ใต้ชื่อบริษัทในเมนูและหน้า Login เท่านั้น */
+/* Woven edge, the system's signature. Use only below the company name in the
+   menu and on the sign-in page. */
 @utility selvedge {
   height: 4px;
   background: repeating-linear-gradient(
@@ -125,18 +126,19 @@
   );
 }
 
-/* ลายพรม ใช้เป็นพื้นหลังหน้า Login */
+/* Carpet pattern for the sign-in background. */
 @utility kilim {
   background-image: url("./kilim.svg");
 }
 
-/* ระยะซ้ายขวา ไม่ให้เนื้อหาอยู่ใต้รอยบากของมือถือ กำหนดระยะปกติที่ --gutter */
+/* Horizontal padding that clears the device notch. Set the base value with
+   --gutter. */
 @utility safe-x {
   padding-left: max(var(--gutter, 1rem), env(safe-area-inset-left));
   padding-right: max(var(--gutter, 1rem), env(safe-area-inset-right));
 }
 
-/* แถบที่ชิดขอบล่าง ไม่ให้ปุ่มอยู่ใต้แถบ home ของมือถือ */
+/* Bottom padding that clears the phone's home indicator. */
 @utility safe-bottom {
   padding-bottom: max(var(--gutter, 1rem), env(safe-area-inset-bottom));
 }
@@ -178,7 +180,7 @@
   }
 }
 
-/* ตัวเลือกแบบกดได้ทั้งกรอบ ใช้กับ checkbox และ radio */
+/* Checkbox or radio whose whole frame is clickable. */
 @utility choice {
   @apply inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control border border-linen-dark bg-surface px-3 py-2 leading-snug transition-colors duration-150;
 
@@ -199,9 +201,9 @@
   }
 }
 
-/* หน้าพิมพ์: เนื้อหาในกระดาษใช้หน่วย pt และ mm เพื่อให้ขนาดเท่าเดิมทุกเครื่องพิมพ์ */
+/* Print pages use pt and mm so the output is the same size on every printer. */
 .sheet {
-  /* สูงเท่ากระดาษ A4 เสมอ เมื่อพิมพ์ ขอบกระดาษมาจาก @page จึงไม่มี padding */
+  /* Always one A4 page. No padding in print, where @page sets the margins. */
   --paper: 297mm;
   display: flex;
   flex-direction: column;
@@ -254,7 +256,6 @@
     font-size: 9pt;
   }
 
-  /* เส้นระหว่างแถวเป็นเส้นประ */
   & .dotted-rows tbody {
     & tr:not(:last-child) td {
       border-bottom-style: dotted;
@@ -266,7 +267,7 @@
   }
 }
 
-/* พื้นเทาของแบบฟอร์ม พิมพ์ออกมาแม้ไม่ได้เปิดกราฟิกพื้นหลัง */
+/* Form shading. Prints even when background graphics are off. */
 .shade,
 .shade-light,
 .ruled {
@@ -281,7 +282,7 @@
   background: #f2f2f2;
 }
 
-/* บรรทัดเส้นประไว้เขียน ข้อความวางตรงบรรทัดพอดี */
+/* Dotted writing lines, aligned with the text baseline grid. */
 .ruled {
   --line: 7.5mm;
   line-height: var(--line);
@@ -300,7 +301,8 @@
   }
 
   .sheet {
-    /* หักขอบบนล่าง 20 มม. และเผื่อ 2 มม. ไม่ให้ปัดเศษแล้วมีหน้าเปล่าเกินมา */
+    /* Page height minus 20mm of margins and 2mm of slack; rounding would
+       otherwise add a blank page. */
     min-height: calc(var(--paper) - 22mm);
     padding: 0;
 

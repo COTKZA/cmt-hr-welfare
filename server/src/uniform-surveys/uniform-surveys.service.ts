@@ -63,7 +63,7 @@ function statusOf(row: UniformResponseRow | undefined): UniformResponseStatus {
   return row.received_at ? 'RECEIVED' : 'RESPONDED';
 }
 
-/** คอลัมน์ polo_s, sport_m, shirt_f_2xl, ... ของ view เป็นจำนวนต่อแบบต่อไซซ์ */
+/** Maps view columns such as polo_s and shirt_f_2xl to quantities per item and size. */
 function printQuantities(row: UniformPrintRow) {
   return Object.fromEntries(
     SURVEY_ITEM_CODES.map((code) => [
@@ -150,7 +150,7 @@ export class UniformSurveysService {
     });
   }
 
-  /** ยอดสั่งตามแบบ × ไซซ์ ของคำตอบทั้งหมดในรอบ */
+  /** Order quantities per item and size across all responses. */
   async summary(id: number) {
     await this.load(id);
     const items = (await this.repository.listResponses(id)).flatMap(

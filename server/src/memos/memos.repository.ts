@@ -75,7 +75,7 @@ export class MemosRepository {
     });
   }
 
-  /** ออกเลขต่อแผนกต่อปี และผูกกับรายการเยี่ยมไข้ในครั้งเดียวกัน */
+  /** Numbered per department and year. Links the sick visit in the same transaction. */
   create(
     data: Omit<Prisma.memosUncheckedCreateInput, 'seq_no'>,
     sickVisitId: number | null,
@@ -103,7 +103,7 @@ export class MemosRepository {
     );
   }
 
-  /** แก้เมื่อยังเป็นสถานะที่ระบุเท่านั้น คืน false ถ้ามีคนเปลี่ยนไปก่อน */
+  /** Updates only while `condition` still holds; returns false if someone else changed it first. */
   async updateIf(
     id: number,
     condition: Prisma.memosWhereInput,
@@ -123,7 +123,7 @@ export class MemosRepository {
     return count > 0;
   }
 
-  /** ตำแหน่งปัจจุบันของผู้ดำเนินการ เก็บไว้ในเอกสาร ณ วันที่ลงชื่อ */
+  /** The handler's current position, copied onto the document when signed. */
   findEmployee(id: number) {
     return this.prisma.employees.findUnique({
       where: { id },
@@ -137,7 +137,7 @@ export class MemosRepository {
     await this.prisma.memo_responses.create({ data });
   }
 
-  /** แก้คำตอบได้เมื่อยังไม่ปิดเรื่อง */
+  /** Only open responses can be edited. */
   async updateOpenResponse(
     memo_id: number,
     id: number,

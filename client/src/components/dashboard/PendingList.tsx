@@ -75,7 +75,7 @@ export default function PendingList({
     );
   }
   return (
-    // วางเป็นคอลัมน์ การ์ดที่สั้นยาวไม่เท่ากันจึงไม่เหลือช่องว่าง
+    // Columns avoid gaps between cards of different heights.
     <div className="gap-4 md:columns-2 3xl:columns-3">
       {waiting.map(([key, group]) => {
         const { title, icon: Icon, list, item } = groups[key];

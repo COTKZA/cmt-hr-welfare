@@ -81,7 +81,7 @@ export class ResponseItemDto {
 }
 
 export class SaveUniformResponseDto {
-  /** ช่อง "เสื้อ Polo / Size" ช่องแรกในแบบฟอร์ม */
+  /** First column of the paper form, "เสื้อ Polo / Size". */
   @IsNullable()
   @IsInt()
   @IsPositive()

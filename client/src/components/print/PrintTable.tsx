@@ -5,20 +5,20 @@ import PrintSheet, { type SheetHeader } from "./PrintSheet";
 interface Props<T> {
   form: FormRevision | null;
   header: (page: number, pageCount: number) => SheetHeader;
-  /** <colgroup> และ <thead> ซ้ำทุกแผ่น */
+  /** `<colgroup>` and `<thead>`, repeated on every page. */
   head: ReactNode;
   rows: T[];
   rowKey: (row: T) => number;
-  /** จำนวนแถวต่อแผ่นตามแบบฟอร์มจริง */
+  /** Rows per page on the original paper form. */
   rowsPerPage: number;
-  /** ความสูงแถว (มม.) ให้แถวครบเต็มแผ่นพอดี */
+  /** Row height in mm that makes the rows fill the page. */
   rowHeight: number;
-  /** ช่องของแถวหนึ่ง row = null คือแถวว่างไว้เขียนด้วยมือ */
+  /** Cells of one row. `null` renders a blank row for handwriting. */
   cells: (row: T | null, index: number) => ReactNode;
   className?: string;
 }
 
-/** แบ่งข้อมูลลงแผ่นตามจำนวนแถวที่แต่ละแผ่นใส่ได้ ไม่มีข้อมูลก็ได้แผ่นเปล่า 1 แผ่น */
+/** Splits rows by page capacity. Always returns at least one page. */
 function paginate<T>(
   rows: T[],
   rowsPerPage: number,
@@ -38,7 +38,7 @@ function paginate<T>(
   return pages;
 }
 
-/** ตารางแบบฟอร์ม: ข้อมูลเรียงจากแถวแรก แถวที่เหลือว่างไว้จนเต็มแผ่น เกินหนึ่งแผ่นขึ้นแผ่นใหม่ */
+/** Paper form table: data first, then blank rows to fill the page. */
 export default function PrintTable<T>({
   form,
   header,
@@ -51,11 +51,11 @@ export default function PrintTable<T>({
   className,
 }: Props<T>) {
   const sheets = useRef<(HTMLElement | null)[]>([]);
-  /** จำนวนแถวของแผ่นที่มีข้อความยาวจนใส่ได้ไม่ครบ rowsPerPage */
+  /** Reduced capacity of pages whose long text leaves less room. */
   const [fitted, setFitted] = useState<Record<number, number>>({});
   const pages = paginate(rows, rowsPerPage, fitted);
 
-  // แถวที่ข้อความยาวสูงกว่าปกติ ลดแถวของแผ่นนั้นทีละแถวจนพอดีกระดาษ
+  // Long text makes rows taller; drop one row at a time until the page fits.
   useLayoutEffect(() => {
     const fit = () => {
       const page = pages.findIndex(({ capacity }, index) => {
@@ -69,7 +69,7 @@ export default function PrintTable<T>({
       }
     };
     fit();
-    // ฟอนต์มาทีหลังอาจเปลี่ยนการตัดบรรทัด
+    // Late-loading fonts can change line breaks.
     document.fonts.addEventListener("loadingdone", fit);
     return () => document.fonts.removeEventListener("loadingdone", fit);
   });

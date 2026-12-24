@@ -3,13 +3,13 @@ import type { WelfareItem } from "@/types/welfare-items";
 
 interface Props {
   items: WelfareItem[];
-  /** จำนวนต่อ variantId */
+  /** Quantity by variant ID. */
   value: Record<number, number>;
   max: number;
   onChange: (value: Record<number, number>) => void;
 }
 
-/** กดไซซ์เพื่อเพิ่มทีละตัว กดปุ่มลบเพื่อลด */
+/** Tap a size to add one; use the minus button to remove. */
 export default function ShirtSizePicker({
   items,
   value,

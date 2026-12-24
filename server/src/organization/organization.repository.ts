@@ -13,7 +13,7 @@ export interface UnitRow {
 
 type UnitData = Omit<UnitRow, 'id' | 'is_active'> & { is_active?: boolean };
 
-/** สองตารางนี้มีคอลัมน์เหมือนกัน จึงเรียกผ่านรูปแบบเดียวกันได้ */
+/** Both tables share the same columns, so they can use one interface. */
 interface UnitTable {
   findMany(args: { orderBy: { code: 'asc' } }): Promise<UnitRow[]>;
   create(args: { data: UnitData }): Promise<UnitRow>;

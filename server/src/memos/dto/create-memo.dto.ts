@@ -71,7 +71,7 @@ export class CreateMemoDto {
   @IsISO8601({ strict: true })
   informByAt?: string | null;
 
-  /** ถ้าสร้างเป็นรายงานการเยี่ยมไข้ จะผูกกับรายการเยี่ยมไข้นี้ให้ทันที */
+  /** Links the new memo to the sick visit it reports on. */
   @IsNullable()
   @IsInt()
   @IsPositive()

@@ -27,7 +27,7 @@ export type SickVisitRow = Prisma.sick_visitsGetPayload<{
   include: typeof include;
 }>;
 
-/** แถวจาก v_fr_wl_007 */
+/** Row of v_fr_wl_007. */
 export interface SickVisitPrintRow {
   sick_visit_id: number;
   approved_date: Date | null;

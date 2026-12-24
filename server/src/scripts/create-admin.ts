@@ -12,9 +12,9 @@ const USAGE =
   'วิธีใช้: bun run create-admin <username> <ชื่อ-สกุล> [--password <รหัสผ่าน>]';
 
 /**
- * สร้างผู้ใช้ admin คนแรก เพราะ SQL ไม่มีผู้ใช้ตั้งต้น
- * ไม่ระบุ --password = สุ่มให้และแสดงครั้งเดียว
- * รหัสผ่านที่ระบุเองสั้นกว่า 8 ตัวได้เฉพาะตอนพัฒนา
+ * Creates an admin user.
+ * Without --password, generates one and prints it once.
+ * Passwords shorter than 8 characters are allowed in development only.
  */
 const { values, positionals } = parseArgs({
   allowPositionals: true,

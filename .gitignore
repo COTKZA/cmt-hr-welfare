@@ -1,0 +1,7 @@
+# Environment files contain secrets; only the example is committed
+.env
+.env.*
+!.env.production.example
+
+# TLS certificate and private key
+/certs/

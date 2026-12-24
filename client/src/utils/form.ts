@@ -1,4 +1,3 @@
-/** กฎและตัวแปลงค่าที่ฟอร์มใช้ร่วมกัน */
 export const required = (label: string) => ({
   required: `กรุณากรอก${label}`,
   validate: (value: unknown) =>
@@ -7,7 +6,7 @@ export const required = (label: string) => ({
 
 export const emptyToNull = (value: string) => value.trim() || null;
 
-/** ช่องตัวเลขที่เว้นว่างได้ */
+/** For optional number fields. */
 export const toNumberOrNull = (value: string) =>
   value.trim() === "" ? null : Number(value);
 

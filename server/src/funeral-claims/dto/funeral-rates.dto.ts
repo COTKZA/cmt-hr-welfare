@@ -42,13 +42,13 @@ export class SaveFuneralRateDto {
   @IsCode(20)
   relationshipCode: string;
 
-  /** null = ทุกบริษัทที่ไม่มีอัตราของตัวเอง */
+  /** `null` applies to every company without its own rates. */
   @IsNullable()
   @IsInt()
   @IsPositive()
   companyId?: number | null;
 
-  /** ช่วงระดับพนักงาน รวมระดับสุดท้าย null ทั้งคู่ = ทุกระดับ */
+  /** Inclusive range of employee levels. Both `null` means all levels. */
   @IsNullable()
   @IsInt()
   @Min(1)
@@ -66,7 +66,7 @@ export class SaveFuneralRateDto {
   @Max(1200)
   minServiceMonths: number;
 
-  /** อายุงานน้อยกว่า (เดือน) null = ไม่จำกัด */
+  /** Exclusive upper bound in months; `null` for no limit. */
   @IsNullable()
   @IsInt()
   @Min(1)

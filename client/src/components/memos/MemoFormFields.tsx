@@ -14,7 +14,7 @@ import UrgencyField from "./UrgencyField";
 
 interface Props {
   memo?: Memo;
-  /** สร้างจากรายการเยี่ยมไข้: เติมข้อความตั้งต้นและผูกให้เมื่อบันทึก */
+  /** Set when reporting a sick visit: prefills the text and links the memo on save. */
   sickVisitId?: number | null;
   initial?: Partial<MemoFormValues>;
 }
@@ -121,7 +121,7 @@ export default function MemoFormFields({
           </div>
         </div>
       </Card>
-      {/* ใช้เมาส์บนจอกว้าง ตัวเลือกเตี้ยลง จึงเห็นครบโดยไม่ต้องเลื่อน */}
+      {/* Compact options for mouse users on wide screens, so all of them fit without scrolling. */}
       <div className="grid gap-2 xl:gap-4 xl:pointer-fine:[&_.choice]:min-h-9 xl:pointer-fine:[&_.choice]:py-1">
         <Card>
           <UrgencyField form={form} />

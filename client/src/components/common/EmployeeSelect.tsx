@@ -6,7 +6,7 @@ interface Props {
   value: EmployeeSummary | null;
   onChange: (value: EmployeeSummary | null) => void;
   onBlur?: () => void;
-  /** รวมพนักงานที่พ้นสภาพแล้ว */
+  /** Includes employees who have left. */
   includeLeft?: boolean;
   disabled?: boolean;
 }
@@ -14,7 +14,7 @@ interface Props {
 const describe = (employee: EmployeeSummary) =>
   `${employee.name} (${employee.code})`;
 
-/** ช่องค้นหาพนักงานจากชื่อหรือรหัส ใช้ในฟอร์มแทนการเปิด popup ซ้อน */
+/** Inline employee search by name or code, used in forms instead of a nested modal. */
 export default function EmployeeSelect({
   value,
   onChange,
@@ -23,7 +23,7 @@ export default function EmployeeSelect({
   disabled,
 }: Props) {
   const listId = useId();
-  /** null = ไม่ได้กำลังค้นหา แสดงชื่อที่เลือกไว้ */
+  /** `null` when not searching; the selected employee is shown instead. */
   const [text, setText] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -76,7 +76,7 @@ export default function EmployeeSelect({
       event.preventDefault();
       choose(active);
     } else if (event.key === "Escape") {
-      // ปิดเฉพาะรายการค้นหา ไม่ปิด popup ที่ครอบอยู่
+      // Close only the suggestion list, not the surrounding modal.
       event.preventDefault();
       event.stopPropagation();
       close();
@@ -121,7 +121,7 @@ export default function EmployeeSelect({
               id={`${listId}-${index}`}
               role="option"
               aria-selected={index === active}
-              // mousedown มาก่อน blur ของช่องกรอก
+              // `mousedown` fires before the input's `blur`.
               onMouseDown={(event) => {
                 event.preventDefault();
                 choose(index);

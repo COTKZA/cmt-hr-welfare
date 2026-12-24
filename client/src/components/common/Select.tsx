@@ -7,7 +7,7 @@ export interface Option {
 
 interface Props extends ComponentProps<"select"> {
   options: Option[];
-  /** ข้อความของตัวเลือกว่าง ไม่ส่งมา = ไม่มีตัวเลือกว่าง */
+  /** Label of the empty option. Omit to have no empty option. */
   placeholder?: string;
 }
 

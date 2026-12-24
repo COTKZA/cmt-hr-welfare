@@ -12,7 +12,7 @@ const set = (toast: Toast | null) => {
   listeners.forEach((listener) => listener());
 };
 
-/** แจ้งผลสั้นๆ มุมจอ แสดงทีละข้อความ */
+/** Shows one message at a time. */
 export const showToast = (message: string) => set({ id: nextId++, message });
 export const dismissToast = () => set(null);
 

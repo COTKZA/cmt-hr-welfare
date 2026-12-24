@@ -5,13 +5,14 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { PrismaErrorFilter } from './common/prisma-error.filter.js';
 import type { Env } from './config/env.js';
 
-/** ตั้งค่าที่ main.ts และ e2e test ใช้ร่วมกัน */
+/** Shared by main.ts and the e2e tests. */
 export function configureApp(app: NestExpressApplication) {
   const config = app.get<ConfigService<Env, true>>(ConfigService);
   const frontendUrl: string = config.get('FRONTEND_URL');
 
-  app.setGlobalPrefix('api');
-  // ลายเซ็นส่งมาเป็น PNG ใน JSON จึงใหญ่กว่าค่าเริ่มต้น 100 kB ได้
+  app.set('trust proxy', config.get('TRUST_PROXY'));
+  app.setGlobalPrefix('api', { exclude: ['health'] });
+  // Signatures arrive as PNG data in JSON and can exceed the default 100 kB limit.
   app.useBodyParser('json', { limit: '500kb' });
   app.enableCors({ origin: frontendUrl, credentials: true });
   app.enableCsrfProtection({ trustedOrigins: [frontendUrl] });

@@ -27,7 +27,7 @@ import {
 
 export interface WelfareHistoryEntry {
   type: 'FUNERAL' | 'SICK_VISIT' | 'NEW_HIRE' | 'UNIFORM';
-  /** id ที่ใช้เปิดเอกสาร สำหรับ UNIFORM คือ id ของรอบสำรวจ */
+  /** Document ID, or the survey ID for UNIFORM. */
   id: number;
   date: string;
   detail: string;

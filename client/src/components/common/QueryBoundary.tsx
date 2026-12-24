@@ -6,12 +6,12 @@ import ErrorMessage from "./ErrorMessage";
 
 interface Props<T> {
   query: UseQueryResult<T>;
-  /** ฟอร์มแก้ไขต้องรอข้อมูลล่าสุด ไม่ใช้ค่าที่จำไว้ เพราะอาจเขียนทับของคนอื่น */
+  /** Edit forms must wait for fresh data; stale cache could overwrite someone else's changes. */
   fresh?: boolean;
   children: (data: T) => ReactNode;
 }
 
-/** แสดงสถานะกำลังโหลดและโหลดไม่สำเร็จ ให้เหมือนกันทุกหน้า */
+/** Shared loading and error states for queries. */
 export default function QueryBoundary<T>({
   query,
   fresh = false,

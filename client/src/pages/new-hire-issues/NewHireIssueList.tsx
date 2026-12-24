@@ -33,7 +33,7 @@ const NewHireIssueList = () => {
     setModal(null);
     remove.reset();
   };
-  // แบบฟอร์มเป็นรายวัน ใช้วันที่เริ่มต้นที่กรองอยู่ ถ้าไม่ได้กรองใช้วันนี้
+  // The form is printed per day: use the start date filter, or today.
   const printDate = values.from || today();
 
   return (

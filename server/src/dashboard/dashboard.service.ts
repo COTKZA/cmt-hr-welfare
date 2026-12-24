@@ -11,7 +11,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { memoNo } from '../memos/memos.mapper.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
-/** แสดงงานค้างแต่ละประเภทไม่เกินจำนวนนี้ ที่เหลือดูจากหน้ารายการ */
+/** Maximum items shown per pending group. */
 const PENDING_LIMIT = 5;
 
 export interface PendingGroup {
@@ -141,7 +141,7 @@ export class DashboardService {
     };
   }
 
-  /** ตัวเลขของปีปฏิทินปัจจุบัน */
+  /** Totals for the current calendar year. */
   private async summary() {
     const now = today();
     const year = now.slice(0, 4);

@@ -1,7 +1,7 @@
 import type { EmployeeSummary, NamedRef } from "./common";
 import type { FormRevision } from "./form-revisions";
 
-/** พนักงานเสียชีวิตเอง */
+/** Relationship code used when the employee is the deceased. */
 export const SELF = "SELF";
 
 export type FuneralClaimStatus = "WAITING_SETTLEMENT" | "SETTLED";
@@ -62,9 +62,9 @@ export interface Relationship {
 export interface FuneralRate {
   id: number;
   relationship: { code: string; nameTh: string };
-  /** null = ทุกบริษัทที่ไม่มีอัตราของตัวเอง */
+  /** `null` applies to every company without its own rates. */
   company: (NamedRef & { code: string }) | null;
-  /** null ทั้งคู่ = ทุกระดับ */
+  /** Both `null` means all levels. */
   minLevel: number | null;
   maxLevel: number | null;
   minServiceMonths: number;

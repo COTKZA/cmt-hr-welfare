@@ -12,7 +12,7 @@ interface FormValues {
   isActive: boolean;
 }
 
-/** ตำแหน่งไม่มีรหัส แต่มีชื่ออังกฤษ จึงไม่ใช้ UnitFormModal */
+/** Positions have an English name instead of a code, so UnitFormModal does not apply. */
 export default function PositionFormModal({ unit, onClose }: UnitFormProps) {
   const save = useSaveUnit("positions", unit?.id);
   const {

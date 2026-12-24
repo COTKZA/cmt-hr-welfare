@@ -27,7 +27,7 @@ export type IssueItemData = Omit<
   'issue_id' | 'line_total'
 >;
 
-/** แถวจาก v_fr_wl_003 */
+/** Row of v_fr_wl_003. */
 export interface NewHirePrintRow {
   issue_id: number;
   employee_code: string;
@@ -104,7 +104,7 @@ export class NewHireIssuesRepository {
     return row.id;
   }
 
-  /** แทนที่รายการทั้งชุด คืน false ถ้าลงชื่อรับไปแล้ว */
+  /** Replaces all items. Returns false if already received. */
   updateUnreceived(
     id: number,
     data: Prisma.new_hire_issuesUncheckedUpdateManyInput,

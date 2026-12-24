@@ -7,7 +7,7 @@ export interface ClaimFormValues {
   notifiedDate: string;
   employee: EmployeeSummary | null;
   informantName: string;
-  /** ไม่ใช้เมื่อพนักงานเสียชีวิตเอง */
+  /** Unused when the employee is the deceased. */
   deceasedName: string;
   relationshipCode: string;
   deathDate: string;
@@ -36,7 +36,7 @@ export function toClaimInput(values: ClaimFormValues): FuneralClaimInput {
     notifiedDate: values.notifiedDate,
     employeeId: employee.id,
     informantName: isSelf ? values.informantName : null,
-    // พนักงานเสียชีวิตเอง ผู้เสียชีวิตคือพนักงานคนนั้น
+    // When the employee is the deceased, their own name is used.
     deceasedName: isSelf ? employee.name : values.deceasedName,
     relationshipCode: values.relationshipCode,
     deathDate: values.deathDate,

@@ -5,7 +5,7 @@ import type { NewHireIssue } from "@/types/new-hire-issues";
 export interface IssueFormValues {
   issueDate: string;
   employee: EmployeeSummary | null;
-  /** itemId ใช้กรองไซซ์ในหน้าจอเท่านั้น ส่งเฉพาะ variantId กับ quantity */
+  /** `itemId` only filters sizes in the UI and is never submitted. */
   items: { itemId: string; variantId: string; quantity: number }[];
 }
 

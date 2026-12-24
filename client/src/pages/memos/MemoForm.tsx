@@ -9,7 +9,7 @@ import { useSickVisit } from "@/hooks/useSickVisits";
 import { formatLongDate } from "@/utils/date";
 import type { SickVisit } from "@/types/sick-visits";
 
-/** ข้อความตั้งต้นของรายงานการเยี่ยมไข้ ไม่ใส่สาเหตุการป่วย เพราะผู้บริหารเปิด Memo ได้ */
+/** Default report text. Omits the illness cause because executives can open memos. */
 function reportOf(visit: SickVisit) {
   return {
     subject: "รายงานการเยี่ยมไข้พนักงาน",

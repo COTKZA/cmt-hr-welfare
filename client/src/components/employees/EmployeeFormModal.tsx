@@ -90,7 +90,7 @@ export default function EmployeeFormModal({ employee, onClose }: Props) {
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label="บริษัท" error={errors.companyId?.message} required>
           <Select
-            // ตัวเลือกมาจาก server ต้องสร้างช่องใหม่เมื่อมาถึง ค่าเดิมจึงถูกเลือก
+            // Options load asynchronously; remount so the default value is selected.
             key={companies.length}
             placeholder="เลือกบริษัท"
             options={companies}

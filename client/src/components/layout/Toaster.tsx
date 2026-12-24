@@ -2,7 +2,6 @@ import { CircleCheck } from "lucide-react";
 import { useEffect, useSyncExternalStore } from "react";
 import { dismissToast, getToast, subscribeToast } from "@/utils/toast";
 
-/** ข้อความแจ้งว่าบันทึกสำเร็จ หายเองใน 4 วินาที */
 export default function Toaster() {
   const toast = useSyncExternalStore(subscribeToast, getToast);
 

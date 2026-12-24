@@ -3,14 +3,13 @@ import Button from "./Button";
 
 interface Props {
   icon: LucideIcon;
-  /** ข้อความบนปุ่ม */
   text: string;
-  /** ทำกับใครหรือเอกสารไหน ให้โปรแกรมอ่านหน้าจอ */
+  /** Who or what the action applies to, announced by screen readers. */
   target: string;
   onClick: () => void;
 }
 
-/** ปุ่มขั้นตอนถัดไปของแถวในตาราง มีข้อความกำกับ ส่วนงานรองใช้ IconButton */
+/** Labelled button for a row's next step. Use IconButton for secondary actions. */
 export default function RowAction({
   icon: Icon,
   text,

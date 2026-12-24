@@ -7,13 +7,13 @@ const BOTH_COMPANIES = `${COMPANY} และ บริษัท คาร์เ�
 
 export interface SheetHeader {
   title: ReactNode;
-  /** แบบฟอร์มที่ใช้ร่วมกันสองบริษัท */
+  /** Form shared by both companies. */
   bothCompanies?: boolean;
-  /** ช่องขวาบน เช่น ปี หรือเลขที่ */
+  /** Top-right cell, e.g. year or document number. */
   corner?: ReactNode;
-  /** แถวข้อความเต็มความกว้างใต้หัวฟอร์ม */
+  /** Full-width rows below the header. */
   notes?: ReactNode[];
-  /** แถบเทาคั่นหัวฟอร์มกับเนื้อหา */
+  /** Gray band between the header and the content. */
   band?: boolean;
 }
 
@@ -23,7 +23,7 @@ interface Props extends SheetHeader {
   children: ReactNode;
 }
 
-/** กระดาษ 1 แผ่น มีหัวและท้ายแบบฟอร์มครบทุกแผ่น */
+/** A single A4 page with the form header and footer. */
 export default function PrintSheet({
   title,
   bothCompanies = false,

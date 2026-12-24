@@ -5,7 +5,7 @@ import { formatDate, formatMonths } from "@/utils/date";
 import { formatMoney } from "@/utils/money";
 import type { ClaimFormValues } from "./claim-form";
 
-/** อายุงานและยอดเงินที่ระบบคำนวณให้ ไม่มีช่องกรอก */
+/** Read-only service period and suggested amount. */
 export default function BenefitPreview({
   form,
 }: {

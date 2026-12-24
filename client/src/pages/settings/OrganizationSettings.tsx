@@ -33,7 +33,7 @@ const OrganizationSettings = () => {
   const { noun, FormModal } = sections[kind];
   const units = useUnits(kind);
   const canManage = useCan()("manageSettings");
-  /** "new" = เพิ่ม */
+  /** "new" opens the create form. */
   const [editing, setEditing] = useState<OrganizationUnit | "new" | null>(null);
 
   return (

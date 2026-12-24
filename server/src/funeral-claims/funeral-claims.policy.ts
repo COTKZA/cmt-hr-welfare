@@ -11,7 +11,7 @@ export class FuneralClaimsPolicy {
     return hasRole(user, 'admin', 'hr');
   }
 
-  /** ความสัมพันธ์และอัตราเงินเป็นหน้าตั้งค่า */
+  /** Relationships and rates are system settings. */
   manageRates(user: AuthUser | null) {
     return hasRole(user, 'admin');
   }

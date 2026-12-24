@@ -11,8 +11,8 @@ export class FilesService {
   constructor(private readonly disk: StorageDisk) {}
 
   /**
-   * บันทึกลายเซ็นแล้วเรียก save ด้วยชื่อไฟล์
-   * ถ้า save ไม่สำเร็จจะลบไฟล์ทิ้ง ไม่ให้เหลือไฟล์ที่ไม่มีเอกสารอ้างถึง
+   * Stores a signature, then calls `save` with its file name.
+   * Deletes the file if `save` fails, so no orphan is left behind.
    */
   async withSignature<T>(
     dataUrl: string,

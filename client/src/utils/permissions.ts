@@ -1,8 +1,8 @@
 import type { Role } from "@/types/auth";
 
 /**
- * ใช้ซ่อนเมนูและปุ่มเท่านั้น server ตรวจสิทธิ์จริงใน *.policy.ts
- * ถ้าแก้ที่นี่ต้องแก้ที่ server ด้วย
+ * Only hides menus and buttons; the server enforces access in `*.policy.ts`.
+ * Keep both in sync.
  */
 const rules = {
   manageWelfare: ["admin", "hr"],

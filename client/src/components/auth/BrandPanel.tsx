@@ -1,6 +1,6 @@
 import Logo from "@/components/common/Logo";
 
-/** ฝั่งแบรนด์ของหน้า Login ข้อความเป็นปรัชญาองค์กรจาก thecarpetmaker.com */
+/** Copy is the company philosophy from thecarpetmaker.com. */
 export default function BrandPanel() {
   return (
     <section className="relative flex flex-col overflow-hidden bg-navy text-white">

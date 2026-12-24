@@ -4,15 +4,14 @@ import type { StatusLabel } from "@/utils/status";
 import StatusBadge from "./StatusBadge";
 
 interface Props {
-  /** ไม่ส่งมา = ใช้ชื่อหน้าจาก routes.tsx */
+  /** Defaults to the page title defined in routes.tsx. */
   title?: string;
   status?: StatusLabel;
   description?: ReactNode;
-  /** ปุ่มของหน้า ปุ่มหลักอยู่ขวาสุด ถ้าจอแคบจนขึ้นแถวใหม่ ปุ่มหลักอยู่บนสุด */
+  /** The primary action goes last; it moves to the top when the buttons wrap on narrow screens. */
   actions?: ReactNode;
 }
 
-/** หัวของทุกหน้า: ชื่อ สถานะ คำอธิบาย และปุ่ม อยู่ตำแหน่งเดียวกันเสมอ */
 export default function PageHeader({
   title,
   status,

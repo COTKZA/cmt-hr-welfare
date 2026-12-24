@@ -3,17 +3,17 @@ import { type AuthUser, hasRole } from '../auth/auth-user.js';
 
 @Policy()
 export class MemosPolicy {
-  /** สร้าง แก้ไข ลบ และบันทึกการตอบกลับ */
+  /** Create, edit, delete and record responses. */
   write(user: AuthUser | null) {
     return hasRole(user, 'admin', 'hr');
   }
 
-  /** ทบทวนก่อนส่งให้ผู้อนุมัติ */
+  /** Review before final approval. */
   review(user: AuthUser | null) {
     return hasRole(user, 'admin', 'hr', 'ceo');
   }
 
-  /** อนุมัติ และอนุมัติปิดเรื่อง */
+  /** Approve memos and close responses. */
   approve(user: AuthUser | null) {
     return hasRole(user, 'admin', 'ceo');
   }

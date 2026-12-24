@@ -16,14 +16,13 @@ import { emptyRow, type IssueFormValues } from "./issue-form";
 interface Props {
   form: UseFormReturn<IssueFormValues>;
   items: WelfareItem[];
-  /** ราคาที่บันทึกไว้ในเอกสารเดิม ใช้แทนราคาปัจจุบัน */
+  /** Prices stored on the existing document take precedence over current prices. */
   savedPrices: Map<number, number>;
 }
 
-/** แถวเลือกแบบ ไซซ์ จำนวน แสดงราคาต่อแถวและราคารวม */
 export default function IssueItemRows({ form, items, savedPrices }: Props) {
   const { control, register, getValues, setValue } = form;
-  // อ่านผ่าน hook เพราะ form เป็น object เดิมเสมอ component นี้จึงไม่ render ใหม่เมื่อเกิด error
+  // `form` keeps a stable identity, so subscribe through the hook to re-render on errors.
   const { errors } = useFormState({ control });
   const { fields, append, remove } = useFieldArray({ control, name: "items" });
   const rows = useWatch({ control, name: "items" });
@@ -70,7 +69,7 @@ export default function IssueItemRows({ form, items, savedPrices }: Props) {
                 {...register(`items.${index}.itemId`, {
                   required: "กรุณาเลือกแบบ",
                   onChange: (event: { target: { value: string } }) => {
-                    // ของที่ไม่มีไซซ์เลือกให้เลย
+                    // Preselect the only variant of items without sizes.
                     const variants = itemOf(event.target.value)?.variants ?? [];
                     setValue(
                       `items.${index}.variantId`,
@@ -86,7 +85,7 @@ export default function IssueItemRows({ form, items, savedPrices }: Props) {
               required
             >
               <Select
-                // ตัวเลือกเปลี่ยนตามแบบ ต้องสร้างช่องใหม่ให้ค่าตรงกับในฟอร์ม
+                // Options depend on the item; remount to stay in sync with the form value.
                 key={row.itemId}
                 placeholder="เลือกไซซ์"
                 disabled={!item}

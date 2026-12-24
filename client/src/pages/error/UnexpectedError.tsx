@@ -2,7 +2,7 @@ import { CircleAlert } from "lucide-react";
 import Button from "@/components/common/Button";
 import EmptyState from "@/components/common/EmptyState";
 
-/** หน้าจอพังระหว่างแสดงผล ให้เปิดใหม่ได้แทนหน้าขาว */
+/** Fallback for render errors instead of a blank page. */
 const UnexpectedError = () => (
   <main className="mx-auto max-w-xl p-4 pt-16">
     <EmptyState

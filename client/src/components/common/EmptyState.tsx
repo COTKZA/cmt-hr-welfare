@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 interface Props {
   icon?: LucideIcon;
-  /** หัวข้อของทั้งหน้า ใช้กับหน้าข้อผิดพลาด */
+  /** Page-level heading, used by the error pages. */
   title?: string;
   message: string;
   action?: ReactNode;

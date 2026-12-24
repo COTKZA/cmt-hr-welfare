@@ -29,14 +29,17 @@ export class CreateWelfareItemDto {
   isActive?: boolean;
 }
 
-/** รหัสและประเภทแก้ไม่ได้ เพราะแบบฟอร์มพิมพ์อ้างจากรหัส และประเภทกำหนดไซซ์ที่มี */
+/**
+ * Printed forms depend on the code, and the category determines the sizes, so
+ * neither can change.
+ */
 export class UpdateWelfareItemDto extends PartialType(
   OmitType(CreateWelfareItemDto, ['code', 'category']),
   { skipNullProperties: false },
 ) {}
 
 export class UpdateItemVariantDto {
-  /** null = ยังไม่กำหนดราคา */
+  /** `null` when no price is set. */
   @IsNullable()
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
