@@ -6,7 +6,7 @@ export default function BrandPanel() {
     <section className="relative flex flex-col overflow-hidden bg-navy text-white">
       <div
         aria-hidden
-        className="absolute inset-0 kilim [mask-image:linear-gradient(to_top_left,rgb(0_0_0/0.75),transparent_65%)]"
+        className="absolute inset-0 kilim mask-[linear-gradient(to_top_left,rgb(0_0_0/0.75),transparent_65%)]"
       />
       <div className="relative flex flex-1 flex-col justify-between gap-12 py-6 safe-x [--gutter:1.5rem] sm:py-8 sm:[--gutter:2rem] lg:py-14 lg:[--gutter:3.5rem] short:py-4">
         <div className="flex items-center gap-3">
