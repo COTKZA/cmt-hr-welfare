@@ -14,7 +14,14 @@ import { useUrlFilters } from "@/hooks/useUrlFilters";
 const EmployeeList = () => {
   const { values, page, filtered, setFilter, setPage, clearFilters } =
     useUrlFilters(
-      ["q", "companyId", "departmentId", "employeeType", "status"],
+      [
+        "q",
+        "companyId",
+        "departmentId",
+        "positionId",
+        "employeeType",
+        "status",
+      ],
       { status: "ACTIVE" },
     );
   const employees = useEmployees({ ...values, page });

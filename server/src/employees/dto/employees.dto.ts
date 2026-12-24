@@ -1,6 +1,14 @@
 import { PartialType } from '@nestjs/mapped-types';
 import { Type } from 'class-transformer';
-import { IsEnum, IsIn, IsInt, IsOptional, IsPositive } from 'class-validator';
+import {
+  IsEnum,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsPositive,
+  Max,
+  Min,
+} from 'class-validator';
 import { ListQueryDto } from '../../common/list-query.dto.js';
 import {
   IsDateOnly,
@@ -37,6 +45,13 @@ export class CreateEmployeeDto {
   @IsPositive()
   positionId?: number | null;
 
+  /** เลขน้อย = ตำแหน่งสูง ใช้หาอัตราเงินฌาปนกิจ */
+  @IsNullable()
+  @IsInt()
+  @Min(1)
+  @Max(99)
+  level?: number | null;
+
   /** ไม่ส่งมา = พนักงานประจำ */
   @IsOmittable()
   @IsEnum(employees_employee_type)
@@ -67,6 +82,11 @@ export class ListEmployeesDto extends ListQueryDto {
   @Type(() => Number)
   @IsInt()
   departmentId?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  positionId?: number;
 
   @IsOptional()
   @IsEnum(employees_employee_type)

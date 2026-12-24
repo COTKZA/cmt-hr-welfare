@@ -5,7 +5,7 @@ import { useSettleFuneralClaim } from "@/hooks/useFuneralClaims";
 import { formatMonths } from "@/utils/date";
 import { moneyRule } from "@/utils/form";
 import { formatMoney } from "@/utils/money";
-import { type FuneralClaimDetail, SELF } from "@/types/funeral-claims";
+import type { FuneralClaimDetail } from "@/types/funeral-claims";
 
 interface Props {
   claim: FuneralClaimDetail;
@@ -13,11 +13,8 @@ interface Props {
 }
 
 function describeRate(claim: FuneralClaimDetail) {
-  if (claim.relationship.code === SELF) {
-    return "กรณีพนักงานเสียชีวิต ให้กรอกยอดตามระเบียบบริษัท";
-  }
   return claim.suggestedAmount === null
-    ? "ไม่มีอัตราที่ตรงกับความสัมพันธ์และอายุงานนี้ ให้กรอกยอดเอง"
+    ? "ไม่มีอัตราที่ตรงกับพนักงานคนนี้ ให้กรอกยอดตามระเบียบบริษัท"
     : `ยอดตามอัตรา ${formatMoney(claim.suggestedAmount)} บาท ตรวจแล้วแก้ได้`;
 }
 

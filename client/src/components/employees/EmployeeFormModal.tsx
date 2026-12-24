@@ -5,7 +5,12 @@ import FormModal from "@/components/common/FormModal";
 import Select from "@/components/common/Select";
 import { useSaveEmployee } from "@/hooks/useEmployees";
 import { useUnitOptions } from "@/hooks/useOrganization";
-import { emptyToNull, required } from "@/utils/form";
+import {
+  emptyToNull,
+  levelRule,
+  required,
+  toNumberOrNull,
+} from "@/utils/form";
 import { employeeTypeOptions } from "@/utils/status";
 import type { Employee, EmployeeType } from "@/types/employees";
 
@@ -17,6 +22,7 @@ interface FormValues {
   lastName: string;
   departmentId: string;
   positionId: string;
+  level: string;
   employeeType: EmployeeType;
   hireDate: string;
 }
@@ -45,6 +51,7 @@ export default function EmployeeFormModal({ employee, onClose }: Props) {
       lastName: employee?.lastName ?? "",
       departmentId: employee?.department.id.toString() ?? "",
       positionId: employee?.position?.id.toString() ?? "",
+      level: employee?.level?.toString() ?? "",
       employeeType: employee?.employeeType ?? "PERMANENT",
       hireDate: employee?.hireDate ?? "",
     },
@@ -61,7 +68,8 @@ export default function EmployeeFormModal({ employee, onClose }: Props) {
         firstName: values.firstName,
         lastName: values.lastName,
         departmentId: Number(values.departmentId),
-        positionId: values.positionId ? Number(values.positionId) : null,
+        positionId: toNumberOrNull(values.positionId),
+        level: toNumberOrNull(values.level),
         employeeType: values.employeeType,
         hireDate: emptyToNull(values.hireDate),
       },
@@ -142,6 +150,19 @@ export default function EmployeeFormModal({ employee, onClose }: Props) {
             placeholder="ไม่ระบุ"
             options={positions}
             {...register("positionId")}
+          />
+        </FormField>
+        <FormField
+          label="ระดับ"
+          error={errors.level?.message}
+          hint="เลขน้อย = ตำแหน่งสูง ใช้คำนวณเงินฌาปนกิจ"
+        >
+          <input
+            type="number"
+            min={1}
+            max={99}
+            className="control"
+            {...register("level", levelRule)}
           />
         </FormField>
         <FormField label="ประเภทพนักงาน" required>

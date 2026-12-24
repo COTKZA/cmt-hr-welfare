@@ -54,6 +54,7 @@ function toResponse(row: EmployeeRow) {
       id: row.positions.id,
       nameTh: row.positions.name_th,
     },
+    level: row.level,
     employeeType: row.employee_type,
     hireDate: fromDbDateOrNull(row.hire_date),
     endDate,
@@ -85,6 +86,7 @@ export class EmployeesService {
         last_name: dto.lastName,
         department_id: dto.departmentId,
         position_id: dto.positionId,
+        level: dto.level,
         employee_type: dto.employeeType,
         hire_date: toDbDateOrNull(dto.hireDate),
         end_date: toDbDateOrNull(dto.endDate),
@@ -110,6 +112,7 @@ export class EmployeesService {
         last_name: dto.lastName,
         department_id: dto.departmentId,
         position_id: dto.positionId,
+        level: dto.level,
         employee_type: dto.employeeType,
         hire_date:
           dto.hireDate === undefined ? undefined : toDbDateOrNull(dto.hireDate),

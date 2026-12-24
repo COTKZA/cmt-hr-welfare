@@ -42,6 +42,7 @@ async function createTestDatabase(): Promise<string> {
     'sessions',
     'users',
     'employees',
+    'funeral_benefit_rates',
     'departments',
     'positions',
   ]) {

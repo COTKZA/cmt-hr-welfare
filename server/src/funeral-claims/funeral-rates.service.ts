@@ -19,8 +19,13 @@ import type {
   UpdateRelationshipDto,
 } from './dto/funeral-rates.dto.js';
 
+const include = {
+  relationships: true,
+  companies: true,
+} satisfies Prisma.funeral_benefit_ratesInclude;
+
 type RateRow = Prisma.funeral_benefit_ratesGetPayload<{
-  include: { relationships: true };
+  include: typeof include;
 }>;
 
 function toRelationship(row: relationships) {
@@ -39,6 +44,13 @@ function toRate(row: RateRow) {
       code: row.relationships.code,
       nameTh: row.relationships.name_th,
     },
+    company: row.companies && {
+      id: row.companies.id,
+      code: row.companies.code,
+      nameTh: row.companies.name_th,
+    },
+    minLevel: row.min_level,
+    maxLevel: row.max_level,
     minServiceMonths: row.min_service_months,
     maxServiceMonths: row.max_service_months,
     amount: toMoney(row.amount),
@@ -93,10 +105,12 @@ export class FuneralRatesService {
 
   async listRates() {
     const rows = await this.prisma.funeral_benefit_rates.findMany({
-      include: { relationships: true },
+      include,
       orderBy: [
         { relationships: { sort_order: 'asc' } },
+        { company_id: 'asc' },
         { effective_from: 'desc' },
+        { min_level: 'desc' },
         { min_service_months: 'asc' },
       ],
     });
@@ -116,11 +130,22 @@ export class FuneralRatesService {
     if (max !== null && max <= dto.minServiceMonths) {
       throw new BadRequestException('อายุงานสิ้นสุดต้องมากกว่าอายุงานเริ่มต้น');
     }
+    const minLevel = dto.minLevel ?? null;
+    const maxLevel = dto.maxLevel ?? null;
+    if ((minLevel === null) !== (maxLevel === null)) {
+      throw new BadRequestException('กรุณากรอกระดับให้ครบทั้งสองช่อง หรือเว้นว่างทั้งคู่');
+    }
+    if (minLevel !== null && maxLevel !== null && maxLevel < minLevel) {
+      throw new BadRequestException('ระดับสิ้นสุดต้องไม่น้อยกว่าระดับเริ่มต้น');
+    }
     if (dto.effectiveTo && dto.effectiveTo < dto.effectiveFrom) {
       throw new BadRequestException('วันสิ้นสุดต้องไม่ก่อนวันที่เริ่มใช้');
     }
     const data = {
       relationship_code: dto.relationshipCode,
+      company_id: dto.companyId ?? null,
+      min_level: minLevel,
+      max_level: maxLevel,
       min_service_months: dto.minServiceMonths,
       max_service_months: max,
       amount: dto.amount,
@@ -135,11 +160,25 @@ export class FuneralRatesService {
         where: {
           ...(id !== null && { id: { not: id } }),
           relationship_code: data.relationship_code,
+          company_id: data.company_id,
           ...(max !== null && { min_service_months: { lt: max } }),
           ...(data.effective_to && {
             effective_from: { lte: data.effective_to },
           }),
           AND: [
+            ...(minLevel !== null && maxLevel !== null
+              ? [
+                  {
+                    OR: [
+                      { min_level: null },
+                      {
+                        min_level: { lte: maxLevel },
+                        max_level: { gte: minLevel },
+                      },
+                    ],
+                  },
+                ]
+              : []),
             {
               OR: [
                 { max_service_months: null },
@@ -157,10 +196,9 @@ export class FuneralRatesService {
       });
       if (overlapping) {
         throw new ConflictException(
-          'ช่วงอายุงานและวันที่ใช้ทับกับอัตราที่มีอยู่ ให้กำหนดวันสิ้นสุดของอัตราเดิมก่อน',
+          'ระดับ อายุงาน และวันที่ใช้ทับกับอัตราที่มีอยู่ ให้กำหนดวันสิ้นสุดของอัตราเดิมก่อน',
         );
       }
-      const include = { relationships: true } as const;
       return id === null
         ? tx.funeral_benefit_rates.create({ data, include })
         : tx.funeral_benefit_rates.update({ where: { id }, data, include });

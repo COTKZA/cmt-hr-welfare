@@ -130,6 +130,11 @@ describe('Welfare API (e2e)', () => {
       titlePrefix: 'นาย',
       position: { id: created.body.id, nameTh: position.nameTh },
     });
+    const total = async (positionId: number) =>
+      (await hr.get('/api/employees').query({ positionId }).expect(200)).body
+        .total;
+    expect(await total(created.body.id)).toBe(1);
+    expect(await total(created.body.id + 1)).toBe(0);
   });
 
   it('lets only temporary employees have no hire date', async () => {
@@ -365,6 +370,46 @@ describe('Welfare API (e2e)', () => {
       .send({ ...claim, relationshipCode: 'SELF', informantName: 'ภรรยา' })
       .expect(201);
     expect(self.body).toMatchObject({ seqNo: 2, suggestedAmount: null });
+
+    // พนักงานเสียชีวิตเอง ใช้อัตราตามระดับ
+    const selfRate = {
+      ...rate,
+      relationshipCode: 'SELF',
+      minServiceMonths: 0,
+      minLevel: 10,
+      maxLevel: 12,
+      amount: 5000,
+    };
+    await admin
+      .post('/api/funeral-rates')
+      .send({ ...selfRate, maxLevel: null })
+      .expect(400);
+    await admin.post('/api/funeral-rates').send(selfRate).expect(201);
+    await admin
+      .post('/api/funeral-rates')
+      .send({ ...selfRate, minLevel: 12, maxLevel: 12 })
+      .expect(409); // ระดับทับกัน
+    await admin
+      .post('/api/funeral-rates')
+      .send({ ...selfRate, minLevel: 4, maxLevel: 9, amount: 15000 })
+      .expect(201);
+    const suggested = async () =>
+      (await hr.get(`/api/funeral-claims/${self.body.id}`).expect(200)).body
+        .suggestedAmount;
+    expect(await suggested()).toBeNull(); // พนักงานยังไม่มีระดับ
+    await hr
+      .patch(`/api/employees/${employeeId}`)
+      .send({ level: 11 })
+      .expect(200);
+    expect(await suggested()).toBe(5000);
+
+    // บริษัทที่มีอัตราของตัวเองไม่ใช้อัตราทั่วไป
+    const companies = await admin.get('/api/companies').expect(200);
+    await admin
+      .post('/api/funeral-rates')
+      .send({ ...selfRate, companyId: companies.body[0].id, amount: 1000 })
+      .expect(201);
+    expect(await suggested()).toBe(1000);
 
     const url = `/api/funeral-claims/${created.body.id}`;
     await hr.post(`${url}/settle`).send({ benefitAmount: 3000 }).expect(200);

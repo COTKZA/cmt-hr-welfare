@@ -13,6 +13,8 @@ export interface Employee {
   company: NamedRef & { code: string };
   department: NamedRef;
   position: NamedRef | null;
+  /** เลขน้อย = ตำแหน่งสูง */
+  level: number | null;
   employeeType: EmployeeType;
   /** ว่างได้เฉพาะพนักงานชั่วคราว */
   hireDate: string | null;
@@ -28,6 +30,7 @@ export interface EmployeeInput {
   lastName: string;
   departmentId: number;
   positionId: number | null;
+  level: number | null;
   employeeType: EmployeeType;
   hireDate: string | null;
 }

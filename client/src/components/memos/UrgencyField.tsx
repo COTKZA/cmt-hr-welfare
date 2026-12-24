@@ -15,10 +15,10 @@ export default function UrgencyField({
   const { errors } = useFormState({ control });
   return (
     <fieldset className="space-y-4">
-      <legend className="mb-1 font-medium">
+      <legend className="mb-3 font-semibold">
         ความสำคัญเร่งด่วน <span className="text-danger">*</span>
       </legend>
-      <div className="flex flex-wrap gap-2">
+      <div className="grid gap-2 sm:grid-cols-3 xl:grid-cols-1 2xl:grid-cols-2">
         {Object.entries(urgencyLabels).map(([value, label]) => (
           <label key={value} className="choice">
             <input type="radio" value={value} {...form.register("urgency")} />

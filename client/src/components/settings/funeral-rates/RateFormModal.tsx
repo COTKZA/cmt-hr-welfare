@@ -4,15 +4,20 @@ import FormField from "@/components/common/FormField";
 import FormModal from "@/components/common/FormModal";
 import Select from "@/components/common/Select";
 import { useSaveFuneralRate } from "@/hooks/useFuneralClaims";
-import { moneyRule, required } from "@/utils/form";
+import { useUnitOptions } from "@/hooks/useOrganization";
 import {
-  type FuneralRate,
-  type Relationship,
-  SELF,
-} from "@/types/funeral-claims";
+  levelRule,
+  moneyRule,
+  required,
+  toNumberOrNull,
+} from "@/utils/form";
+import type { FuneralRate, Relationship } from "@/types/funeral-claims";
 
 interface FormValues {
   relationshipCode: string;
+  companyId: string;
+  minLevel: string;
+  maxLevel: string;
   minServiceMonths: number;
   maxServiceMonths: string;
   amount: string;
@@ -28,6 +33,7 @@ interface Props {
 
 export default function RateFormModal({ rate, relationships, onClose }: Props) {
   const save = useSaveFuneralRate(rate?.id);
+  const companies = useUnitOptions("companies", rate?.company?.id);
   const {
     register,
     control,
@@ -36,6 +42,9 @@ export default function RateFormModal({ rate, relationships, onClose }: Props) {
   } = useForm<FormValues>({
     defaultValues: {
       relationshipCode: rate?.relationship.code ?? "",
+      companyId: rate?.company?.id.toString() ?? "",
+      minLevel: rate?.minLevel?.toString() ?? "",
+      maxLevel: rate?.maxLevel?.toString() ?? "",
       minServiceMonths: rate?.minServiceMonths ?? 0,
       maxServiceMonths: rate?.maxServiceMonths?.toString() ?? "",
       amount: rate?.amount.toString() ?? "",
@@ -48,11 +57,11 @@ export default function RateFormModal({ rate, relationships, onClose }: Props) {
     save.mutate(
       {
         relationshipCode: values.relationshipCode,
+        companyId: toNumberOrNull(values.companyId),
+        minLevel: toNumberOrNull(values.minLevel),
+        maxLevel: toNumberOrNull(values.maxLevel),
         minServiceMonths: values.minServiceMonths,
-        maxServiceMonths:
-          values.maxServiceMonths === ""
-            ? null
-            : Number(values.maxServiceMonths),
+        maxServiceMonths: toNumberOrNull(values.maxServiceMonths),
         amount: Number(values.amount),
         effectiveFrom: values.effectiveFrom,
         effectiveTo: values.effectiveTo || null,
@@ -73,19 +82,67 @@ export default function RateFormModal({ rate, relationships, onClose }: Props) {
       <FormField
         label="ความสัมพันธ์"
         error={errors.relationshipCode?.message}
-        hint="กรณีพนักงานเสียชีวิตเอง HR กรอกยอดเงินเอง จึงไม่มีในรายการ"
         required
       >
         <Select
           placeholder="เลือกความสัมพันธ์"
-          options={relationships
-            .filter((r) => r.code !== SELF)
-            .map((r) => ({ value: r.code, label: r.nameTh }))}
+          options={relationships.map((r) => ({
+            value: r.code,
+            label: r.nameTh,
+          }))}
           {...register("relationshipCode", {
             required: "กรุณาเลือกความสัมพันธ์",
           })}
         />
       </FormField>
+      <FormField
+        label="บริษัท"
+        hint="บริษัทที่มีอัตราของตัวเองจะไม่ใช้อัตราทั่วไปของความสัมพันธ์นี้"
+      >
+        <Select
+          key={companies.length}
+          placeholder="ทั่วไป (ทุกบริษัท)"
+          options={companies}
+          {...register("companyId")}
+        />
+      </FormField>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField
+          label="ระดับตั้งแต่"
+          error={errors.minLevel?.message}
+          hint="เว้นว่างทั้งคู่ = ทุกระดับ"
+        >
+          <input
+            type="number"
+            min={1}
+            max={99}
+            className="control"
+            {...register("minLevel", { ...levelRule, deps: "maxLevel" })}
+          />
+        </FormField>
+        <FormField label="ถึงระดับ" error={errors.maxLevel?.message}>
+          <input
+            type="number"
+            min={1}
+            max={99}
+            className="control"
+            {...register("maxLevel", {
+              validate: {
+                level: levelRule.validate,
+                range: (value, { minLevel }) => {
+                  if ((value === "") !== (minLevel === "")) {
+                    return "กรอกให้ครบทั้งสองช่อง หรือเว้นว่างทั้งคู่";
+                  }
+                  return (
+                    Number(value) >= Number(minLevel) ||
+                    "ต้องไม่น้อยกว่าระดับเริ่มต้น"
+                  );
+                },
+              },
+            })}
+          />
+        </FormField>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField
           label="อายุงานตั้งแต่ (เดือน)"

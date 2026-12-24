@@ -16,6 +16,13 @@ export type FuneralClaimRow = Prisma.funeral_claimsGetPayload<{
   include: typeof include;
 }>;
 
+/** ข้อมูลพนักงานที่ใช้หาอายุงานและอัตราเงิน */
+export interface ClaimEmployee {
+  hire_date: Date | null;
+  company_id: number;
+  level: number | null;
+}
+
 /** แถวจาก v_fr_wl_002 */
 export interface FuneralPrintRow {
   seq_no: number;
@@ -62,10 +69,10 @@ export class FuneralClaimsRepository {
     return this.prisma.funeral_claims.findUnique({ where: { id }, include });
   }
 
-  findEmployee(id: number) {
+  findEmployee(id: number): Promise<ClaimEmployee | null> {
     return this.prisma.employees.findUnique({
       where: { id },
-      select: { hire_date: true },
+      select: { hire_date: true, company_id: true, level: true },
     });
   }
 
@@ -113,23 +120,14 @@ export class FuneralClaimsRepository {
     return count > 0;
   }
 
-  /** อัตราที่ใช้ ณ วันที่เสียชีวิต ตามความสัมพันธ์และอายุงาน */
-  findRate(relationship_code: string, serviceMonths: number, date: string) {
+  /** อัตราทุกช่วงของความสัมพันธ์นี้ที่ใช้อยู่ ณ วันที่เสียชีวิต */
+  findRates(relationship_code: string, date: string) {
     const on = toDbDate(date);
-    return this.prisma.funeral_benefit_rates.findFirst({
+    return this.prisma.funeral_benefit_rates.findMany({
       where: {
         relationship_code,
-        min_service_months: { lte: serviceMonths },
         effective_from: { lte: on },
-        AND: [
-          {
-            OR: [
-              { max_service_months: null },
-              { max_service_months: { gt: serviceMonths } },
-            ],
-          },
-          { OR: [{ effective_to: null }, { effective_to: { gte: on } }] },
-        ],
+        OR: [{ effective_to: null }, { effective_to: { gte: on } }],
       },
     });
   }

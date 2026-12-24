@@ -11,6 +11,7 @@ export default function EmployeeProfile({ employee }: { employee: Employee }) {
         { label: "บริษัท", value: employee.company.nameTh },
         { label: "แผนก", value: employee.department.nameTh },
         { label: "ตำแหน่ง", value: employee.position?.nameTh },
+        { label: "ระดับ", value: employee.level },
         {
           label: "ประเภทพนักงาน",
           value: employeeTypeLabels[employee.employeeType],

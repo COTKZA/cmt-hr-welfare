@@ -5,7 +5,13 @@ import StatusFilter from "@/components/common/StatusFilter";
 import { useUnits } from "@/hooks/useOrganization";
 import { employeeTypeOptions } from "@/utils/status";
 
-type Key = "q" | "companyId" | "departmentId" | "employeeType" | "status";
+type Key =
+  | "q"
+  | "companyId"
+  | "departmentId"
+  | "positionId"
+  | "employeeType"
+  | "status";
 
 interface Props {
   values: Record<Key, string>;
@@ -22,6 +28,7 @@ export default function EmployeeFilters({
 }: Props) {
   const { data: companies = [] } = useUnits("companies");
   const { data: departments = [] } = useUnits("departments");
+  const { data: positions = [] } = useUnits("positions");
 
   return (
     <FilterBar
@@ -46,9 +53,12 @@ export default function EmployeeFilters({
         />
       }
       activeCount={
-        [values.companyId, values.departmentId, values.employeeType].filter(
-          Boolean,
-        ).length
+        [
+          values.companyId,
+          values.departmentId,
+          values.positionId,
+          values.employeeType,
+        ].filter(Boolean).length
       }
     >
       <FilterSelect
@@ -64,6 +74,13 @@ export default function EmployeeFilters({
         options={departments.map((d) => ({ value: d.id, label: d.nameTh }))}
         value={values.departmentId}
         onChange={(value) => onChange("departmentId", value)}
+      />
+      <FilterSelect
+        label="ตำแหน่ง"
+        allLabel="ทุกตำแหน่ง"
+        options={positions.map((p) => ({ value: p.id, label: p.nameTh }))}
+        value={values.positionId}
+        onChange={(value) => onChange("positionId", value)}
       />
       <FilterSelect
         label="ประเภทพนักงาน"

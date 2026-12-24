@@ -23,9 +23,11 @@ import {
   SELF,
 } from './dto/funeral-claims.dto.js';
 import {
+  type ClaimEmployee,
   type FuneralClaimRow,
   FuneralClaimsRepository,
 } from './funeral-claims.repository.js';
+import { pickRate } from './pick-rate.js';
 
 function toResponse(row: FuneralClaimRow) {
   return {
@@ -50,6 +52,15 @@ function toResponse(row: FuneralClaimRow) {
   };
 }
 
+function hireDateOf(employee: ClaimEmployee): string {
+  if (!employee.hire_date) {
+    throw new BadRequestException(
+      'พนักงานคนนี้ยังไม่มีวันเริ่มงาน กรุณาเพิ่มในข้อมูลพนักงานก่อน',
+    );
+  }
+  return fromDbDate(employee.hire_date);
+}
+
 @Injectable()
 export class FuneralClaimsService {
   constructor(
@@ -67,6 +78,7 @@ export class FuneralClaimsService {
     return {
       ...claim,
       suggestedAmount: await this.suggestAmount(
+        await this.loadEmployee(claim.employee.id),
         claim.relationship.code,
         claim.serviceMonths,
         claim.deathDate,
@@ -76,7 +88,8 @@ export class FuneralClaimsService {
 
   /** อายุงานและยอดที่ระบบเสนอ แสดงระหว่างกรอกฟอร์ม */
   async estimate(dto: EstimateBenefitDto) {
-    const hireDate = await this.hireDate(dto.employeeId);
+    const employee = await this.loadEmployee(dto.employeeId);
+    const hireDate = hireDateOf(employee);
     if (dto.serviceUntilDate < hireDate) {
       return { hireDate, serviceMonths: null, suggestedAmount: null };
     }
@@ -85,6 +98,7 @@ export class FuneralClaimsService {
       hireDate,
       serviceMonths,
       suggestedAmount: await this.suggestAmount(
+        employee,
         dto.relationshipCode,
         serviceMonths,
         dto.deathDate,
@@ -152,21 +166,19 @@ export class FuneralClaimsService {
     };
   }
 
-  /**
-   * ยอดเงินที่เสนอ ที่เดียวที่คำนวณเงินสวัสดิการ
-   * กรณีพนักงานเสียชีวิตเอง HR กรอกยอดเอง จึงไม่เสนอยอด
-   */
+  /** ยอดเงินที่เสนอ ที่เดียวที่คำนวณเงินสวัสดิการ null = ไม่มีอัตราที่ตรง HR กรอกยอดเอง */
   private async suggestAmount(
+    employee: ClaimEmployee,
     relationshipCode: string,
     serviceMonths: number,
     deathDate: string,
   ): Promise<number | null> {
-    if (relationshipCode === SELF) return null;
-    const rate = await this.repository.findRate(
-      relationshipCode,
+    const rates = await this.repository.findRates(relationshipCode, deathDate);
+    const rate = pickRate(rates, {
+      companyId: employee.company_id,
+      level: employee.level,
       serviceMonths,
-      deathDate,
-    );
+    });
     return rate && toMoney(rate.amount);
   }
 
@@ -176,19 +188,14 @@ export class FuneralClaimsService {
     return row;
   }
 
-  private async hireDate(employeeId: number): Promise<string> {
-    const employee = await this.repository.findEmployee(employeeId);
+  private async loadEmployee(id: number): Promise<ClaimEmployee> {
+    const employee = await this.repository.findEmployee(id);
     if (!employee) throw new BadRequestException('ไม่พบพนักงาน');
-    if (!employee.hire_date) {
-      throw new BadRequestException(
-        'พนักงานคนนี้ยังไม่มีวันเริ่มงาน กรุณาเพิ่มในข้อมูลพนักงานก่อน',
-      );
-    }
-    return fromDbDate(employee.hire_date);
+    return employee;
   }
 
   private async toColumns(dto: SaveFuneralClaimDto) {
-    const hireDate = await this.hireDate(dto.employeeId);
+    const hireDate = hireDateOf(await this.loadEmployee(dto.employeeId));
     if (dto.deathDate > dto.notifiedDate) {
       throw new BadRequestException('วันที่เสียชีวิตต้องไม่หลังวันที่ได้รับแจ้ง');
     }

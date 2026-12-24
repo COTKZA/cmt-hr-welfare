@@ -9,11 +9,12 @@ datasource db {
 
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 model companies {
-  id        Int         @id @default(autoincrement()) @db.UnsignedInt
-  code      String      @unique(map: "uk_companies_code") @db.VarChar(10)
-  name_th   String      @db.VarChar(200)
-  is_active Boolean     @default(true)
-  employees employees[]
+  id                    Int                     @id @default(autoincrement()) @db.UnsignedInt
+  code                  String                  @unique(map: "uk_companies_code") @db.VarChar(10)
+  name_th               String                  @db.VarChar(200)
+  is_active             Boolean                 @default(true)
+  employees             employees[]
+  funeral_benefit_rates funeral_benefit_rates[]
 }
 
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
@@ -40,6 +41,7 @@ model employees {
   last_name         String                  @db.VarChar(100)
   department_id     Int                     @db.UnsignedInt
   position_id       Int?                    @db.UnsignedInt
+  level             Int?                    @db.UnsignedTinyInt
   employee_type     employees_employee_type @default(PERMANENT)
   hire_date         DateTime?               @db.Date
   end_date          DateTime?               @db.Date
@@ -76,14 +78,19 @@ model form_revisions {
 model funeral_benefit_rates {
   id                 Int           @id @default(autoincrement()) @db.UnsignedInt
   relationship_code  String        @db.VarChar(20)
+  company_id         Int?          @db.UnsignedInt
+  min_level          Int?          @db.UnsignedTinyInt
+  max_level          Int?          @db.UnsignedTinyInt
   min_service_months Int           @default(0) @db.UnsignedSmallInt
   max_service_months Int?          @db.UnsignedSmallInt
   amount             Decimal       @db.Decimal(10, 2)
   effective_from     DateTime      @db.Date
   effective_to       DateTime?     @db.Date
+  companies          companies?    @relation(fields: [company_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_funeral_rates_company")
   relationships      relationships @relation(fields: [relationship_code], references: [code], onDelete: NoAction, onUpdate: NoAction, map: "fk_funeral_rates_relationship")
 
-  @@unique([relationship_code, min_service_months, effective_from], map: "uk_funeral_rates")
+  @@unique([relationship_code, company_id, min_level, min_service_months, effective_from], map: "uk_funeral_rates")
+  @@index([company_id], map: "ix_funeral_rates_company")
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
