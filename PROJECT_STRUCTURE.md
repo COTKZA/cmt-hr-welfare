@@ -513,8 +513,8 @@ server: `@nestjs/authentication`, `@nestjs/authorization`, `@nestjs/storage` (�
 |---|---|
 | `docker-compose.yml` | `hr-client`, `hr-server` และ volume `uploads` ที่เก็บลายเซ็น |
 | `docker-compose.override.yml` | ใช้ในเครื่องตัวเองเท่านั้น เปิด port ให้เว็บ Dokploy ไม่อ่านไฟล์นี้ |
-| `.env.example` | ค่าที่ต้องตั้ง: `DATABASE_URL`, `FRONTEND_URL` |
-| `client/Dockerfile`, `client/nginx/default.conf` | build ด้วย Bun 1.4.5 แล้วส่งไฟล์ด้วย nginx |
+| `.env.example` | ค่าที่ต้องตั้ง: `DATABASE_URL`, `FRONTEND_URL` และ `PORT` ของเว็บ (ไม่ใส่ = 80) |
+| `client/Dockerfile`, `client/nginx/default.conf.template` | build ด้วย Bun 1.4.5 แล้วส่งไฟล์ด้วย nginx ซึ่งใส่ค่า `PORT` ให้ตอนเริ่มรัน |
 | `server/Dockerfile` | build และรันด้วย Bun 1.4.5 ไม่ใช้ root |
 
 1. สร้างผู้ใช้ MySQL ของระบบนี้ และ import `sql/hr_welfare_db.sql`
@@ -526,10 +526,10 @@ server: `@nestjs/authentication`, `@nestjs/authorization`, `@nestjs/storage` (�
 
 2. Dokploy → General: เลือก branch ที่มีไฟล์ชุดนี้ และ Compose Path เป็น `./docker-compose.yml`
 3. Dokploy → Environment: ใส่ค่าตาม `.env.example` (`FRONTEND_URL` คือที่อยู่เว็บจริง ต้องตรงทุกตัวอักษร)
-4. Dokploy → Domains: เพิ่มโดเมน เลือก service `hr-client` port `80` และเปิด HTTPS
+4. Dokploy → Domains: เพิ่มโดเมน เลือก service `hr-client` ใส่ port ให้ตรงกับ `PORT` และเปิด HTTPS
 5. กด Deploy แล้วสร้าง admin คนแรก (ถ้ายังไม่มี) ใน terminal ของ `hr-server`: `bun dist/scripts/create-admin.js admin "ชื่อ สกุล"`
 
-รันแบบเดียวกันในเครื่องตัวเอง: คัดลอก `.env.example` เป็น `.env` ตั้ง `FRONTEND_URL=http://localhost:8080` แล้วรัน `docker compose up -d --build` เปลี่ยน port ได้ด้วย `WEB_PORT`
+รันแบบเดียวกันในเครื่องตัวเอง: คัดลอก `.env.example` เป็น `.env` ตั้ง `PORT=8080` และ `FRONTEND_URL=http://localhost:8080` แล้วรัน `docker compose up -d --build` ถ้าเปลี่ยน port ต้องแก้ทั้งสองค่าให้ตรงกัน
 
 - ต้องมี HTTPS เพราะ cookie ของ session ส่งผ่าน HTTPS เท่านั้น ยกเว้น `localhost`
 - ผู้ใช้ MySQL ที่มีรหัสผ่านและไม่ได้ต่อแบบ TLS ต้องต่อท้าย `DATABASE_URL` ด้วย `?allowPublicKeyRetrieval=true` ไม่อย่างนั้น server จะต่อไม่ได้หลัง MySQL restart

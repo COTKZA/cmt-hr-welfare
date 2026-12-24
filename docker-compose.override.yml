@@ -4,7 +4,7 @@ name: cmt-hr-welfare
 services:
   hr-client:
     ports:
-      - "${WEB_PORT:-8080}:80"
+      - "${PORT:-80}:${PORT:-80}"
 
 networks:
   dokploy-network:
