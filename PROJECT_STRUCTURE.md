@@ -10,7 +10,7 @@
 | `client/` | React 19, Vite, React Router 8, TanStack Query, React Hook Form, Tailwind 4, axios | หน้าจอทั้งหมด |
 | `server/` | NestJS 12 (ESM), Prisma 7 + adapter MariaDB, class-validator | API ที่ `/api/...` และกฎธุรกิจ |
 | `sql/` | MySQL 8 ฐานข้อมูล `hr_welfare_db` | `hr_welfare_db.sql` คือโครงสร้างตารางตัวจริงพร้อมข้อมูลพนักงาน แก้ที่นี่ก่อนแล้วจึง `prisma db pull` ส่วน `update_*.sql` ใช้ปรับฐานข้อมูลที่สร้างไว้แล้วให้ตรง |
-| `compose.yaml` | Docker: client (nginx) และ server (Bun 1.4.5) | รัน production ส่วน MySQL อยู่นอก compose ดูหัวข้อ 9 |
+| `docker-compose.yml` | Docker: client (nginx) และ server (Bun 1.4.5) | deploy ด้วย Dokploy ส่วน MySQL อยู่นอก compose ดูหัวข้อ 9 |
 | `.claude/` | skill `impeccable` 4.13.20 (ติดตั้งด้วย `npx impeccable install`) | ช่วย Claude ออกแบบและตรวจ UI ของ `client/` เรียกด้วย `/impeccable` |
 
 มีทั้งหมด **21 หน้าหลัก + 6 หน้าพิมพ์ + 3 หน้าข้อผิดพลาด** และ **28 popup**
@@ -505,33 +505,32 @@ server: `@nestjs/authentication`, `@nestjs/authorization`, `@nestjs/storage` (�
 
 ใน `server/`: `bun run test` ทดสอบการคำนวณวันที่และการเลือกอัตราเงินฌาปนกิจ และ `bun run test:e2e` ทดสอบ API ทั้งระบบ โดยสร้างฐานข้อมูลแยกชื่อ `hr_welfare_db_test` จากไฟล์ SQL บน MySQL เดียวกับ `DATABASE_URL` และลบสร้างใหม่ทุกครั้ง ไม่แตะ `hr_welfare_db` ตัวไฟล์ SQL จึงต้องไม่มีคำสั่ง `USE` หรือ `CREATE DATABASE`
 
-### ขึ้นเครื่อง server จริง (Docker)
+### ขึ้นเครื่อง server จริง (Dokploy)
 
-ผู้ใช้เปิดเว็บที่ nginx ที่เดียว nginx ส่งหน้าเว็บเอง และส่งต่อ `/api` ให้ server ซึ่งไม่เปิด port ออกนอก Docker
+ผู้ใช้ → Traefik ของ Dokploy (ทำ HTTPS) → `hr-client` (nginx ส่งหน้าเว็บ และส่งต่อ `/api`) → `hr-server` ไม่มี container ใดเปิด port ออกนอก Docker
 
 | ไฟล์ | หน้าที่ |
 |---|---|
-| `compose.yaml` | client และ server รวม volume `uploads` ที่เก็บลายเซ็น |
-| `compose.tls.yaml` | ใช้เพิ่มเมื่อให้ nginx ทำ HTTPS เอง |
-| `client/Dockerfile` | build ด้วย Bun 1.4.5 แล้วส่งไฟล์ด้วย nginx |
-| `client/nginx/` | `app.conf` ส่วนที่ใช้ร่วมกัน, `default.conf` HTTP, `tls.conf` HTTPS |
+| `docker-compose.yml` | `hr-client`, `hr-server` และ volume `uploads` ที่เก็บลายเซ็น |
+| `docker-compose.override.yml` | ใช้ในเครื่องตัวเองเท่านั้น เปิด port ให้เว็บ Dokploy ไม่อ่านไฟล์นี้ |
+| `.env.example` | ค่าที่ต้องตั้ง: `DATABASE_URL`, `FRONTEND_URL` |
+| `client/Dockerfile`, `client/nginx/default.conf` | build ด้วย Bun 1.4.5 แล้วส่งไฟล์ด้วย nginx |
 | `server/Dockerfile` | build และรันด้วย Bun 1.4.5 ไม่ใช้ root |
-| `.env.production.example` | ตัวอย่างค่าที่ต้องตั้ง |
 
-1. สร้างผู้ใช้ MySQL ของระบบนี้ (MySQL อยู่นอก compose ถ้าเป็น container อื่นต้องเปิด port ไว้)
+1. สร้างผู้ใช้ MySQL ของระบบนี้ และ import `sql/hr_welfare_db.sql`
 
    ```sql
    CREATE USER 'cmt_hr_app'@'%' IDENTIFIED BY 'รหัสผ่าน';
    GRANT SELECT, INSERT, UPDATE, DELETE ON hr_welfare_db.* TO 'cmt_hr_app'@'%';
    ```
 
-2. คัดลอก `.env.production.example` เป็น `.env.production` แล้วใส่ `DATABASE_URL` และ `FRONTEND_URL` (ที่อยู่เว็บที่ผู้ใช้เปิดจริง ต้องตรงทุกตัวอักษร)
-3. รันแบบใดแบบหนึ่ง
-   - มีเครื่องอื่นทำ HTTPS อยู่ข้างหน้า หรือทดสอบที่ `http://localhost`: `docker compose up -d --build` เปลี่ยน port ได้ด้วย `WEB_PORT=` ในไฟล์ `.env` นอกสุด
-   - ให้ nginx ทำ HTTPS เอง: วางใบรับรองที่ `certs/fullchain.pem` และ `certs/privkey.pem` แล้วรัน `docker compose -f compose.yaml -f compose.tls.yaml up -d --build`
-4. สร้าง admin คนแรก: `docker compose exec server bun dist/scripts/create-admin.js admin "ชื่อ สกุล"`
+2. Dokploy → General: เลือก branch ที่มีไฟล์ชุดนี้ และ Compose Path เป็น `./docker-compose.yml`
+3. Dokploy → Environment: ใส่ค่าตาม `.env.example` (`FRONTEND_URL` คือที่อยู่เว็บจริง ต้องตรงทุกตัวอักษร)
+4. Dokploy → Domains: เพิ่มโดเมน เลือก service `hr-client` port `80` และเปิด HTTPS
+5. กด Deploy แล้วสร้าง admin คนแรก (ถ้ายังไม่มี) ใน terminal ของ `hr-server`: `bun dist/scripts/create-admin.js admin "ชื่อ สกุล"`
+
+รันแบบเดียวกันในเครื่องตัวเอง: คัดลอก `.env.example` เป็น `.env` ตั้ง `FRONTEND_URL=http://localhost:8080` แล้วรัน `docker compose up -d --build` เปลี่ยน port ได้ด้วย `WEB_PORT`
 
 - ต้องมี HTTPS เพราะ cookie ของ session ส่งผ่าน HTTPS เท่านั้น ยกเว้น `localhost`
-- ถ้ามีเครื่องอื่นทำ HTTPS อยู่ข้างหน้า nginx จะเห็น IP ของเครื่องนั้นแทนผู้ใช้ ทุกคนจึงนับจำนวนครั้ง login รวมกัน ให้เพิ่ม `set_real_ip_from` และ `real_ip_header` ใน `client/nginx/app.conf`
 - ผู้ใช้ MySQL ที่มีรหัสผ่านและไม่ได้ต่อแบบ TLS ต้องต่อท้าย `DATABASE_URL` ด้วย `?allowPublicKeyRetrieval=true` ไม่อย่างนั้น server จะต่อไม่ได้หลัง MySQL restart
-- สำรองทั้งฐานข้อมูลและ volume `uploads` ห้ามใช้ `docker compose down -v` เพราะจะลบลายเซ็นทั้งหมด
+- สำรองทั้งฐานข้อมูลและ volume `uploads` ห้ามลบ volume นี้ หรือใช้ `docker compose down -v` เพราะลายเซ็นจะหายทั้งหมด

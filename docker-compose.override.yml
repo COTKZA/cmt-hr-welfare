@@ -1,0 +1,11 @@
+# Local use only: `docker compose up` loads this file automatically, Dokploy does not.
+name: cmt-hr-welfare
+
+services:
+  hr-client:
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+networks:
+  dokploy-network:
+    external: false
