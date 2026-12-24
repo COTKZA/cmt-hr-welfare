@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Dec 24, 2026 at 03:47 AM
+-- Generation Time: Dec 24, 2026 at 05:52 AM
 -- Server version: 8.0.30
 -- PHP Version: 8.1.10
 
@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `cmt_hr_db_new`
+-- Database: `hr_welfare_db`
 --
 
 -- --------------------------------------------------------
@@ -1108,7 +1108,7 @@ CREATE TABLE `sessions` (
 --
 
 INSERT INTO `sessions` (`id`, `user_id`, `created_at`, `expires_at`, `last_active_at`, `mfa`, `metadata`) VALUES
-('qTFWcKQBr3KbTjbsoZRHXsW8K4IVhQYzLKCM-a5lOOU', 1, '2026-12-24 01:53:25.023', '2026-12-31 01:53:25.023', '2026-12-24 03:47:23.334', NULL, '{\"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36\"}');
+('qTFWcKQBr3KbTjbsoZRHXsW8K4IVhQYzLKCM-a5lOOU', 1, '2026-12-24 01:53:25.023', '2026-12-31 01:53:25.023', '2026-12-24 04:56:35.632', NULL, '{\"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36\"}');
 
 -- --------------------------------------------------------
 
