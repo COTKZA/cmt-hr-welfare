@@ -102,6 +102,94 @@ describe('Welfare API (e2e)', () => {
     });
   });
 
+  it('keeps positions by Thai name, with an optional English name', async () => {
+    const position = { nameTh: 'พนักงานทอมือ', nameEn: 'Hand Tufter' };
+    const created = await admin
+      .post('/api/positions')
+      .send(position)
+      .expect(201);
+    expect(created.body).toEqual({
+      ...position,
+      id: created.body.id,
+      isActive: true,
+    });
+    await admin.post('/api/positions').send(position).expect(409);
+    await admin.post('/api/positions').send({ nameEn: 'x' }).expect(400);
+    await hr.post('/api/positions').send({ nameTh: 'x' }).expect(403);
+    const cleared = await admin
+      .patch(`/api/positions/${created.body.id}`)
+      .send({ nameEn: '' })
+      .expect(200);
+    expect(cleared.body).toMatchObject({ ...position, nameEn: null });
+
+    const employee = await hr
+      .patch(`/api/employees/${employeeId}`)
+      .send({ positionId: created.body.id, titlePrefix: 'นาย' })
+      .expect(200);
+    expect(employee.body).toMatchObject({
+      titlePrefix: 'นาย',
+      position: { id: created.body.id, nameTh: position.nameTh },
+    });
+    const total = async (positionId: number) =>
+      (await hr.get('/api/employees').query({ positionId }).expect(200)).body
+        .total;
+    expect(await total(created.body.id)).toBe(1);
+    expect(await total(created.body.id + 1)).toBe(0);
+  });
+
+  it('lets only temporary employees have no hire date', async () => {
+    const companies = await admin.get('/api/companies').expect(200);
+    const input = {
+      companyId: companies.body[0].id,
+      employeeCode: 'T001',
+      firstName: 'ชั่วคราว',
+      lastName: 'ทดสอบ',
+      departmentId,
+      hireDate: null,
+    };
+    await hr.post('/api/employees').send(input).expect(400); // ไม่ระบุ = ประจำ
+    const created = await hr
+      .post('/api/employees')
+      .send({ ...input, employeeType: 'TEMPORARY' })
+      .expect(201);
+    expect(created.body).toMatchObject({
+      employeeType: 'TEMPORARY',
+      hireDate: null,
+    });
+    const url = `/api/employees/${created.body.id}`;
+    await hr.patch(url).send({ employeeType: 'PERMANENT' }).expect(400);
+
+    const list = await hr
+      .get('/api/employees')
+      .query({ employeeType: 'TEMPORARY' })
+      .expect(200);
+    expect(list.body.items.map((e: { id: number }) => e.id)).toEqual([
+      created.body.id,
+    ]);
+    // นับอายุงานไม่ได้ จนกว่าจะมีวันเริ่มงาน
+    await hr
+      .get('/api/funeral-claims/estimate')
+      .query({
+        employeeId: created.body.id,
+        relationshipCode: 'FATHER',
+        deathDate: '2026-12-09',
+        serviceUntilDate: '2026-12-09',
+      })
+      .expect(400);
+
+    const hired = await hr
+      .patch(url)
+      .send({ employeeType: 'PERMANENT', hireDate: '2026-12-01' })
+      .expect(200);
+    expect(hired.body.hireDate).toBe('2026-12-01');
+    await hr.patch(url).send({ hireDate: null }).expect(400);
+    // คืนเป็นชั่วคราวที่ไม่มีวันเริ่มงาน เพื่อดูว่าไม่ได้สิทธิเสื้อในข้อถัดไป
+    await hr
+      .patch(url)
+      .send({ employeeType: 'TEMPORARY', hireDate: null })
+      .expect(200);
+  });
+
   it('runs a memo from draft to closed, and links it to a sick visit', async () => {
     const visit = await hr
       .post('/api/sick-visits')
@@ -283,6 +371,46 @@ describe('Welfare API (e2e)', () => {
       .expect(201);
     expect(self.body).toMatchObject({ seqNo: 2, suggestedAmount: null });
 
+    // พนักงานเสียชีวิตเอง ใช้อัตราตามระดับ
+    const selfRate = {
+      ...rate,
+      relationshipCode: 'SELF',
+      minServiceMonths: 0,
+      minLevel: 10,
+      maxLevel: 12,
+      amount: 5000,
+    };
+    await admin
+      .post('/api/funeral-rates')
+      .send({ ...selfRate, maxLevel: null })
+      .expect(400);
+    await admin.post('/api/funeral-rates').send(selfRate).expect(201);
+    await admin
+      .post('/api/funeral-rates')
+      .send({ ...selfRate, minLevel: 12, maxLevel: 12 })
+      .expect(409); // ระดับทับกัน
+    await admin
+      .post('/api/funeral-rates')
+      .send({ ...selfRate, minLevel: 4, maxLevel: 9, amount: 15000 })
+      .expect(201);
+    const suggested = async () =>
+      (await hr.get(`/api/funeral-claims/${self.body.id}`).expect(200)).body
+        .suggestedAmount;
+    expect(await suggested()).toBeNull(); // พนักงานยังไม่มีระดับ
+    await hr
+      .patch(`/api/employees/${employeeId}`)
+      .send({ level: 11 })
+      .expect(200);
+    expect(await suggested()).toBe(5000);
+
+    // บริษัทที่มีอัตราของตัวเองไม่ใช้อัตราทั่วไป
+    const companies = await admin.get('/api/companies').expect(200);
+    await admin
+      .post('/api/funeral-rates')
+      .send({ ...selfRate, companyId: companies.body[0].id, amount: 1000 })
+      .expect(201);
+    expect(await suggested()).toBe(1000);
+
     const url = `/api/funeral-claims/${created.body.id}`;
     await hr.post(`${url}/settle`).send({ benefitAmount: 3000 }).expect(200);
     await hr.patch(url).send(claim).expect(409);
@@ -436,6 +564,6 @@ describe('Welfare API (e2e)', () => {
     const { body } = await ceo.get('/api/dashboard').expect(200);
     expect(body.pending.funeralClaimsToSettle.total).toBe(2);
     expect(body.pending.memosToReview.total).toBe(1);
-    expect(body.summary).toMatchObject({ activeEmployees: 2, funeralCount: 2 });
+    expect(body.summary).toMatchObject({ activeEmployees: 3, funeralCount: 2 });
   });
 });

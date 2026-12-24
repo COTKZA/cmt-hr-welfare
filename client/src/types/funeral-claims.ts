@@ -1,4 +1,4 @@
-import type { EmployeeSummary } from "./common";
+import type { EmployeeSummary, NamedRef } from "./common";
 import type { FormRevision } from "./form-revisions";
 
 /** พนักงานเสียชีวิตเอง */
@@ -62,6 +62,11 @@ export interface Relationship {
 export interface FuneralRate {
   id: number;
   relationship: { code: string; nameTh: string };
+  /** null = ทุกบริษัทที่ไม่มีอัตราของตัวเอง */
+  company: (NamedRef & { code: string }) | null;
+  /** null ทั้งคู่ = ทุกระดับ */
+  minLevel: number | null;
+  maxLevel: number | null;
   minServiceMonths: number;
   maxServiceMonths: number | null;
   amount: number;
@@ -71,6 +76,9 @@ export interface FuneralRate {
 
 export interface FuneralRateInput {
   relationshipCode: string;
+  companyId: number | null;
+  minLevel: number | null;
+  maxLevel: number | null;
   minServiceMonths: number;
   maxServiceMonths: number | null;
   amount: number;

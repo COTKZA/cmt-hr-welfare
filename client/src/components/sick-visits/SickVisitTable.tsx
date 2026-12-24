@@ -1,6 +1,8 @@
-import { Check, Eye, Pencil, PenLine, Trash2 } from "lucide-react";
+import { Check, Pencil, PenLine, Trash2 } from "lucide-react";
 import DataTable from "@/components/common/DataTable";
 import IconButton from "@/components/common/IconButton";
+import RowAction from "@/components/common/RowAction";
+import RowLink from "@/components/common/RowLink";
 import StatusBadge from "@/components/common/StatusBadge";
 import { formatDate } from "@/utils/date";
 import { formatMoney } from "@/utils/money";
@@ -20,41 +22,37 @@ export default function SickVisitTable({ visits, canManage, onAction }: Props) {
   const actions = (visit: SickVisit) => {
     const action = (type: SickVisitAction) => () => onAction(type, visit);
     const { name } = visit.employee;
-    return (
-      <span className="inline-flex">
-        <IconButton
-          icon={Eye}
-          label={`ดูรายละเอียด ${name}`}
-          onClick={action("view")}
+    if (!canManage || visit.status === "RECEIVED") return null;
+    if (visit.status === "WAITING_RECEIPT") {
+      return (
+        <RowAction
+          icon={PenLine}
+          text="ลงชื่อรับของ"
+          target={name}
+          onClick={action("receive")}
         />
-        {canManage && visit.status === "WAITING_APPROVAL" && (
-          <>
-            <IconButton
-              icon={Check}
-              label={`อนุมัติ ${name}`}
-              onClick={action("approve")}
-            />
-            <IconButton
-              icon={Pencil}
-              label={`แก้ไข ${name}`}
-              onClick={action("edit")}
-            />
-            <IconButton
-              icon={Trash2}
-              tone="danger"
-              label={`ลบ ${name}`}
-              onClick={action("delete")}
-            />
-          </>
-        )}
-        {canManage && visit.status === "WAITING_RECEIPT" && (
-          <IconButton
-            icon={PenLine}
-            label={`ลงชื่อรับของ ${name}`}
-            onClick={action("receive")}
-          />
-        )}
-      </span>
+      );
+    }
+    return (
+      <>
+        <RowAction
+          icon={Check}
+          text="อนุมัติ"
+          target={name}
+          onClick={action("approve")}
+        />
+        <IconButton
+          icon={Pencil}
+          label={`แก้ไข ${name}`}
+          onClick={action("edit")}
+        />
+        <IconButton
+          icon={Trash2}
+          tone="danger"
+          label={`ลบ ${name}`}
+          onClick={action("delete")}
+        />
+      </>
     );
   };
 
@@ -68,21 +66,41 @@ export default function SickVisitTable({ visits, canManage, onAction }: Props) {
           header: "วันที่เยี่ยม",
           cell: (visit) => formatDate(visit.visitDate),
         },
-        { header: "พนักงาน", cell: (visit) => visit.employee.name },
+        {
+          header: "พนักงาน",
+          role: "title",
+          cell: (visit) => (
+            <RowLink onClick={() => onAction("view", visit)}>
+              {visit.employee.name}
+            </RowLink>
+          ),
+        },
         { header: "แผนก", cell: (visit) => visit.department.nameTh },
         {
           header: "ค่าใช้จ่าย (บาท)",
           align: "right",
           cell: (visit) => formatMoney(visit.visitCost),
         },
-        { header: "Memo", cell: (visit) => visit.memo?.memoNo ?? "-" },
+        {
+          header: "Memo",
+          cell: (visit) => (
+            <span className="whitespace-nowrap">
+              {visit.memo?.memoNo ?? "-"}
+            </span>
+          ),
+        },
         {
           header: "สถานะ",
           cell: (visit) => (
             <StatusBadge status={sickVisitStatus[visit.status]} />
           ),
         },
-        { header: "จัดการ", align: "right", cell: actions },
+        {
+          header: "จัดการ",
+          role: "actions",
+          align: "right",
+          cell: actions,
+        },
       ]}
     />
   );

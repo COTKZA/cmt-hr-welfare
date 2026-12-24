@@ -1,597 +1,1862 @@
--- =====================================================================
---  ฐานข้อมูลสวัสดิการพนักงาน (hr_welfare_db_new)
---  MySQL 8.0 ขึ้นไป | InnoDB | utf8mb4 / utf8mb4_0900_ai_ci
+-- phpMyAdmin SQL Dump
+-- version 5.2.3
+-- https://www.phpmyadmin.net/
 --
---  ที่มา: FR-WL-002, FR-WL-003, FR-WL-007, FR-WL-011, FR-GA-004
+-- Host: localhost:3306
+-- Generation Time: Dec 24, 2026 at 03:47 AM
+-- Server version: 8.0.30
+-- PHP Version: 8.1.10
+
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
+
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
 --
---  หลักการ
---   1) วันที่เก็บเป็น ค.ศ. (DATE) ส่วน "ปี พ.ศ." เก็บแยกในคอลัมน์ *_year_be
---   2) แผนก/ตำแหน่ง/ราคา/วันเริ่มงาน ถูกคัดลอกไว้ในเอกสาร ณ วันที่ทำรายการ
---      เพื่อให้พิมพ์เอกสารย้อนหลังได้ตรงเดิม แม้พนักงานย้ายแผนกหรือราคาเปลี่ยน
---   3) UNIQUE ใช้กับ "รหัส" เท่านั้น ไม่ใช้กับชื่อภาษาไทย เพราะ
---      utf8mb4_0900_ai_ci ไม่สนใจวรรณยุกต์ (ขาว = ข่าว = ข้าว)
--- =====================================================================
+-- Database: `cmt_hr_db_new`
+--
 
-SET NAMES utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+-- --------------------------------------------------------
 
-CREATE DATABASE IF NOT EXISTS hr_welfare_db_new
-  CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-USE hr_welfare_db_new;
+--
+-- Table structure for table `companies`
+--
 
--- =====================================================================
---  1. ข้อมูลหลัก
--- =====================================================================
+CREATE TABLE `companies` (
+  `id` int UNSIGNED NOT NULL,
+  `code` varchar(10) NOT NULL COMMENT 'รหัสบริษัท',
+  `name_th` varchar(200) NOT NULL COMMENT 'ชื่อบริษัท',
+  `is_active` tinyint(1) NOT NULL DEFAULT '1'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='บริษัท';
 
-CREATE TABLE form_revisions (
-  id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  form_code       VARCHAR(20)  NOT NULL COMMENT 'รหัสแบบฟอร์ม เช่น FR-WL-002',
-  revision_no     SMALLINT UNSIGNED NOT NULL COMMENT 'แก้ไขครั้งที่',
-  title_th        VARCHAR(200) NOT NULL COMMENT 'ชื่อแบบฟอร์ม',
-  effective_date  DATE         NOT NULL COMMENT 'วันที่เริ่มใช้',
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_form_revisions (form_code, revision_no)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='ทะเบียนแบบฟอร์มและครั้งที่แก้ไข (ข้อความท้ายกระดาษ)';
+--
+-- Dumping data for table `companies`
+--
 
-CREATE TABLE companies (
-  id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  code       VARCHAR(10)  NOT NULL COMMENT 'รหัสบริษัท',
-  name_th    VARCHAR(200) NOT NULL COMMENT 'ชื่อบริษัท',
-  is_active  BOOLEAN      NOT NULL DEFAULT TRUE,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_companies_code (code)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='บริษัท';
+INSERT INTO `companies` (`id`, `code`, `name_th`, `is_active`) VALUES
+(1, 'CMT', 'บริษัท คาร์เปท เมกเกอร์ (ประเทศไทย) จำกัด', 1),
+(2, 'P2W', 'บริษัท คาร์เปท เมกเกอร์ พี2ดับบลิว (ประเทศไทย) จำกัด', 1),
+(3, 'IK', 'IK', 1),
+(4, 'IKK', 'IKK', 1),
+(5, 'IKR', 'IKR', 1),
+(6, 'ชค.', 'ชค.', 1);
 
-CREATE TABLE departments (
-  id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  code       VARCHAR(20)  NOT NULL COMMENT 'รหัสแผนก ใช้เป็นส่วนหน้าของเลขที่ Memo ด้วย',
-  name_th    VARCHAR(150) NOT NULL COMMENT 'ชื่อแผนก/หน่วยงาน',
-  is_active  BOOLEAN      NOT NULL DEFAULT TRUE,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_departments_code (code)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='แผนก/หน่วยงาน';
+-- --------------------------------------------------------
 
-CREATE TABLE positions (
-  id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  code       VARCHAR(20)  NOT NULL COMMENT 'รหัสตำแหน่ง',
-  name_th    VARCHAR(150) NOT NULL COMMENT 'ชื่อตำแหน่ง',
-  is_active  BOOLEAN      NOT NULL DEFAULT TRUE,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_positions_code (code)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='ตำแหน่งงาน';
+--
+-- Table structure for table `departments`
+--
 
-CREATE TABLE employees (
-  id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  company_id     INT UNSIGNED NOT NULL,
-  employee_code  VARCHAR(20)  NOT NULL COMMENT 'รหัสพนักงาน',
-  title_th       VARCHAR(30)  NULL COMMENT 'คำนำหน้า',
-  first_name     VARCHAR(100) NOT NULL COMMENT 'ชื่อ',
-  last_name      VARCHAR(100) NOT NULL COMMENT 'สกุล',
-  department_id  INT UNSIGNED NOT NULL COMMENT 'แผนกปัจจุบัน',
-  position_id    INT UNSIGNED NULL COMMENT 'ตำแหน่งปัจจุบัน',
-  hire_date      DATE         NOT NULL COMMENT 'วันเริ่มงาน',
-  end_date       DATE         NULL COMMENT 'วันพ้นสภาพพนักงาน (NULL = ยังทำงานอยู่)',
-  created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_employees_code (company_id, employee_code),
-  KEY ix_employees_name (first_name, last_name),
-  KEY ix_employees_department (department_id),
-  KEY ix_employees_position (position_id),
-  CONSTRAINT fk_employees_company    FOREIGN KEY (company_id)    REFERENCES companies (id),
-  CONSTRAINT fk_employees_department FOREIGN KEY (department_id) REFERENCES departments (id),
-  CONSTRAINT fk_employees_position   FOREIGN KEY (position_id)   REFERENCES positions (id),
-  CONSTRAINT ck_employees_dates CHECK (end_date IS NULL OR end_date >= hire_date)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='พนักงาน';
+CREATE TABLE `departments` (
+  `id` int UNSIGNED NOT NULL,
+  `code` varchar(20) NOT NULL COMMENT 'รหัสแผนก ใช้เป็นส่วนหน้าของเลขที่ Memo ด้วย',
+  `name_th` varchar(150) NOT NULL COMMENT 'ชื่อแผนก/หน่วยงาน',
+  `is_active` tinyint(1) NOT NULL DEFAULT '1'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='แผนก/หน่วยงาน';
 
-CREATE TABLE users (
-  id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  username       VARCHAR(50)  NOT NULL COMMENT 'ชื่อผู้ใช้ (ไม่แยกตัวพิมพ์เล็ก/ใหญ่)',
-  password_hash  VARCHAR(255) NOT NULL COMMENT 'ค่า hash (scrypt) เท่านั้น ห้ามเก็บรหัสผ่านจริง',
-  full_name      VARCHAR(200) NOT NULL COMMENT 'ชื่อ-สกุล ใช้แสดงเป็นผู้ลงชื่อในเอกสาร',
-  role           ENUM('admin','hr','ceo') NOT NULL COMMENT 'สิทธิการใช้งาน',
-  created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_users_username (username)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='ผู้ใช้งานระบบ';
+--
+-- Dumping data for table `departments`
+--
 
-CREATE TABLE sessions (
-  id              VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT 'ค่า SHA-256 ของรหัสใน cookie ไม่เก็บรหัสจริง (แยกตัวพิมพ์เล็ก/ใหญ่)',
-  user_id         INT UNSIGNED NOT NULL COMMENT 'ผู้ใช้ที่ login',
-  created_at      DATETIME(3)  NOT NULL COMMENT 'เวลาที่ login (UTC)',
-  expires_at      DATETIME(3)  NOT NULL COMMENT 'เวลาหมดอายุ (UTC)',
-  last_active_at  DATETIME(3)  NOT NULL COMMENT 'เวลาที่ใช้งานล่าสุด (UTC)',
-  mfa             ENUM('pending','verified') NULL COMMENT 'สถานะการยืนยันตัวตนขั้นที่ 2 (NULL = ไม่ใช้)',
-  metadata        JSON         NULL COMMENT 'ข้อมูลประกอบ เช่น อุปกรณ์ที่ใช้ login',
-  PRIMARY KEY (id),
-  KEY ix_sessions_user (user_id),
-  KEY ix_sessions_expires (expires_at),
-  CONSTRAINT fk_sessions_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='การ login ที่ยังใช้งานอยู่ (cookie session)';
+INSERT INTO `departments` (`id`, `code`, `name_th`, `is_active`) VALUES
+(1, 'ACF', 'บัญชี & การเงิน', 1),
+(2, 'BCF', 'เลย์กาวและเชียริ่ง', 1),
+(3, 'BZD', 'พัฒนาธุรกิจ', 1),
+(4, 'COF', 'สำนักงาน CEO', 1),
+(5, 'DMS', 'ขายในประเทศ', 1),
+(6, 'DSS', 'สนับสนุนการขายในประเทศ', 1),
+(7, 'DYE', 'ย้อม', 1),
+(8, 'EXP', 'ขายต่างประเทศ', 1),
+(9, 'HRD', 'พัฒนาบุคลากรและแรงงานสัมพันธ์', 1),
+(10, 'HRM', 'บริหารผลตอบแทน', 1),
+(11, 'ITP', 'เทคโนโลยีสารสนเทศ/จัดซื้อ', 1),
+(12, 'LOG', 'นำเข้าและจัดส่ง', 1),
+(13, 'MKT', 'การตลาด', 1),
+(14, 'NA', 'ไม่ระบุแผนก', 1),
+(15, 'O2O', 'ขายและการตลาด O2O', 1),
+(16, 'PLN', 'วางแผนการผลิต', 1),
+(17, 'PQA', 'วิศวกรรมกระบวนการและควบคุมคุณภาพ', 1),
+(18, 'PRO', 'เตรียมการผลิต', 1),
+(19, 'QAS', 'ประกันคุณภาพ', 1),
+(20, 'QUS', 'ระบบคุณภาพ', 1),
+(21, 'RPD', 'วิจัยและพัฒนาผลิตภัณฑ์', 1),
+(22, 'SCM', 'Supply Chain', 1),
+(23, 'SHE', 'ความปลอดภัย อาชีวอนามัย และสิ่งแวดล้อม', 1),
+(24, 'TUF', 'ทอ', 1),
+(25, 'YPE', 'เตรียมวัตถุดิบ', 1);
 
--- =====================================================================
---  2. FR-GA-004  General Memorandum
--- =====================================================================
+-- --------------------------------------------------------
 
-CREATE TABLE memos (
-  id                INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  department_id     INT UNSIGNED NOT NULL COMMENT 'หน่วยงานผู้แจ้ง (ส่วนที่ 1 ของเลขที่)',
-  memo_year_be      SMALLINT UNSIGNED NOT NULL COMMENT 'ปี พ.ศ. (ส่วนที่ 2 ของเลขที่)',
-  seq_no            INT UNSIGNED NOT NULL COMMENT 'ลำดับที่ (ส่วนที่ 3 ของเลขที่)',
-  to_text           VARCHAR(500) NOT NULL COMMENT 'เรียน',
-  cc_text           VARCHAR(500) NULL COMMENT 'สำเนาเรียน',
-  subject           VARCHAR(300) NOT NULL COMMENT 'เรื่อง',
-  urgency           ENUM('WITHIN_6_DAYS','WITHIN_3_DAYS','WITHIN_1_DAY','WITHIN_HALF_DAY','IMMEDIATE','OTHER')
-                    NOT NULL COMMENT 'ความสำคัญเร่งด่วน (วันทำการ)',
-  urgency_other     VARCHAR(200) NULL COMMENT 'ความเร่งด่วนอื่นๆ (ระบุ)',
-  body              TEXT         NOT NULL COMMENT 'ข้อความ',
-  -- "จึงเรียนมาเพื่อทราบ และ ..." เลือกได้หลายช่อง
-  req_handle        BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'โปรดจัดการ',
-  req_file          BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'โปรดเก็บเข้าแฟ้ม',
-  req_approval      BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'เพื่อการอนุมัติของท่าน',
-  req_comment       BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'ขอความคิดเห็นจากท่าน',
-  req_contact       BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'โปรดติดต่อข้าพเจ้าภายในเวลา',
-  contact_by_time   TIME         NULL COMMENT 'เวลาที่ให้ติดต่อกลับ',
-  req_return        BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'ส่ง...คืนด้วย',
-  return_item       VARCHAR(200) NULL COMMENT 'สิ่งที่ให้ส่งคืน',
-  req_inform        BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'แจ้งให้ผู้ที่เกี่ยวข้องทราบ',
-  inform_by_at      DATETIME     NULL COMMENT 'ให้แจ้งภายในวันที่/เวลา',
-  prepared_by       INT UNSIGNED NOT NULL COMMENT 'ผู้จัดเตรียมเอกสาร (users.id)',
-  reviewed_by       INT UNSIGNED NULL COMMENT 'ผู้ทบทวนเอกสาร (users.id)',
-  reviewed_at       DATETIME     NULL,
-  approved_by       INT UNSIGNED NULL COMMENT 'ผู้อนุมัติเอกสาร (users.id)',
-  approved_at       DATETIME     NULL,
-  created_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_memos_no (department_id, memo_year_be, seq_no),
-  KEY ix_memos_prepared (prepared_by),
-  KEY ix_memos_reviewed (reviewed_by),
-  KEY ix_memos_approved (approved_by),
-  CONSTRAINT fk_memos_department FOREIGN KEY (department_id) REFERENCES departments (id),
-  CONSTRAINT fk_memos_prepared   FOREIGN KEY (prepared_by)   REFERENCES users (id),
-  CONSTRAINT fk_memos_reviewed   FOREIGN KEY (reviewed_by)   REFERENCES users (id),
-  CONSTRAINT fk_memos_approved   FOREIGN KEY (approved_by)   REFERENCES users (id),
-  CONSTRAINT ck_memos_year    CHECK (memo_year_be BETWEEN 2500 AND 2700),
-  CONSTRAINT ck_memos_urgency CHECK (urgency <> 'OTHER' OR urgency_other IS NOT NULL)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='FR-GA-004 ส่วนที่ 1 ผู้แจ้งข่าวสาร';
+--
+-- Table structure for table `employees`
+--
 
-CREATE TABLE memo_responses (
-  id                 INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  memo_id            INT UNSIGNED NOT NULL,
-  related_persons    VARCHAR(1000) NULL COMMENT 'ผู้ที่เกี่ยวข้องมี',
-  via_direct         BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'บอกกล่าวโดยตรง',
-  via_phone          BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'ทางโทรศัพท์',
-  via_meeting        BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'การประชุมชี้แจง',
-  via_morning_talk   BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'Morning Talk',
-  via_other          VARCHAR(200) NULL COMMENT 'ช่องทางอื่นๆ (ระบุ)',
-  informed_at        DATETIME     NULL COMMENT 'แจ้งเมื่อวันที่/เวลา',
-  other_note         VARCHAR(1000) NULL COMMENT 'อื่นๆ (ระบุ)',
-  handled_by         INT UNSIGNED NOT NULL COMMENT 'ผู้แจ้ง/ผู้ดำเนินการ (employees.id เพราะอาจไม่มีบัญชีผู้ใช้)',
-  handled_position_id INT UNSIGNED NULL COMMENT 'ตำแหน่งผู้ดำเนินการ ณ วันที่ลงชื่อ',
-  handled_date       DATE         NOT NULL,
-  closed_by          INT UNSIGNED NULL COMMENT 'ผู้ตรวจสอบและอนุมัติปิด (users.id)',
-  closed_position_id INT UNSIGNED NULL COMMENT 'ตำแหน่งผู้อนุมัติปิด ณ วันที่ลงชื่อ',
-  closed_date        DATE         NULL,
-  PRIMARY KEY (id),
-  KEY ix_memo_responses_memo (memo_id),
-  KEY ix_memo_responses_handled (handled_by),
-  KEY ix_memo_responses_closed (closed_by),
-  KEY ix_memo_responses_hpos (handled_position_id),
-  KEY ix_memo_responses_cpos (closed_position_id),
-  CONSTRAINT fk_memo_responses_memo    FOREIGN KEY (memo_id)    REFERENCES memos (id) ON DELETE CASCADE,
-  CONSTRAINT fk_memo_responses_handled FOREIGN KEY (handled_by) REFERENCES employees (id),
-  CONSTRAINT fk_memo_responses_closed  FOREIGN KEY (closed_by)  REFERENCES users (id),
-  CONSTRAINT fk_memo_responses_hpos    FOREIGN KEY (handled_position_id) REFERENCES positions (id),
-  CONSTRAINT fk_memo_responses_cpos    FOREIGN KEY (closed_position_id)  REFERENCES positions (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='FR-GA-004 ส่วนที่ 2 ผู้รับข่าวสาร (1 Memo ตอบได้หลายหน่วยงาน)';
+CREATE TABLE `employees` (
+  `id` int UNSIGNED NOT NULL,
+  `company_id` int UNSIGNED NOT NULL,
+  `employee_code` varchar(20) NOT NULL COMMENT 'รหัสพนักงาน',
+  `title_prefix` varchar(30) DEFAULT NULL COMMENT 'คำนำหน้า',
+  `first_name` varchar(100) NOT NULL COMMENT 'ชื่อ',
+  `last_name` varchar(100) NOT NULL COMMENT 'สกุล',
+  `department_id` int UNSIGNED NOT NULL COMMENT 'แผนกปัจจุบัน',
+  `position_id` int UNSIGNED DEFAULT NULL COMMENT 'ตำแหน่งปัจจุบัน',
+  `level` tinyint UNSIGNED DEFAULT NULL COMMENT 'ระดับตาม Excel เลขน้อย = ตำแหน่งสูง, 99 = ไม่ได้จัดระดับ',
+  `employee_type` enum('PERMANENT','TEMPORARY') NOT NULL DEFAULT 'PERMANENT' COMMENT 'ประเภทพนักงาน (PERMANENT = ประจำ, TEMPORARY = ชั่วคราว)',
+  `hire_date` date DEFAULT NULL COMMENT 'วันเริ่มงาน (NULL ได้เฉพาะพนักงานชั่วคราว)',
+  `end_date` date DEFAULT NULL COMMENT 'วันพ้นสภาพพนักงาน (NULL = ยังทำงานอยู่)',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ;
 
--- =====================================================================
---  3. FR-WL-007  เยี่ยมไข้
--- =====================================================================
+--
+-- Dumping data for table `employees`
+--
 
-CREATE TABLE sick_visits (
-  id                 INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  employee_id        INT UNSIGNED NOT NULL COMMENT 'พนักงานที่เจ็บป่วย',
-  department_id      INT UNSIGNED NOT NULL COMMENT 'แผนก ณ วันที่เยี่ยม',
-  visit_date         DATE         NOT NULL COMMENT 'วันที่เยี่ยมไข้',
-  visit_cost         DECIMAL(10,2) NOT NULL COMMENT 'ค่าใช้จ่ายในการเยี่ยมไข้ (บาท)',
-  illness_cause      VARCHAR(500) NOT NULL COMMENT 'สาเหตุการเจ็บป่วย (ข้อมูลสุขภาพ ควรจำกัดสิทธิ์)',
-  approved_date      DATE         NULL COMMENT 'วันที่อนุมัติ (หัวแบบฟอร์ม)',
-  approved_by        INT UNSIGNED NULL COMMENT 'ผู้อนุมัติ (users.id)',
-  received_by_name   VARCHAR(200) NULL COMMENT 'ผู้ลงชื่อรับของเยี่ยมไข้ (อาจเป็นญาติ)',
-  received_at        DATETIME     NULL,
-  signature_path     VARCHAR(255) NULL COMMENT 'ที่เก็บไฟล์ลายเซ็น',
-  memo_id            INT UNSIGNED NULL COMMENT 'Memo รายงานการเยี่ยมไข้ FR-GA-004',
-  created_at         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  KEY ix_sick_visits_employee (employee_id, visit_date),
-  KEY ix_sick_visits_date (visit_date),
-  KEY ix_sick_visits_department (department_id),
-  KEY ix_sick_visits_approved (approved_by),
-  KEY ix_sick_visits_memo (memo_id),
-  CONSTRAINT fk_sick_visits_employee   FOREIGN KEY (employee_id)   REFERENCES employees (id),
-  CONSTRAINT fk_sick_visits_department FOREIGN KEY (department_id) REFERENCES departments (id),
-  CONSTRAINT fk_sick_visits_approved   FOREIGN KEY (approved_by)   REFERENCES users (id),
-  CONSTRAINT fk_sick_visits_memo       FOREIGN KEY (memo_id)       REFERENCES memos (id),
-  CONSTRAINT ck_sick_visits_cost CHECK (visit_cost >= 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='FR-WL-007 บันทึกสวัสดิการเยี่ยมไข้';
+INSERT INTO `employees` (`id`, `company_id`, `employee_code`, `title_prefix`, `first_name`, `last_name`, `department_id`, `position_id`, `level`, `employee_type`, `hire_date`, `end_date`, `created_at`, `updated_at`) VALUES
+(1, 1, '3220007', 'นางสาว', 'คำแสน', 'ชัยแสง', 17, 111, 6, 'PERMANENT', '1989-06-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(2, 1, '3220012', 'นางสาว', 'จินตะนา', 'ปัตตะ', 18, 29, 9, 'PERMANENT', '1989-12-12', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(3, 1, '3320018', 'นางสาว', 'ทองใบ', 'ฝ่ายสุนย์', 2, 69, 11, 'PERMANENT', '1990-07-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(4, 1, '3420025', 'นาย', 'ประยูร', 'แก้วน้อย', 24, 78, 10, 'PERMANENT', '1991-02-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(5, 1, '3420027', 'นางสาว', 'นภัสนันท์', 'เมืองขวา', 24, 90, 10, 'PERMANENT', '1991-04-15', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(6, 1, '3520033', 'นางสาว', 'ประไพร', 'จุกแก้ว', 2, 122, 8, 'PERMANENT', '1992-07-02', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(7, 1, '3620042', 'นางสาว', 'อรุณี', 'รัตนพร', 24, 135, 8, 'PERMANENT', '1993-08-05', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(8, 1, '3620043', 'นางสาว', 'มัจฉา', 'ภักชัย', 25, 82, 10, 'PERMANENT', '1993-11-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(9, 1, '3920066', 'นาง', 'ละมัย', 'หัสโร', 24, 90, 11, 'PERMANENT', '1996-05-07', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(10, 1, '3920067', 'นาง', 'อรุณี', 'มิ่งขวัญตา', 24, 90, 11, 'PERMANENT', '1996-05-07', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(11, 1, '3920068', 'นาง', 'สุวงเดือน', 'ชมมอญ', 24, 90, 11, 'PERMANENT', '1996-05-07', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(12, 1, '3920070', 'นาง', 'ทองไสย์', 'บัวศรี', 24, 90, 11, 'PERMANENT', '1996-05-07', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(13, 1, '3920073', 'นาง', 'เจียว', 'กรุยกระโทก', 24, 132, 8, 'PERMANENT', '1996-08-05', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(14, 1, '3920076', 'นาย', 'สมโพช', 'มิ่งขวัญตา', 25, 123, 8, 'PERMANENT', '1996-09-11', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(15, 1, '3920079', 'นาง', 'วงเดือน', 'พวงจำปา', 2, 125, 8, 'PERMANENT', '1996-11-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(16, 1, '4020081', 'นางสาว', 'ปาริชาติ', 'ชำนาญไพร', 25, 82, 11, 'PERMANENT', '1997-01-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(17, 1, '4020085', 'นางสาว', 'สุเนตร', 'จงกลาง', 2, 95, 11, 'PERMANENT', '1997-02-13', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(18, 1, '4020098', 'นางสาว', 'สมจิต', 'แอแป', 18, 146, 7, 'PERMANENT', '1997-06-30', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(19, 1, '4120112', 'นาง', 'อังสุมาริน', 'ผาณิตพันธ์', 24, 89, 11, 'PERMANENT', '1998-03-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(20, 1, '4120122', 'นาง', 'วารุณี', 'คำแย้ม', 24, 90, 11, 'PERMANENT', '1998-05-18', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(21, 1, '4120129', 'นาย', 'สันนิวาท', 'วงษ์โยธา', 19, 141, 7, 'PERMANENT', '1998-07-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(22, 1, '4220150', 'นาง', 'เชาวนี', 'ชนยุทธ', 2, 95, 11, 'PERMANENT', '1999-03-29', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(23, 1, '4220161', 'นาย', 'สุรพงษ์', 'แก้วมาลา', 24, 90, 11, 'PERMANENT', '1999-07-07', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(24, 1, '4320187', 'นางสาว', 'ชฎาพร', 'ประจันทร์ศรี', 24, 90, 11, 'PERMANENT', '2000-05-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(25, 1, '4320191', 'นาย', 'ธีระ', 'จูตะวิริยะสกุล', 12, 51, 5, 'PERMANENT', '2000-05-31', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(26, 1, '4420209', 'นาง', 'นฤมล', 'ทะวะระ', 16, 16, 9, 'PERMANENT', '2001-01-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(27, 1, '4420221', 'นางสาว', 'จันทร์ทิพย์', 'อินทร์จันทร์', 24, 90, 11, 'PERMANENT', '2001-05-30', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(28, 1, '4420222', 'นาง', 'กนกกาญจน์', 'เลิศวิชากุล รอยด์เฮาส์', 8, 153, 6, 'PERMANENT', '2001-06-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(29, 1, '4420225', 'นาย', 'สายันต์', 'พานะ', 2, 100, 11, 'PERMANENT', '2001-06-23', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(30, 1, '4520249', 'นางสาว', 'พนิดา', 'สอนชา', 24, 90, 11, 'PERMANENT', '2002-07-15', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(31, 1, '4620291', 'นาย', 'เชาวลิต', 'มาศยะ', 25, 109, 6, 'PERMANENT', '2003-05-27', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(32, 1, '4720337', 'นางสาว', 'ประมวญ', 'ขาวจันอัด', 2, 124, 8, 'PERMANENT', '2004-01-26', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(33, 1, '4820416', 'นาย', 'สนิท', 'อัตถาชน', 24, 90, 11, 'PERMANENT', '2005-03-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(34, 1, '4820447', 'นาย', 'ดุสิต', 'ทองเที่ยง', 17, 41, 9, 'PERMANENT', '2005-05-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(35, 1, '4820457', 'นางสาว', 'ระเบียบ', 'อัตถาชน', 24, 90, 11, 'PERMANENT', '2005-05-09', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(36, 1, '4820474', 'นางสาว', 'อนงลักษณ์', 'หงษี', 2, 93, 11, 'PERMANENT', '2005-05-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(37, 1, '4820492', 'นาง', 'ปาริตตา', 'สายเพีย', 25, 82, 11, 'PERMANENT', '2005-06-29', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(38, 1, '4820514', 'นางสาว', 'สมัย', 'จุกแก้ว', 2, 95, 11, 'PERMANENT', '2005-07-13', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(39, 1, '4820571', 'นาย', 'พิเชษฐ์', 'งาเกาะ', 2, 74, 11, 'PERMANENT', '2005-08-17', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(40, 1, '4820687', 'นาย', 'กิตติพงศ์', 'ลีลาศสง่างาม', 24, 101, 10, 'PERMANENT', '1997-03-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(41, 1, '4820716', 'นางสาว', 'นงนุช', 'อัตถาชน', 24, 90, 11, 'PERMANENT', '2005-01-17', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(42, 1, '4920769', 'นาง', 'กิ่งผกา', 'ศิริวราดร', 12, 142, 7, 'PERMANENT', '2006-02-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(43, 1, '4920875', 'นาย', 'อดิศร', 'จำปาทอง', 17, 7, 9, 'PERMANENT', '2006-06-05', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(44, 1, '4920930', 'นาย', 'ประเชิญ', 'นิลแก้ว', 24, 88, 11, 'PERMANENT', '2004-05-18', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(45, 1, '4920940', 'นาย', 'อนุรักษ์', 'แถวเพีย', 17, 7, 9, 'PERMANENT', '2006-08-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(46, 1, '4920951', 'นางสาว', 'สมร', 'ลาปราบ', 2, 75, 11, 'PERMANENT', '2006-09-21', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(47, 1, '4920973', 'นาง', 'ดารา', 'สุ่มคำ', 24, 87, 11, 'PERMANENT', '1997-10-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(48, 1, '4920996', 'นาง', 'จงจิตร', 'ภูมิมาลา', 2, 80, 11, 'PERMANENT', '1997-03-12', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(49, 1, '4920998', 'นางสาว', 'วันวิสา', 'ทะวะระ', 24, 87, 11, 'PERMANENT', '1997-01-02', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(50, 1, '4921014', 'นาง', 'กรรณิการ์', 'โพธิ์ไพร', 11, 5, 9, 'PERMANENT', '2001-09-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(51, 1, '5121232', 'นาง', 'ลอองดาว', 'ศิลป์ธนภรณ์', 24, 90, 11, 'PERMANENT', '2008-05-26', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(52, 1, '5121311', 'นางสาว', 'จันทร์เพ็ญ', 'ชัยหานิตย์', 24, 90, 11, 'PERMANENT', '2008-12-15', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(53, 1, '5221393', 'นาย', 'ศรชัย', 'ผิวขม', 24, 90, 11, 'PERMANENT', '2009-07-06', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(54, 1, '5321481', 'นางสาว', 'วิลาสินี', 'ดัชถุยาวัตร', 16, 27, 9, 'PERMANENT', '2010-01-11', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(55, 1, '5321493', 'นางสาว', 'พนัสดา', 'ทองสี', 2, 69, 11, 'PERMANENT', '2010-02-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(56, 1, '5321517', 'นาย', 'เอกวิทย์', 'งามประเสริฐ', 2, 100, 10, 'PERMANENT', '2010-03-26', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(57, 1, '5321566', 'นางสาว', 'ดรุณี', 'ไกรวิทูร', 10, 113, 6, 'PERMANENT', '2002-06-17', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(58, 1, '5321570', 'นางสาว', 'กาญจนา', 'ตั้งกิจวัฒนา', 10, 18, 9, 'PERMANENT', '2007-10-31', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(59, 1, '5321575', 'นาง', 'กฤษณา', 'มณีวงษ์', 16, 16, 9, 'PERMANENT', '1999-10-06', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(60, 1, '5321594', 'นาย', 'ดุลยรัชต์', 'สุขบุญญสถิตย์', 11, 62, 4, 'PERMANENT', '2004-09-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(61, 1, '5321634', 'นาย', 'กฤษณะ', 'สุวรรณภักดี', 24, 63, 4, 'PERMANENT', '2010-08-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(62, 1, '5321666', 'นางสาว', 'อริสรา', 'สงแดง', 2, 69, 11, 'PERMANENT', '2010-09-27', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(63, 1, '5421850', 'นาย', 'วันเฉลิม', 'สุขสวัสดิ์', 2, 136, 8, 'PERMANENT', '2011-05-09', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(64, 1, '5421963', 'นาย', 'บัณฑิตย์', 'ใจกระเสริม', 24, 90, 11, 'PERMANENT', '2011-08-18', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(65, 1, '5421987', 'นาย', 'สมชิต', 'แก่นจันทร์', 24, 90, 11, 'PERMANENT', '2011-09-15', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(66, 1, '5522111', 'นาย', 'นรินทร์', 'ลีทะหาร', 24, 90, 11, 'PERMANENT', '2012-02-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(67, 1, '5522135', 'นาย', 'อัครพงศ์', 'ศรีธรราษฎร์', 24, 137, 8, 'PERMANENT', '2012-03-15', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(68, 1, '5522208', 'นางสาว', 'ณัฐฌา', 'คำสาริรักษ์', 18, 33, 9, 'PERMANENT', '2012-05-30', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(69, 1, '5522292', 'นางสาว', 'เกษร', 'ปักการะโน', 24, 129, 8, 'PERMANENT', '2012-08-11', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(70, 1, '5522293', 'นาย', 'พิชัย', 'ภูชาดา', 24, 81, 10, 'PERMANENT', '2012-08-11', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(71, 1, '5622345', 'นางสาว', 'น้ำฝน', 'งากระโทก', 2, 75, 11, 'PERMANENT', '2013-01-02', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(72, 1, '5622404', 'นาย', 'สุทิน', 'ยืนยาว', 24, 110, 6, 'PERMANENT', '2013-02-22', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(73, 1, '5622437', 'นาย', 'สมจิตร', 'คงพิลา', 12, 70, 10, 'PERMANENT', '2013-04-04', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(74, 1, '5622460', 'นางสาว', 'พนิดา', 'โพธิ์จันทร์', 18, 30, 9, 'PERMANENT', '2013-04-29', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(75, 1, '5622506', 'นางสาว', 'ปทุม', 'เหนือศรี', 1, 49, 5, 'PERMANENT', '2013-05-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(76, 1, '5622615', 'นางสาว', 'ศุภวรรณ', 'สูงเพีย', 2, 75, 11, 'PERMANENT', '2013-09-12', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(77, 1, '5622650', 'นางสาว', 'วิจิตตา', 'ฝ่ายสูน', 17, 7, 9, 'PERMANENT', '2013-11-07', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(78, 1, '5622660', 'นางสาว', 'มนัสชนก', 'วรรณศิริ', 24, 87, 11, 'PERMANENT', '2013-11-18', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(79, 1, '5722680', 'นาย', 'ปิยะ', 'วรรณศรี', 9, 92, 11, 'PERMANENT', '2014-01-02', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(80, 1, '5722717', 'นาย', 'ปรีชา', 'คำแย้ม', 24, 90, 11, 'PERMANENT', '2014-01-21', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(81, 1, '5722863', 'นางสาว', 'ปาณิศา', 'พิริยะวรรธน์', 21, 56, 5, 'PERMANENT', '2014-05-05', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(82, 1, '5722875', 'นางสาว', 'แสงสุรี', 'เคนไธสง', 17, 7, 9, 'PERMANENT', '2014-05-07', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(83, 1, '5723009', 'นาย', 'หฤษ', 'เสนาจอหอ', 7, 121, 8, 'PERMANENT', '2014-07-29', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(84, 1, '5723059', 'นางสาว', 'ขวัญตา', 'ภูเขียวคาม', 1, 138, 7, 'PERMANENT', '2014-09-11', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(85, 1, '5723070', 'นางสาว', 'สุรีรัตน์', 'ชาวโพธิ์', 1, 21, 9, 'PERMANENT', '2014-08-27', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(86, 1, '5723098', 'นาง', 'พรทิพย์', 'มงคลแสน', 2, 69, 11, 'PERMANENT', '2014-11-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(87, 1, '5823157', 'นาง', 'จารุณี', 'พยุงดี', 2, 75, 11, 'PERMANENT', '2015-01-12', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(88, 1, '5823165', 'นาย', 'สราวุธ', 'วัลลา', 25, 71, 11, 'PERMANENT', '2015-01-26', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(89, 1, '5823240', 'นางสาว', 'พัชรี', 'ใสปัน', 18, 33, 9, 'PERMANENT', '2015-03-30', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(90, 1, '5823288', 'นางสาว', 'จริยา', 'เรืองวรรณศักดิ์', 8, 58, 5, 'PERMANENT', '2015-06-02', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(91, 1, '5823297', 'นาย', 'บรรเจิด', 'ชาติชนบท', 2, 105, 6, 'PERMANENT', '2015-06-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(92, 1, '5823305', 'นางสาว', 'จันทร์ทิพย์', 'เผยศิริ', 24, 130, 8, 'PERMANENT', '2015-07-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(93, 1, '5823411', 'นางสาว', 'รำไพร', 'ไชยศรี', 24, 128, 8, 'PERMANENT', '2015-10-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(94, 1, '5823434', 'นาย', 'สุริยา', 'ศรีปัญญา', 7, 97, 11, 'PERMANENT', '2015-11-09', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(95, 1, '5823439', 'นางสาว', 'นกน้อย', 'บุญลือ', 24, 131, 8, 'PERMANENT', '2015-11-02', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(96, 1, '5922024', 'นางสาว', 'นวลออง', 'สูงเพีย', 25, 82, 11, 'PERMANENT', '2016-02-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(97, 1, '5922064', 'นาย', 'ประเวช', 'กองนาง', 7, 73, 10, 'PERMANENT', '2016-03-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(98, 1, '5922084', 'นางสาว', 'พรพิมล', 'สุนทรพินิจ', 2, 75, 11, 'PERMANENT', '2016-04-18', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(99, 1, '5922095', 'นางสาว', 'อรุโณทัย', 'ทองรักษ์', 25, 7, 9, 'PERMANENT', '2016-04-25', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(100, 1, '5922124', 'นาย', 'ไสว', 'ฉวีวงศ์', 2, 74, 11, 'PERMANENT', '2016-05-09', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(101, 1, '5923149', 'นางสาว', 'ไพลิน', 'จันทาสี', 24, 90, 11, 'PERMANENT', '2016-06-15', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(102, 1, '5923172', 'นางสาว', 'อระยาณี', 'นาชิน', 2, 126, 8, 'PERMANENT', '2016-07-04', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(103, 1, '5923189', 'นาย', 'นิยม', 'วงเวียน', 24, 86, 11, 'PERMANENT', '2016-07-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(104, 1, '5923208', 'นาย', 'สมพร', 'ธิรานนท์', 17, 7, 9, 'PERMANENT', '2016-07-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(105, 1, '5923266', 'นาง', 'มณีรัต', 'อ่อนสาท้าว', 24, 90, 10, 'PERMANENT', '2016-09-20', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(106, 1, '5923274', 'นาง', 'สวัย', 'คำแท่ง', 24, 90, 11, 'PERMANENT', '2016-09-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(107, 1, '5923331', 'นางสาว', 'นิตยา', 'โทราต', 7, 14, 8, 'PERMANENT', '2016-11-07', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(108, 1, '5923342', 'นาง', 'ชุติญา', 'มเริงไชย', 2, 69, 11, 'PERMANENT', '2016-10-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(109, 1, '6022112', 'นาย', 'อำนาจ', 'สาเจริญ', 24, 148, 7, 'PERMANENT', '2017-03-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(110, 1, '6022392', 'นาง', 'รัศมี', 'พลโยธา', 24, 86, 11, 'PERMANENT', '2017-10-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(111, 1, '6022406', 'นาย', 'ขจรเกียรติ', 'แสงจันทร์', 25, 71, 11, 'PERMANENT', '2017-11-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(112, 1, '6022422', 'นางสาว', 'วิภาดา', 'โยธาวิจิตร', 24, 86, 11, 'PERMANENT', '2017-11-20', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(113, 1, '6122508', 'นางสาว', 'อัมพร', 'พิมทอง', 18, 29, 9, 'PERMANENT', '2018-02-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(114, 1, '6122540', 'นางสาว', 'สุกัญญา', 'สีเล', 24, 90, 11, 'PERMANENT', '2018-03-13', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(115, 1, '6122546', 'นางสาว', 'นวอร', 'ไชยวิเศษ', 25, 82, 9, 'PERMANENT', '2018-03-28', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(116, 1, '6122553', 'นาย', 'หนูจีน', 'สงแดง', 2, 100, 11, 'PERMANENT', '2018-03-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(117, 1, '6122572', 'นาย', 'ศราวุธ', 'มีเงิน', 17, 106, 9, 'PERMANENT', '2018-04-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(118, 1, '6122664', 'นาย', 'ทองธรรม', 'สอนอินทร์', 24, 86, 11, 'PERMANENT', '2018-06-25', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(119, 1, '6122714', 'นางสาว', 'บัวเงิน', 'สูงเพีย', 24, 132, 8, 'PERMANENT', '2018-08-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(120, 1, '6222003', 'นาย', 'คำพันธ์', 'รักธรรม', 25, 82, 11, 'PERMANENT', '2019-01-05', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(121, 1, '6222038', 'นางสาว', 'ทองไส', 'หล้าอยู่', 24, 90, 11, 'PERMANENT', '2019-01-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(122, 1, '6222107', 'นาย', 'สุริยา', 'คันทะพรม', 25, 71, 11, 'PERMANENT', '2019-04-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(123, 1, '6222129', 'นางสาว', 'นุชรินทร์', 'สุวรรณโสภา', 1, 21, 9, 'PERMANENT', '2019-05-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(124, 1, '6222204', 'นาย', 'สมัช', 'เค้ายาง', 7, 97, 11, 'PERMANENT', '2019-09-09', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(125, 1, '6222206', 'นาย', 'สมปอง', 'พาสี', 7, 115, 6, 'PERMANENT', '2019-09-17', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(126, 1, '6320021', 'นางสาว', 'วรรณดี', 'สินโพธิ์', 24, 90, 11, 'PERMANENT', '2020-02-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(127, 1, '6320031', 'นาง', 'อรัญญา', 'แสงจันทร์', 24, 90, 11, 'PERMANENT', '2020-05-25', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(128, 1, '6320037', 'นาง', 'ณัฐนัน', 'ภูชาดา', 24, 90, 11, 'PERMANENT', '2020-06-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(129, 1, '6320041', 'นาย', 'พิจิตร', 'บุญเทพ', 2, 100, 11, 'PERMANENT', '2020-06-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(130, 1, '6320046', 'นางสาว', 'ศรีประจันทร์', 'บุตรโชติ', 24, 127, 8, 'PERMANENT', '2020-08-05', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(131, 1, '6420018', 'นาย', 'จีรศักดิ์', 'โทโม', 24, 101, 11, 'PERMANENT', '2021-03-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(132, 1, '6420020', 'นาย', 'ธวัชชัย', 'กระแสร์', 25, 82, 11, 'PERMANENT', '2021-03-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(133, 1, '6420030', 'นาย', 'ชุมทอง', 'แสงจันทร์', 24, 78, 11, 'PERMANENT', '2017-09-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(134, 1, '6420035', 'นาย', 'อภิชัย', 'ทองไทย', 13, 33, 9, 'PERMANENT', '2020-11-02', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(135, 1, '6420036', 'นาย', 'ณัฐภาส', 'เสนาสิงห์', 11, 40, 9, 'PERMANENT', '2018-09-10', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(136, 1, '6420037', 'นางสาว', 'เอื้อ', 'มาศรี', 11, 139, 7, 'PERMANENT', '2012-05-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(137, 1, '6420084', 'นาย', 'กิตติชัย', 'สินเธาว์', 24, 91, 11, 'PERMANENT', '2021-05-31', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(138, 1, '6420112', 'นางสาว', 'พรทิพย์', 'สายบุดดี', 9, 134, 8, 'PERMANENT', '2021-07-05', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(139, 1, '6420120', 'นาย', 'กฤษณะ', 'แดงมีศรี', 7, 97, 11, 'PERMANENT', '2021-07-26', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(140, 1, '6420130', 'นาย', 'อนุวัต', 'ระบุตร', 25, 71, 11, 'PERMANENT', '2021-08-09', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(141, 1, '6420143', 'นางสาว', 'อรทัย', 'ใจแน่น', 11, 13, 9, 'PERMANENT', '2021-08-30', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(142, 1, '6420144', 'นาง', 'สายฝน', 'แสงจันทร์', 8, 29, 9, 'PERMANENT', '2021-08-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(143, 1, '6520016', 'นางสาว', 'วรารัตน์', 'จันทร์โฮม', 23, 4, 99, 'PERMANENT', '2022-01-31', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(144, 1, '6520047', 'นางสาว', 'อุดมพร', 'โนนพะยอม', 24, 89, 11, 'PERMANENT', '2022-04-25', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(145, 1, '6520056', 'นาย', 'คมสัน', 'สะเดา', 7, 84, 11, 'PERMANENT', '2022-05-23', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(146, 1, '6520060', 'นาย', 'จิรศักดิ์', 'สุวรรณหงษ์', 7, 97, 11, 'PERMANENT', '2022-05-30', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(147, 1, '6520108', 'นาย', 'ภูริวัฒน์', 'พริ้งจำรัส', 24, 34, 9, 'PERMANENT', '2022-08-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(148, 1, '6520109', 'นาย', 'อภิชัย', 'ยินดี', 24, 34, 9, 'PERMANENT', '2022-08-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(149, 1, '6520126', 'นาย', 'ณัฐพงศ์', 'มาตย์วิเศษ', 18, 33, 9, 'PERMANENT', '2022-09-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(150, 1, '6520136', 'นาย', 'สุทิน', 'เสาร์โอบอ้อม', 7, 73, 11, 'PERMANENT', '2022-09-12', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(151, 1, '6520155', 'นางสาว', 'อภิชญา', 'ชนชนะชัย', 7, 32, 9, 'PERMANENT', '2022-10-17', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(152, 1, '6520156', 'นางสาว', 'ลัดดา', 'งากระโทก', 17, 7, 11, 'PERMANENT', '2022-10-17', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(153, 1, '6520170', 'นาย', 'สุนทร', 'จูมวง', 9, 108, 6, 'PERMANENT', '2022-11-07', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(154, 1, '6520176', 'นางสาว', 'ศิริพร', 'รูปสูง', 17, 7, 9, 'PERMANENT', '2022-11-07', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(155, 1, '6520203', 'นางสาว', 'สุภาพร', 'หาญนอก', 25, 82, 11, 'PERMANENT', '2022-12-13', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(156, 1, '6620007', 'นางสาว', 'กัญญณัช', 'บุษธัมบัณฑิต', 8, 29, 9, 'PERMANENT', '2022-12-26', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(157, 1, '6620019', 'นางสาว', 'ธันยทร', 'ฉลาดกิจศิริกุล', 13, 59, 4, 'PERMANENT', '2023-02-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(158, 1, '6620044', 'นาย', 'อานัน', 'คำเหลือ', 7, 97, 11, 'PERMANENT', '2023-03-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(159, 1, '6620045', 'นางสาว', 'สุชานาถ', 'เพชรโมกุล', 18, 33, 9, 'PERMANENT', '2023-03-27', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(160, 1, '6620050', 'นาย', 'ศิริวัฒน์', 'วงษ์ษา', 7, 97, 11, 'PERMANENT', '2023-03-27', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(161, 1, '6620076', 'นางสาว', 'ธนาภรณ์', 'สาที', 24, 90, 11, 'PERMANENT', '2023-05-15', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(162, 1, '6620095', 'นางสาว', 'ณัฐญา', 'ก้อยทอง', 19, 107, 6, 'PERMANENT', '2023-06-26', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(163, 1, '6620096', 'นาย', 'อรรถวุฒิ', 'เรืองไธสง', 24, 34, 9, 'PERMANENT', '2023-06-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(164, 1, '6620108', 'นาย', 'เกียรติยศ', 'ศรีวงษ์', 17, 7, 9, 'PERMANENT', '2018-09-17', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(165, 1, '6620109', 'นางสาว', 'อ้อยทิพย์', 'สริมา', 21, 10, 11, 'PERMANENT', '2022-02-14', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(166, 1, '6620112', 'นางสาว', 'ศุภิสรา', 'เทศแก้ว', 24, 81, 11, 'PERMANENT', '2017-01-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(167, 1, '6620124', 'นางสาว', 'วริยา', 'ศิริภูมิ', 13, 33, 9, 'PERMANENT', '2022-05-23', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(168, 1, '6620130', 'นางสาว', 'แสงเทียน', 'มานาง', 24, 89, 11, 'PERMANENT', '2023-08-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(169, 1, '6620131', 'นาง', 'ละมัย', 'ฝ่ายสูนย์', 24, 89, 10, 'PERMANENT', '2023-08-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(170, 1, '6620133', 'นางสาว', 'ทิพย์วรรณ์', 'วิชัยคำมาตย์', 24, 133, 8, 'PERMANENT', '2023-09-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(171, 1, '6620134', 'นาย', 'ธนชัย', 'จันทะคาม', 18, 147, 7, 'PERMANENT', '2023-09-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(172, 1, '6620145', 'นาย', 'ชวลิต', 'กองพันธุ์', 25, 71, 11, 'PERMANENT', '2023-10-26', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(173, 1, '6620146', 'นาย', 'ทศวรรษ', 'เทือกเพีย', 7, 97, 11, 'PERMANENT', '2023-11-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(174, 1, '6720002', 'นาย', 'สรัน', 'ใสบัน', 9, 77, 11, 'PERMANENT', '2024-01-29', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(175, 1, '6720004', 'นาง', 'เอมอร', 'จำปาทอง', 2, 69, 11, 'PERMANENT', '2024-02-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(176, 1, '6720005', 'นางสาว', 'สุพัฒตรา', 'สากาลี', 2, 69, 11, 'PERMANENT', '2024-02-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(177, 1, '6720006', 'นางสาว', 'วรรณา', 'ประชากุล', 2, 69, 11, 'PERMANENT', '2024-02-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(178, 1, '6720008', 'นางสาว', 'กานดา', 'หนูแท่น', 2, 69, 11, 'PERMANENT', '2024-02-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(179, 1, '6720011', 'นางสาว', 'สุนิตรา', 'แก้วทองแท้', 24, 90, 11, 'PERMANENT', '2024-02-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(180, 1, '6720013', 'นาย', 'คณิน', 'โจมทา', 11, 12, 9, 'PERMANENT', '2024-02-19', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(181, 1, '6720018', 'นางสาว', 'ศรีอำพร', 'ปัทธิปคุณ', 2, 75, 11, 'PERMANENT', '2024-02-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(182, 1, '6720020', 'นาย', 'อิสริยยศ', 'จึงดำรงกิจ', 8, 36, 9, 'PERMANENT', '2024-04-22', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(183, 1, '6720025', 'นาย', 'อภิเดช', 'บัวสุข', 19, 8, 11, 'PERMANENT', '2024-05-20', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(184, 1, '6720030', 'นางสาว', 'นริศรา', 'บุตรดี', 24, 90, 11, 'PERMANENT', '2024-05-27', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(185, 1, '6720034', 'นางสาว', 'พนิตพร', 'พลอยประดับ', 8, 36, 9, 'PERMANENT', '2024-06-04', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(186, 1, '6720049', 'นางสาว', 'ธันย์วรัชญ์', 'โชติวัทนี', 13, 2, 9, 'PERMANENT', '2024-08-05', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(187, 1, '6720052', 'นาย', 'ภูวเดช', 'นาคดวงเกษมศรี', 7, 106, 9, 'PERMANENT', '2024-09-02', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(188, 1, '6720055', 'นางสาว', 'จันทร์เพ็ญ', 'ปัททิพคุณ', 2, 69, 11, 'PERMANENT', '2024-09-09', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(189, 1, '6720057', 'นางสาว', 'นพเก้า', 'ไกรตระกูล', 18, 33, 9, 'PERMANENT', '2024-09-15', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(190, 1, '6720058', 'นางสาว', 'หทัยทิพย์', 'สาพิน', 20, 25, 9, 'PERMANENT', '2024-10-14', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(191, 1, '6720063', 'นาย', 'วิวัฒน์', 'วงษ์ชารี', 2, 96, 11, 'PERMANENT', '2024-10-23', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(192, 1, '6720065', 'นาย', 'ธงชัย', 'อุดทิพย์', 7, 61, 4, 'PERMANENT', '2024-11-09', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(193, 1, '6720069', 'นางสาว', 'จันทร์เพ็ญ', 'ตีกา', 2, 75, 11, 'PERMANENT', '2024-11-25', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(194, 1, '6720070', 'นางสาว', 'พรพิมล', 'สาระตุ้ย', 19, 53, 5, 'PERMANENT', '2024-12-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(195, 1, '6820001', 'นาย', 'ศรัญญู', 'เทศนะ', 7, 83, 11, 'PERMANENT', '2025-01-07', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(196, 1, '6820002', 'นาย', 'โชคมงคล', 'เหล็กกลาง', 25, 71, 11, 'PERMANENT', '2025-01-07', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(197, 1, '6820007', 'นางสาว', 'นฤมล', 'มาศรี', 24, 132, 8, 'PERMANENT', '2025-01-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(198, 1, '6820008', 'นาง', 'อรอุมา', 'ทองกาสี', 19, 8, 11, 'PERMANENT', '2025-02-17', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(199, 1, '6820009', 'นาง', 'ศุภลักษ', 'ป้องทัพไทย', 24, 132, 8, 'PERMANENT', '2025-02-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(200, 1, '6820013', 'นาย', 'วันชนะ', 'อ่อนผึ้ง', 11, 12, 9, 'PERMANENT', '2025-03-17', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(201, 1, '6820015', 'นาย', 'ปริญญาวัติ', 'คำน้อย', 25, 82, 11, 'PERMANENT', '2025-04-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(202, 1, '6820023', 'นางสาว', 'วิภาวี', 'หนูพิศ', 4, 35, 9, 'PERMANENT', '2025-05-12', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(203, 1, '6820024', 'นาย', 'วาธี', 'ศรีภา', 17, 9, 9, 'PERMANENT', '2025-06-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(204, 1, '6820026', 'นาย', 'ธนกร', 'โชคเจริญ', 24, 120, 6, 'PERMANENT', '2025-06-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(205, 1, '6820029', 'นางสาว', 'อรณี', 'จินดาจิตร์', 24, 90, 11, 'PERMANENT', '2025-06-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(206, 1, '6820038', 'นางสาว', 'ฐิติญาภรณ์', 'วรรณราชู', 17, 33, 9, 'PERMANENT', '2025-07-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(207, 1, '6820041', 'นาย', 'พิบูลวัฒน์', 'พุ่มพวง', 7, 97, 11, 'PERMANENT', '2025-07-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(208, 1, '6820042', 'นาย', 'สุริยา', 'หินกอง', 7, 97, 11, 'PERMANENT', '2025-07-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(209, 1, '6820047', 'นางสาว', 'ภัทธรานิษฐ์', 'เจริญหล้า', 24, 90, 11, 'PERMANENT', '2025-07-07', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(210, 1, '6820059', 'นางสาว', 'กรรณิการ์', 'หล้าบุตดี', 6, 29, 9, 'PERMANENT', '2025-07-14', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(211, 1, '6820060', 'นางสาว', 'กมลวรรณ', 'ชีกว้าง', 25, 27, 9, 'PERMANENT', '2025-07-14', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(212, 1, '6820068', 'นาย', 'กรวิชญ์', 'กอนเชื้อ', 7, 32, 9, 'PERMANENT', '2025-07-21', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(213, 1, '6820074', 'นาย', 'ณัฐพงษ์', 'สมกำดัด', 24, 90, 11, 'PERMANENT', '2025-07-29', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(214, 1, '6820077', 'นาย', 'ชนสรณ์', 'ศรีเทพ', 24, 90, 11, 'PERMANENT', '2025-07-29', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(215, 1, '6820078', 'นาย', 'ปฏิภาณ', 'ทันมัง', 24, 90, 11, 'PERMANENT', '2025-07-29', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(216, 1, '6820081', 'ว่าที่ ร.ต.หญิง', 'ปาริชาติ', 'โกยชัย', 24, 90, 11, 'PERMANENT', '2025-07-30', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(217, 1, '6820086', 'นาย', 'ไพโรจน์', 'นาน้อย', 7, 72, 11, 'PERMANENT', '2025-08-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(218, 1, '6820092', 'นางสาว', 'จิรภรณ์', 'จันดาแสง', 8, 29, 9, 'PERMANENT', '2025-08-04', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(219, 1, '6820100', 'นาย', 'ณัฐพล', 'แขนส่วย', 2, 24, 9, 'PERMANENT', '2025-08-25', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(220, 1, '6820105', 'นางสาว', 'จิราภรณ์', 'สุดใด', 24, 90, 11, 'PERMANENT', '2025-08-25', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(221, 1, '6820110', 'นาย', 'จิรายุทธ', 'งามน้ำเงิน', 24, 90, 11, 'PERMANENT', '2025-08-26', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(222, 1, '6820112', 'นาย', 'ภานุเดช', 'เที่ยงทัน', 24, 78, 11, 'PERMANENT', '2025-09-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(223, 1, '6820115', 'นาย', 'สรวุฒิ', 'ผาบชมภู', 18, 33, 9, 'PERMANENT', '2025-09-22', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(224, 1, '6820116', 'นาย', 'ธงชัย', 'ประมังคะตา', 17, 7, 11, 'PERMANENT', '2025-10-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(225, 1, '6820117', 'นางสาว', 'ชไมพร', 'โสภา', 24, 90, 11, 'PERMANENT', '2025-10-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(226, 1, '6820119', 'นางสาว', 'สุรีรัตน์', 'สันหนัง', 24, 90, 11, 'PERMANENT', '2025-10-27', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(227, 1, '6820120', 'นางสาว', 'สุดาสวรรค์', 'พาณะการ', 24, 90, 11, 'PERMANENT', '2025-10-27', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(228, 1, '6820121', 'นางสาว', 'อรุณศรี', 'ดวงพิมต้น', 24, 90, 11, 'PERMANENT', '2025-10-27', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(229, 1, '6820124', 'นาย', 'อธิพงษ์', 'มิสา', 24, 102, 10, 'PERMANENT', '2025-10-27', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(230, 1, '6820126', 'นาย', 'ศิวกร', 'ถาวร', 24, 119, 6, 'PERMANENT', '2025-11-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(231, 1, '6820129', 'นาย', 'พีรวิชญ์', 'อมูลราช', 24, 101, 11, 'PERMANENT', '2025-11-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(232, 1, '6820130', 'นาย', 'ศรายุทธ์', 'ภู่ใหม่', 7, 77, 9, 'PERMANENT', '2025-11-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(233, 1, '6820131', 'นาย', 'บุรินทร์', 'วงศ์ศรี', 20, 25, 9, 'PERMANENT', '2025-11-05', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(234, 1, '6920001', 'นาย', 'ณรงฤทธิ์', 'ผิวขม', 7, 121, 8, 'PERMANENT', '2026-01-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(235, 1, '6920002', 'นาย', 'รัชนิกร', 'สวัสดิ์พรไพบูลย์', 18, 65, 4, 'PERMANENT', '2026-01-05', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(236, 1, '6920003', 'นาย', 'อัสนี', 'อินทรประสิทธิ์', 11, 40, 9, 'PERMANENT', '2026-02-02', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(237, 1, '6920006', 'นางสาว', 'พวงผกา', 'สีสะกูล', 24, 90, 11, 'PERMANENT', '2026-02-02', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(238, 1, '6920012', 'นาย', 'สุทธิศักดิ์', 'จันทุม', 7, 72, 10, 'PERMANENT', '2026-02-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(239, 1, '6920015', 'นาย', 'อภิวัฒน์', 'อาญาเมือง', 24, 91, 11, 'PERMANENT', '2026-02-09', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(240, 1, '6920016', 'นางสาว', 'พรทิวา', 'แพนชัยภูมิ', 16, 16, 9, 'PERMANENT', '2026-02-13', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(241, 1, '6920027', 'นาย', 'วิชิต', 'อินพวง', 24, 91, 11, 'PERMANENT', '2026-03-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(242, 1, '6920028', 'นาย', 'กฤต', 'บัวสุข', 24, 90, 11, 'PERMANENT', '2026-03-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(243, 1, '6920034', 'นางสาว', 'ดรุณี', 'เพ็ชรคุ้ม', 7, 32, 9, 'PERMANENT', '2026-04-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(244, 1, '6920035', 'นางสาว', 'กมลทิพย์', 'บรรยงค์', 7, 32, 9, 'PERMANENT', '2026-04-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(245, 1, '6920036', 'นาย', 'วินัย', 'อุทัยแสน', 24, 140, 7, 'PERMANENT', '2026-04-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(246, 1, '6920037', 'นาย', 'ณฐกร', 'ปัฏชาศรี', 7, 32, 9, 'PERMANENT', '2026-04-06', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(247, 1, '6920039', 'นางสาว', 'สิริลักษณ์', 'สมอดง', 7, 32, 9, 'PERMANENT', '2026-04-07', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(248, 1, '6920044', 'นางสาว', 'รินรดา', 'พวงชน', 7, 32, 9, 'PERMANENT', '2026-04-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(249, 1, '6920046', 'นางสาว', 'กัญญารัตน์', 'แสนมา', 19, 11, 9, 'PERMANENT', '2026-05-04', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(250, 1, '6920051', 'นางสาว', 'วนิดา', 'สัสนาม', 24, 90, 11, 'PERMANENT', '2026-05-04', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(251, 1, '6920054', 'นาย', 'อนุชา', 'เทสี', 7, 77, 11, 'PERMANENT', '2026-05-04', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(252, 1, '6920055', 'นางสาว', 'วิภารัตน์', 'เมืองดี', 16, 27, 9, 'PERMANENT', '2026-05-11', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(253, 1, '6920057', 'นาย', 'สุทัศน์', 'ผลว่า', 2, 76, 11, 'PERMANENT', '2026-05-11', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(254, 1, '6920058', 'นาย', 'สำราญ', 'ละครคิด', 12, 70, 10, 'PERMANENT', '2026-05-02', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(255, 1, '6920059', 'นาง', 'พิมพ์ทอง', 'สุขดี', 9, 92, 11, 'PERMANENT', '2026-05-18', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(256, 1, '6920061', 'นาย', 'เจษฎาภรณ์', 'อนุคำ', 7, 72, 11, 'PERMANENT', '2026-05-25', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(257, 1, '6920066', 'นางสาว', 'สุริษา', 'ย่อจันทร์', 24, 90, 11, 'PERMANENT', '2026-05-25', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(258, 1, '6920068', 'นาย', 'วุฒิชัย', 'หนูแท่น', 24, 101, 11, 'PERMANENT', '2026-05-25', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(259, 1, '6920070', 'นางสาว', 'วิยะดา', 'ดีมา', 24, 90, 11, 'PERMANENT', '2026-05-25', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(260, 1, '6920071', 'นางสาว', 'จารุวรรณ', 'รัตนพร', 24, 90, 11, 'PERMANENT', '2026-05-25', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(261, 1, '6920072', 'นางสาว', 'วชิรญา', 'มีนา', 7, 32, 9, 'PERMANENT', '2026-05-25', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(262, 1, '6920074', 'นางสาว', 'รัตนาวดี', 'ศรีณรงค์', 2, 93, 11, 'PERMANENT', '2026-06-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(263, 1, '6920075', 'นาย', 'สุรบดินทร์', 'จันทร์ปาน', 19, 8, 11, 'PERMANENT', '2026-07-06', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(264, 1, '6920076', 'นางสาว', 'จิดาภา', 'พิมพ์ทอง', 7, 32, 9, 'PERMANENT', '2026-07-15', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(265, 1, '6920079', 'นางสาว', 'ยุพาวรรณ', 'นัสดา', 24, 90, 11, 'PERMANENT', '2026-07-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(266, 1, '6920080', 'นางสาว', 'สุนันทา', 'เมืองขวา', 2, 124, 8, 'PERMANENT', '2026-07-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(267, 1, '6920082', 'นางสาว', 'กัญญาพรภัทร์', 'ดาทอง', 4, 35, 9, 'PERMANENT', '2026-08-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(268, 1, '6920084', 'นางสาว', 'อรวรรณ', 'สีด้วง', 16, 27, 9, 'PERMANENT', '2026-08-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(269, 1, '6920085', 'นาย', 'พงศกร', 'สาระมะณี', 24, 90, 11, 'PERMANENT', '2026-08-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(270, 1, '6920086', 'นางสาว', 'กนกพร', 'ใจขม', 24, 90, 11, 'PERMANENT', '2026-08-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(271, 1, '6920087', 'นางสาว', 'เบญญาวรรณ', 'มาศรี', 24, 90, 11, 'PERMANENT', '2026-08-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(272, 1, '6920090', 'นาย', 'สรวิศ', 'ลออภักตร์', 9, 6, 9, 'PERMANENT', '2022-09-05', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(273, 1, '6920094', 'นาง', 'ประดิษฐ', 'บุรี', 24, 90, 10, 'PERMANENT', '2026-08-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(274, 1, '6920095', 'นางสาว', 'ทิพย์รวี', 'วงค์มาตร', 24, 33, 9, 'PERMANENT', '2026-08-31', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(275, 1, '6920096', 'นาย', 'ชนันท์', 'บัณฑิตไทย', 24, 34, 9, 'PERMANENT', '2026-08-31', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(276, 1, '6920097', 'นาย', 'วสุ', 'วงษ์ชารี', 2, 96, 11, 'PERMANENT', '2026-08-31', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(277, 1, '6920098', 'นางสาว', 'ณัฐธิดา', 'สุขบุญญาสถิตย์', 1, 44, 9, 'PERMANENT', '2026-09-07', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(278, 1, '6920101', 'นาย', 'เฉลิมพล', 'เดชบุรัม', 24, 79, 11, 'PERMANENT', '2026-08-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(279, 1, '6920103', 'นางสาว', 'รัชดาพร', 'พุ่มทะเล', 24, 90, 11, 'PERMANENT', '2026-09-14', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(280, 1, '6920104', 'นางสาว', 'วันเฉลิม', 'พรมษา', 24, 90, 11, 'PERMANENT', '2026-09-14', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(281, 1, '6920105', 'นาย', 'ณัฐพงศ์', 'คนเล็ก', 24, 102, 11, 'PERMANENT', '2026-09-14', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(282, 1, '6920106', 'นางสาว', 'ราตรี', 'สุรินทร์', 18, 33, 9, 'PERMANENT', '2026-09-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(283, 1, '6920111', 'นาย', 'กิตติพงษ์', 'สีลา', 17, 77, 11, 'PERMANENT', '2026-09-28', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(284, 1, '6920112', 'นาย', 'ธนากร', 'โสภา', 9, 77, 10, 'PERMANENT', '2026-09-28', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(285, 1, '6920114', 'นางสาว', 'มีนา', 'ผาณิตพันธ์', 17, 7, 9, 'PERMANENT', '2026-10-05', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(286, 1, '6920115', 'นางสาว', 'โชติกา', 'ไชยนคร', 9, 23, 9, 'PERMANENT', '2026-10-05', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(287, 1, '6920118', 'นาย', 'ธนวัฒน์', 'โนนพยอม', 7, 97, 11, 'PERMANENT', '2026-10-14', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(288, 1, '6920120', 'นาย', 'รัฐพงศ์', 'สมสัย', 17, 7, 9, 'PERMANENT', '2026-10-14', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(289, 1, '6920121', 'นาง', 'อมร', 'เนียมชัยภูมิ', 2, 126, 8, 'PERMANENT', '2026-10-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(290, 1, '6920122', 'นางสาว', 'วนิศรา', 'ภูฮาด', 24, 90, 11, 'PERMANENT', '2026-11-05', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(291, 1, '6920125', 'นางสาว', 'กรกมล', 'รสโสดา', 24, 90, 11, 'PERMANENT', '2026-11-05', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(292, 1, '6920126', 'นาย', 'อภิวัฒน์', 'ฬานันท์', 7, 97, 11, 'PERMANENT', '2026-11-10', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(293, 1, '6920127', 'นาย', 'สันติ', 'สินโพธิ์', 9, 98, 11, 'PERMANENT', '2026-11-18', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(294, 1, '6920128', 'นาย', 'จักกฤษณ์', 'ดีมา', 7, 97, 11, 'PERMANENT', '2026-11-23', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(295, 1, '6920129', 'นาย', 'สาคเรศ', 'มิตรภานนท์', 8, 36, 9, 'PERMANENT', '2026-11-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(296, 1, '6920130', 'นาย', 'สาธิต', 'มิตรภานนท์', 8, 36, 9, 'PERMANENT', '2026-11-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(297, 1, '6920131', 'นาย', 'สุภัทร์', 'คำมาตย์', 7, 97, 11, 'PERMANENT', '2026-11-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(298, 1, '6920132', 'นาย', 'ธนากร', 'ศิริวราดร', 4, 26, 9, 'PERMANENT', '2026-11-30', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(299, 2, '5923196', 'นาย', 'นิรัญ', 'ประชุมแดง', 24, 86, 11, 'PERMANENT', '2016-07-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(300, 2, '5930017', 'นางสาว', 'ลำจวน', 'ศรีนอก', 24, 90, 11, 'PERMANENT', '2016-02-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(301, 2, '6022052', 'นางสาว', 'อัจฉรา', 'ตรีนุรัตน์', 24, 86, 11, 'PERMANENT', '2017-01-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(302, 2, '6230043', 'นาย', 'ชำนาญ', 'อูปถา', 9, 92, 11, 'PERMANENT', '2019-10-09', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(303, 2, '6330002', 'นาง', 'ปนัดดา', 'แผ่นคำ', 1, 138, 7, 'PERMANENT', '2020-01-06', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(304, 2, '6330008', 'นาย', 'ไคเฉียง', 'แซ่ต้วน', 12, 70, 10, 'PERMANENT', '1993-02-18', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(305, 2, '6330010', 'นางสาว', 'สุภาวดี', 'เมืองชน', 2, 69, 11, 'PERMANENT', '2010-07-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(306, 2, '6330012', 'นางสาว', 'กมล', 'สมีดี', 2, 69, 11, 'PERMANENT', '2018-04-23', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(307, 2, '6330014', 'นางสาว', 'กิ่งแก้ว', 'หล้าแก่น', 2, 69, 11, 'PERMANENT', '2019-01-28', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(308, 2, '6330018', 'นาง', 'ปรารถนา', 'ละบุตร', 2, 122, 8, 'PERMANENT', '2019-02-25', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(309, 2, '6330024', 'นาย', 'วระวัต', 'คนบุญ', 2, 143, 7, 'PERMANENT', '2019-05-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(310, 2, '6330053', 'นาย', 'เสกสรรญ์', 'สายเพีย', 2, 100, 11, 'PERMANENT', '2020-06-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(311, 2, '6330074', 'นาย', 'บุญมา', 'บัวใหญ่รักษา', 24, 78, 11, 'PERMANENT', '2020-10-28', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(312, 2, '6330091', 'นางสาว', 'บัวไข', 'หงษ์อาจ', 2, 125, 8, 'PERMANENT', '2020-08-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(313, 2, '6330093', 'นาย', 'ธวัชชัย', 'นูเร', 24, 78, 11, 'PERMANENT', '2010-03-22', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(314, 2, '6330099', 'นาย', 'พัทยา', 'จันทร์ศรี', 24, 88, 10, 'PERMANENT', '1997-03-18', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(315, 2, '6330100', 'นางสาว', 'สมควร', 'รัตนจันทร์', 24, 87, 11, 'PERMANENT', '1996-08-19', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(316, 2, '6330103', 'นางสาว', 'รัตน์ชนน', 'โยมา', 25, 16, 9, 'PERMANENT', '2019-07-17', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(317, 2, '6330108', 'นาย', 'ศรชัย', 'แก้วน้อย', 25, 123, 8, 'PERMANENT', '2020-02-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(318, 2, '6330118', 'นางสาว', 'นุชจรี', 'เทียบสี', 18, 33, 9, 'PERMANENT', '2020-11-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(319, 2, '6330128', 'นางสาว', 'มะลิวัลย์', 'ชนบุญ', 24, 90, 11, 'PERMANENT', '2020-11-23', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(320, 2, '6430020', 'นาง', 'สุมารี', 'ฝ่ายสูน', 24, 90, 11, 'PERMANENT', '2021-02-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(321, 2, '6430024', 'นางสาว', 'สุธีรา', 'ดีชื่น', 8, 38, 6, 'PERMANENT', '2021-11-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(322, 2, '6430030', 'นางสาว', 'จินตนา', 'ผังดี', 24, 85, 11, 'PERMANENT', '2021-11-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(323, 2, '6530014', 'นาย', 'สยาม', 'ผุยตาดทอง', 9, 98, 11, 'PERMANENT', '2022-01-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(324, 2, '6530019', 'นาย', 'พัฒนศักดิ์', 'ริเริ่มสกุล', 24, 101, 11, 'PERMANENT', '2022-02-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(325, 2, '6530026', 'นางสาว', 'สุจิตตรา', 'จำปาสี', 2, 69, 11, 'PERMANENT', '2022-03-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(326, 2, '6530047', 'นาย', 'นันทวุฒิ', 'พันรังกา', 25, 7, 9, 'PERMANENT', '2022-05-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(327, 2, '6530049', 'นาง', 'สุระภร', 'รุ่นศรี', 9, 92, 11, 'PERMANENT', '2022-05-20', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(328, 2, '6530055', 'นางสาว', 'สิรกรณ์', 'ภูมาศ', 24, 33, 9, 'PERMANENT', '2022-06-20', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(329, 2, '6530058', 'นางสาว', 'อุไรวรรณ', 'ธงชัย', 24, 90, 11, 'PERMANENT', '2022-06-20', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(330, 2, '6530061', 'นาย', 'ศรัณย์', 'พิบูลย์', 24, 78, 11, 'PERMANENT', '2022-06-20', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(331, 2, '6530064', 'นางสาว', 'วิชุดา', 'ณ ร้อยเอ็ด', 4, 35, 9, 'PERMANENT', '2022-07-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(332, 2, '6530071', 'นาย', 'ภาคินัย', 'เมืองสอน', 19, 11, 9, 'PERMANENT', '2022-09-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(333, 2, '6530075', 'นาง', 'ศรีไพร', 'ประชุมแดง', 24, 129, 8, 'PERMANENT', '2022-08-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(334, 2, '6530081', 'นาย', 'ธีระศักดิ์', 'เทพจั้ง', 25, 71, 11, 'PERMANENT', '2022-10-25', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(335, 2, '6530083', 'นาย', 'พงศธร', 'เสคำพันธ์', 17, 7, 11, 'PERMANENT', '2022-11-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(336, 2, '6530085', 'นางสาว', 'สุดารัตน์', 'สอนวงษ์', 24, 87, 11, 'PERMANENT', '2022-12-12', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(337, 2, '6550093', 'นาง', 'เตือนจิตร', 'พงษ์กะพันธ์', 25, 82, 12, 'PERMANENT', '2022-04-25', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(338, 2, '6630001', 'นาย', 'สุรชัย', 'สินแสง', 25, 71, 11, 'PERMANENT', '2023-01-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(339, 2, '6630013', 'นางสาว', 'สุภาภรณ์', 'พรมจ้าย', 1, 144, 7, 'PERMANENT', '2023-04-17', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(340, 2, '6630014', 'นาย', 'ศิโรรัตน์', 'นิ้วทอง', 19, 11, 9, 'PERMANENT', '2023-04-17', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(341, 2, '6630016', 'นาย', 'รัชวาลย์', 'เสคำพันธ์', 2, 93, 11, 'PERMANENT', '2023-04-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(342, 2, '6630017', 'นาย', 'วรวุฒิ', 'ป่าเขือ', 24, 101, 11, 'PERMANENT', '2023-05-09', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(343, 2, '6630019', 'นาย', 'วรวุฒิ', 'แก่นท้าว', 19, 8, 10, 'PERMANENT', '2023-05-17', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(344, 2, '6630021', 'นาย', 'อาทิตย์', 'จันทะมุด', 24, 90, 11, 'PERMANENT', '2023-05-22', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(345, 2, '6630027', 'นางสาว', 'สุมาลี', 'ดงกระโทก', 25, 82, 11, 'PERMANENT', '2022-07-07', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(346, 2, '6630029', 'นางสาว', 'นริษา', 'อัตถาชน', 24, 86, 11, 'PERMANENT', '2022-01-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(347, 2, '6630030', 'นางสาว', 'ปัทมาภรณ์', 'พรสุเทพ', 24, 86, 11, 'PERMANENT', '2022-01-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(348, 2, '6630031', 'นางสาว', 'ณัฐลดา', 'ชูเกตุ', 24, 86, 11, 'PERMANENT', '2022-01-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(349, 2, '6630045', 'นางสาว', 'ปนัดดา', 'แก้วศรีบุตร', 1, 21, 9, 'PERMANENT', '2023-12-20', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(350, 2, '6730002', 'นางสาว', 'นภาพร', 'ศรีวงษ์', 13, 68, 11, 'PERMANENT', '2021-08-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(351, 2, '6730005', 'นาย', 'ฐิติวัสส์', 'จันทนากร', 18, 33, 9, 'PERMANENT', '2023-03-27', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(352, 2, '6730009', 'นาง', 'ช่อฟ้า', 'ขาวภา', 16, 16, 9, 'PERMANENT', '2021-08-09', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(353, 2, '6730011', 'นางสาว', 'สแกวรรณ', 'ปราบประจิตร', 24, 90, 11, 'PERMANENT', '2020-09-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(354, 2, '6730012', 'นางสาว', 'ละมุด', 'สอนชา (พันธุ์ชู)', 24, 90, 11, 'PERMANENT', '2023-09-25', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(355, 2, '6730013', 'นางสาว', 'จีรภา', 'ชัยวัฒนประภา', 24, 90, 11, 'PERMANENT', '2020-09-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(356, 2, '6730029', 'นาย', 'ปรีชา', 'งอนเช่ง', 24, 90, 11, 'PERMANENT', '2023-01-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58');
+INSERT INTO `employees` (`id`, `company_id`, `employee_code`, `title_prefix`, `first_name`, `last_name`, `department_id`, `position_id`, `level`, `employee_type`, `hire_date`, `end_date`, `created_at`, `updated_at`) VALUES
+(357, 2, '6730033', 'นางสาว', 'เบญจพร', 'สุทธิประภา', 24, 90, 11, 'PERMANENT', '2023-02-20', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(358, 2, '6730038', 'นางสาว', 'เบญจมาศ', 'คำหอม', 24, 90, 11, 'PERMANENT', '2023-06-19', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(359, 2, '6730039', 'นางสาว', 'ปภาดา', 'แสงฟ้า', 24, 90, 11, 'PERMANENT', '2023-07-10', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(360, 2, '6730041', 'นางสาว', 'นิตยา', 'แสนกุล', 24, 86, 11, 'PERMANENT', '2019-01-21', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(361, 2, '6730043', 'นางสาว', 'สาวิตรี', 'ยุซิ', 24, 86, 11, 'PERMANENT', '2021-12-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(362, 2, '6730044', 'นางสาว', 'สุวรรณา', 'ใจดี', 24, 90, 11, 'PERMANENT', '2022-02-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(363, 2, '6730045', 'นางสาว', 'วนิดา', 'จันทร์รังศรี', 24, 86, 11, 'PERMANENT', '2022-07-18', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(364, 2, '6730052', 'นางสาว', 'อมรรัตน์', 'ทองเที่ยง', 24, 90, 11, 'PERMANENT', '2023-06-19', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(365, 2, '6730053', 'นางสาว', 'สุพัตรา', 'ศรีพุทธา', 17, 7, 11, 'PERMANENT', '2023-07-10', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(366, 2, '6730055', 'นาย', 'ยุรนันท์', 'แก้วน้อย', 24, 91, 11, 'PERMANENT', '2023-06-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(367, 2, '6730056', 'นางสาว', 'อริศรา', 'เลิศไทย', 2, 69, 11, 'PERMANENT', '2017-01-17', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(368, 2, '6730060', 'นางสาว', 'ยุพาพร', 'นามจำปา', 2, 69, 11, 'PERMANENT', '2021-02-15', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(369, 2, '6730062', 'นางสาว', 'วราภรณ์', 'บุตรดี', 2, 69, 11, 'PERMANENT', '2023-08-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(370, 2, '6730063', 'นางสาว', 'พิมพ์กมล', 'จุลบาท', 14, 60, 4, 'PERMANENT', '2024-01-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(371, 2, '6730065', 'นาง', 'จีราพร', 'บุตรทา', 2, 13, 9, 'PERMANENT', '2019-07-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(372, 2, '6730066', 'นางสาว', 'กุลธิดา', 'ตั้งกิจวัฒนา', 2, 93, 11, 'PERMANENT', '2016-11-29', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(373, 2, '6730067', 'นางสาว', 'อุไรพร', 'ผาสม', 2, 95, 11, 'PERMANENT', '2017-04-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(374, 2, '6730069', 'นาย', 'ฐปนนท์', 'สุวรรณลี', 16, 104, 9, 'PERMANENT', '2023-05-22', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(375, 2, '6730070', 'นาย', 'โยธิน', 'ป้องปาน', 17, 106, 9, 'PERMANENT', '2022-05-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(376, 2, '6730071', 'นาย', 'วิชิต', 'บุญเสริม', 2, 100, 11, 'PERMANENT', '2021-04-05', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(377, 2, '6730072', 'นาย', 'อดุลย์', 'ทองกาสี', 2, 100, 11, 'PERMANENT', '2021-07-26', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(378, 2, '6730075', 'นางสาว', 'ทิพรัตน์', 'แสนก่ำ', 19, 22, 9, 'PERMANENT', '2023-01-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(379, 2, '6730082', 'นางสาว', 'ประภาภรณ์', 'สุวรรณโสภา', 1, 52, 5, 'PERMANENT', '2007-01-23', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(380, 2, '6730083', 'นางสาว', 'อัจฉริยา', 'คุ้มทรัพย์', 1, 44, 9, 'PERMANENT', '2023-04-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(381, 2, '6730084', 'นางสาว', 'เลิศลักษณ์', 'มูลตา', 1, 44, 9, 'PERMANENT', '2023-05-02', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(382, 2, '6730088', 'นางสาว', 'พรภิมล', 'เครือเนตร', 11, 5, 9, 'PERMANENT', '2021-11-15', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(383, 2, '6730089', 'นางสาว', 'ทิพย์ธาดา', 'ดั่นเจริญ', 11, 5, 9, 'PERMANENT', '2023-04-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(384, 2, '6730090', 'นาย', 'สุทิศ', 'สังพิมพ์', 9, 77, 10, 'PERMANENT', '2023-03-27', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(385, 2, '6730092', 'นาย', 'ปราโมทย์', 'วงค์พิมล', 11, 40, 9, 'PERMANENT', '2021-09-27', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(386, 2, '6730098', 'นาย', 'ชูศักดิ์', 'ทุมพัง', 9, 98, 11, 'PERMANENT', '2012-03-12', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(387, 2, '6730100', 'นาย', 'ศักดิ์ดา', 'ชูเนตร', 2, 75, 11, 'PERMANENT', '2024-01-29', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(388, 2, '6730102', 'นาย', 'วุฒิชัย', 'ใสโศก', 2, 75, 11, 'PERMANENT', '2024-02-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(389, 2, '6730103', 'นาย', 'ธรรมนูญ', 'คามวุฒิ', 2, 74, 11, 'PERMANENT', '2024-02-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(390, 2, '6730110', 'นาย', 'ธนวัฒน์', 'ผ่องแผ้ว', 9, 1, 11, 'PERMANENT', '2024-02-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(391, 2, '6730112', 'นาย', 'ภูวนาท', 'ถาวงษ์กลาง', 8, 36, 9, 'PERMANENT', '2024-03-11', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(392, 2, '6730113', 'นาย', 'ภูริ', 'นิยมกิจการกุล', 13, 2, 9, 'PERMANENT', '2024-03-25', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(393, 2, '6730115', 'นางสาว', 'กุลระวี', 'อินทรโชติ', 9, 55, 5, 'PERMANENT', '2021-01-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(394, 2, '6730117', 'นาย', 'วัชรินทร์', 'สิมมะลา', 7, 115, 6, 'PERMANENT', '2009-03-02', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(395, 2, '6730118', 'นางสาว', 'ทรัพย์ศิริ', 'อุดมศรี', 20, 54, 5, 'PERMANENT', '2013-07-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(396, 2, '6730119', 'นางสาว', 'ธวัลกร', 'ปรีชาศิลป์', 13, 117, 6, 'PERMANENT', '2021-04-26', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(397, 2, '6730120', 'นางสาว', 'ลำปราง', 'ลีทอง', 24, 112, 6, 'PERMANENT', '2018-08-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(398, 2, '6730121', 'นาย', 'ครรชิต', 'ทาจิตร์', 17, 111, 6, 'PERMANENT', '2019-05-06', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(399, 2, '6730122', 'นางสาว', 'หนูพร', 'พลเหลา', 24, 110, 6, 'PERMANENT', '2012-08-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(400, 2, '6730125', 'นางสาว', 'พรพิไล', 'มหาวงศ์', 1, 114, 6, 'PERMANENT', '2017-10-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(401, 2, '6730126', 'นางสาว', 'รุจิลักษณ์', 'เก่งธรา', 5, 47, 6, 'PERMANENT', '2019-02-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(402, 2, '6730127', 'นางสาว', 'ธิติมา', 'เมืองวงษ์', 8, 39, 6, 'PERMANENT', '2005-09-26', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(403, 2, '6730128', 'นางสาว', 'พรพรรณ', 'ผุโคตร', 16, 27, 9, 'PERMANENT', '2024-04-22', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(404, 2, '6730130', 'นาย', 'วีระยุทธ', 'บุตรโชติ', 24, 90, 11, 'PERMANENT', '2024-04-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(405, 2, '6730135', 'นางสาว', 'มานิตา', 'บ่อคำ', 7, 27, 9, 'PERMANENT', '2024-05-02', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(406, 2, '6730137', 'นาย', 'จิรยุทธ', 'เหล่ามาลา', 7, 106, 9, 'PERMANENT', '2024-05-06', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(407, 2, '6730141', 'นางสาว', 'นีรชา', 'ยนจอหอ', 24, 90, 11, 'PERMANENT', '2024-05-20', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(408, 2, '6730150', 'นาย', 'ไพโรจน์', 'บุตรแสน', 24, 90, 11, 'PERMANENT', '2024-07-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(409, 2, '6730152', 'นางสาว', 'นภัสกร', 'สุขบุญญาสถิตย์', 13, 2, 9, 'PERMANENT', '2024-07-15', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(410, 2, '6730158', 'นางสาว', 'พลอยภคพร', 'ชาติอุดมพันธ์', 6, 29, 9, 'PERMANENT', '2018-07-20', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(411, 2, '6730163', 'นางสาว', 'วิภาวี', 'พงษ์ไชยกุล', 8, 36, 9, 'PERMANENT', '2024-10-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(412, 2, '6730165', 'นางสาว', 'รุจิษยา', 'โพธิ์ทอง', 9, 23, 9, 'PERMANENT', '2024-10-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(413, 2, '6730169', 'นาย', 'ชราวุฒิ', 'บัวสิม', 2, 93, 11, 'PERMANENT', '2024-11-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(414, 2, '6730174', 'นางสาว', 'มัชฌิมา', 'นามมูลน้อย', 8, 37, 6, 'PERMANENT', '2024-12-02', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(415, 2, '6730178', 'นางสาว', 'สุนิสา', 'ถินสถิตย์', 16, 27, 9, 'PERMANENT', '2024-12-09', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(416, 2, '6750001', 'นางสาว', 'สุจิตรา', 'วรรณศิลป์', 25, 82, 12, 'PERMANENT', '2024-02-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(417, 2, '6750040', 'นาย', 'ศรัญ', 'ยมณี', 25, 71, 12, 'PERMANENT', '2025-02-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(418, 2, '6750077', 'นางสาว', 'ภัทรภร', 'ยอดแก้ว', 25, 82, 12, 'PERMANENT', '2025-08-06', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(419, 2, '6750097', 'นาง', 'สุกัญญา', 'ฦาแรง', 25, 82, 12, 'PERMANENT', '2026-02-20', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(420, 2, '6750099', 'นาย', 'ธนากร', 'นาพยับ', 25, 71, 12, 'TEMPORARY', NULL, NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(421, 2, '6750108', 'นาย', 'ภรนันท์', 'สุนนท์', 25, 82, 12, 'TEMPORARY', NULL, NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(422, 2, '6750109', 'นาย', 'นิติพัฒน์', 'คำมาพันธ์', 25, 82, 12, 'TEMPORARY', NULL, NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(423, 2, '6750117', 'นาย', 'อนุทิศ', 'สินเธาว์', 25, 71, 12, 'PERMANENT', '2026-05-25', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(424, 2, '6750118', 'นางสาว', 'พัชรพร', 'ประจันตะเสน', 25, 103, 12, 'PERMANENT', '2026-06-25', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(425, 2, '6750127', 'นาย', 'จิระศักดิ์', 'สุขตะกั่ว', 11, 46, 99, 'PERMANENT', '2026-11-23', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(426, 2, '6750128', 'นาย', 'รพีพัฒน์', 'ลือคำหาญ', 11, 46, 99, 'PERMANENT', '2026-11-23', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(427, 2, '6750129', 'นาย', 'ศักรินทร์', 'พันธ์น้อย', 11, 45, 99, 'PERMANENT', '2026-12-10', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(428, 2, '6830008', 'นาย', 'สุทธิพงษ์', 'ถาปาลบุตร', 2, 116, 6, 'PERMANENT', '2025-03-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(429, 2, '6830009', 'นางสาว', 'นภัสราวดี', 'บรรณาลัย', 8, 36, 9, 'PERMANENT', '2025-03-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(430, 2, '6830010', 'นางสาว', 'อัชฌพร', 'ไกรตระกูล', 3, 64, 4, 'PERMANENT', '2025-04-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(431, 2, '6830018', 'นางสาว', 'ณัฐชา', 'โทรัตน์', 23, 4, 99, 'PERMANENT', '2025-05-15', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(432, 2, '6830025', 'นางสาว', 'เพชรสุดา', 'เอี่ยมละออ', 8, 57, 5, 'PERMANENT', '2020-03-02', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(433, 2, '6830027', 'นาย', 'ชานุ', 'ยินดีมาก', 18, 154, 9, 'PERMANENT', '2025-02-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(434, 2, '6830029', 'นาย', 'ภูมิ', 'สนองเดช', 24, 145, 7, 'PERMANENT', '2025-06-04', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(435, 2, '6830032', 'นางสาว', 'สุวิมล', 'โอบอ้อม', 18, 33, 9, 'PERMANENT', '2025-06-09', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(436, 2, '6830037', 'นาย', 'ปาณลวัชร์', 'เมินเมือง', 9, 77, 11, 'PERMANENT', '2025-06-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(437, 2, '6830038', 'นางสาว', 'ปติมา', 'ทีหอคำ', 18, 33, 9, 'PERMANENT', '2025-06-23', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(438, 2, '6830039', 'นาง', 'มาลัย', 'นูเร', 9, 92, 11, 'PERMANENT', '2025-06-23', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(439, 2, '6830043', 'นางสาว', 'วิลาวรรณ', 'ศีลากลาง', 25, 17, 9, 'PERMANENT', '2025-07-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(440, 2, '6830044', 'นางสาว', 'ลัดดา', 'เทียงเลา', 2, 122, 8, 'PERMANENT', '2025-06-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(441, 2, '6830046', 'นางสาว', 'บุญฑิกา', 'รามโกมุท', 5, 151, 9, 'PERMANENT', '2025-07-30', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(442, 2, '6830047', 'นางสาว', 'ปภาดา', 'วุฒิธรรมรักษ์', 5, 47, 5, 'PERMANENT', '2025-08-04', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(443, 2, '6830048', 'นางสาว', 'ชณัชมล', 'จันทะวงษ์', 9, 92, 11, 'PERMANENT', '2025-08-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(444, 2, '6830051', 'นางสาว', 'แพรวพรรณ', 'จันทร์ผอง', 18, 29, 9, 'PERMANENT', '2025-09-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(445, 2, '6830053', 'นาย', 'เพิ่มพูล', 'โนนทิง', 9, 92, 11, 'PERMANENT', '2025-09-17', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(446, 2, '6830055', 'นางสาว', 'ปิยะมาศ', 'โมมะเกือ', 1, 138, 7, 'PERMANENT', '2025-10-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(447, 2, '6830056', 'นางสาว', 'ชุติมา', 'สีถาพล', 2, 69, 11, 'PERMANENT', '2025-09-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(448, 2, '6830058', 'นาย', 'พงศ์ไพบูลย์', 'บุญไชย', 24, 50, 5, 'PERMANENT', '2025-11-05', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(449, 2, '6830062', 'นางสาว', 'ภารดา', 'มัดศรี', 20, 94, 10, 'PERMANENT', '2025-12-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(450, 2, '6930009', 'นาย', 'สงกรานต์', 'เชื้อดี', 2, 100, 11, 'PERMANENT', '2026-04-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(451, 2, '6930013', 'นาย', 'วัชรากร', 'ชัยดี', 19, 43, 11, 'PERMANENT', '2026-05-04', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(452, 2, '6930017', 'นางสาว', 'ชื่นกมล', 'พลพันธ์ขาง', 24, 34, 9, 'PERMANENT', '2026-05-04', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(453, 2, '6930018', 'นางสาว', 'พู่กัน', 'อินทร์อยู่', 24, 34, 9, 'PERMANENT', '2026-05-04', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(454, 2, '6930021', 'นาง', 'กุมาลิกา', 'อุดทิพย์', 4, 118, 6, 'PERMANENT', '2026-06-04', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(455, 2, '6930022', 'นาย', 'สรายุทธ', 'สายเพีย', 9, 98, 11, 'PERMANENT', '2026-06-08', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(456, 2, '6930026', 'นางสาว', 'กัณฐาภรณ์', 'ศรีแก้ว', 10, 20, 9, 'PERMANENT', '2026-06-29', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(457, 2, '6930028', 'นางสาว', 'ดาหวัน', 'เอกวงศ์', 9, 23, 9, 'PERMANENT', '2026-07-06', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(458, 2, '6930029', 'นางสาว', 'อภิชยา', 'เคล้าโนนคร้อ', 9, 31, 9, 'PERMANENT', '2026-07-09', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(459, 2, '6930030', 'นางสาว', 'กนิษฐา', 'เสริมพงศ์', 5, 151, 9, 'PERMANENT', '2026-07-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(460, 2, '6930031', 'นางสาว', 'ภัทรนันฐ์', 'วงศ์กิติพรชัย', 6, 152, 9, 'PERMANENT', '2026-08-03', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(461, 2, '6930032', 'นาง', 'อัจจิมา', 'รัตนชล', 6, 29, 9, 'PERMANENT', '2026-09-16', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(462, 2, '6930033', 'นางสาว', 'ชไมพร', 'แก่นจันทร์', 2, 69, 11, 'PERMANENT', '2026-09-24', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(463, 2, '6930034', 'นาย', 'ทัศวิน', 'ไตรทอง', 5, 47, 5, 'PERMANENT', '2026-10-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(464, 2, '6930035', 'นางสาว', 'จิราพิชญ์', 'ประนัดทา', 8, 29, 9, 'PERMANENT', '2026-10-15', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(465, 2, '6930036', 'นางสาว', 'ฉัตรฑริกา', 'พันนา', 12, 15, 9, 'PERMANENT', '2026-10-26', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(466, 2, '6930037', 'นาย', 'กฤษณะพงษ์', 'โอษฐยิ้มพราย', 18, 149, 7, 'PERMANENT', '2026-12-10', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(467, 2, '6930038', 'นาย', 'ปวิตร', 'ปาเฉย', 6, 29, 9, 'PERMANENT', '2026-11-09', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(468, 2, '6930039', 'นาย', 'นนทวัฒน์', 'พิมพ์รส', 12, 15, 9, 'PERMANENT', '2026-11-23', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(469, 2, '6930040', 'นางสาว', 'พิชญ์สินี', 'ยุวะกนิษฐ', 5, 3, 9, 'PERMANENT', '2026-12-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(470, 3, '6010471', 'นาย', 'อำนาจ', 'ปาปัง', 12, 99, 10, 'PERMANENT', '2016-05-30', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(471, 3, '6010474', 'นาย', 'จักรกฤษณ์', 'คุณะสันธิ', 12, 70, 10, 'PERMANENT', '2017-06-21', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(472, 3, '6610007', 'นางสาว', 'ยุวดี', 'พิศาลวนิชย์กุล', 6, 29, 9, 'PERMANENT', '2022-07-04', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(473, 3, '6810005', 'นาย', 'กฤษณะ', 'พินงูเหลือม', 18, 154, 9, 'PERMANENT', '2025-03-17', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(474, 3, '6810006', 'นางสาว', 'พิมพ์วดี', 'บำเพ็ญทาน', 5, 47, 5, 'PERMANENT', '2025-04-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(475, 3, '6910002', 'นาย', 'ฉายกริช', 'หุ่นจำลอง', 6, 42, 9, 'PERMANENT', '2026-04-20', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(476, 4, '6850003', 'นาย', 'สรณัฐ', 'ไกรตระกูล', 3, 67, 99, 'PERMANENT', '2025-01-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(477, 4, '6850004', 'นางสาว', 'ปัณฑารีย์', 'โพธิ์สวัสดิ์', 15, 66, 99, 'PERMANENT', '2025-06-02', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(478, 4, '6850007', 'นาย', 'ชัชวาล', 'ขันติวรางกูร', 22, 48, 99, 'PERMANENT', '2025-07-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(479, 4, '6950001', 'นาย', 'สหรัฐ', 'ปานมณี', 15, 19, 99, 'PERMANENT', '2026-03-04', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(480, 4, '6950004', 'นางสาว', 'ณิชชา', 'กุญชร ณ อยุธยา', 15, 19, 99, 'PERMANENT', '2026-05-18', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(481, 4, '6950006', 'นางสาว', 'สลิลทิพย์', 'ลัคนาศิโรรัตน์', 15, 150, 9, 'PERMANENT', '2026-10-05', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(482, 5, '6940001', 'นาง', 'ฐรินดา', 'ปัดทุมแฝง', 21, 56, 5, 'PERMANENT', '2025-11-01', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(483, 5, '6940003', 'นางสาว', 'กรรภิรมย์', 'คล้ายบุญ', 21, 28, 9, 'PERMANENT', '2021-03-22', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(484, 5, '6940005', 'นางสาว', 'จุฑาทิพย์', 'พรรณวงค์', 21, 28, 9, 'PERMANENT', '2026-06-22', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(485, 5, '6940006', 'นาย', 'พชร', 'สุขวาณิชวิชัย', 21, 28, 9, 'PERMANENT', '2018-03-05', NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58'),
+(486, 6, '6750115', 'นาย', 'พีรภาส', 'แสนก่ำ', 2, 96, 12, 'TEMPORARY', NULL, NULL, '2026-12-23 15:26:30', '2026-12-24 10:17:58');
 
--- =====================================================================
---  4. FR-WL-002  ฌาปนกิจศพและเงินช่วยเหลือ
--- =====================================================================
+-- --------------------------------------------------------
 
-CREATE TABLE relationships (
-  code        VARCHAR(20)  NOT NULL COMMENT 'SELF = พนักงานเสียชีวิตเอง',
-  name_th     VARCHAR(100) NOT NULL COMMENT 'ความสัมพันธ์กับพนักงาน',
-  sort_order  SMALLINT UNSIGNED NOT NULL DEFAULT 0,
-  is_active   BOOLEAN      NOT NULL DEFAULT TRUE,
-  PRIMARY KEY (code)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='ความสัมพันธ์ของผู้เสียชีวิตกับพนักงาน';
+--
+-- Table structure for table `form_revisions`
+--
 
-CREATE TABLE funeral_benefit_rates (
-  id                  INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  relationship_code   VARCHAR(20)   NOT NULL,
-  min_service_months  SMALLINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'อายุงานตั้งแต่ (เดือน)',
-  max_service_months  SMALLINT UNSIGNED NULL COMMENT 'อายุงานน้อยกว่า (เดือน) NULL = ไม่จำกัด',
-  amount              DECIMAL(10,2) NOT NULL COMMENT 'เงินสวัสดิการ (บาท)',
-  effective_from      DATE          NOT NULL,
-  effective_to        DATE          NULL COMMENT 'NULL = ยังใช้อยู่',
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_funeral_rates (relationship_code, min_service_months, effective_from),
-  CONSTRAINT fk_funeral_rates_relationship FOREIGN KEY (relationship_code) REFERENCES relationships (code),
-  CONSTRAINT ck_funeral_rates_amount  CHECK (amount >= 0),
-  CONSTRAINT ck_funeral_rates_service CHECK (max_service_months IS NULL OR max_service_months > min_service_months),
-  CONSTRAINT ck_funeral_rates_dates   CHECK (effective_to IS NULL OR effective_to >= effective_from)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='อัตราเงินสวัสดิการตามความสัมพันธ์และอายุงาน (รอตัวเลขจากระเบียบบริษัท)';
+CREATE TABLE `form_revisions` (
+  `id` int UNSIGNED NOT NULL,
+  `form_code` varchar(20) NOT NULL COMMENT 'รหัสแบบฟอร์ม เช่น FR-WL-002',
+  `revision_no` smallint UNSIGNED NOT NULL COMMENT 'แก้ไขครั้งที่',
+  `title_th` varchar(200) NOT NULL COMMENT 'ชื่อแบบฟอร์ม',
+  `effective_date` date NOT NULL COMMENT 'วันที่เริ่มใช้'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='ทะเบียนแบบฟอร์มและครั้งที่แก้ไข (ข้อความท้ายกระดาษ)';
 
-CREATE TABLE funeral_claims (
-  id                 INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  claim_year_be      SMALLINT UNSIGNED NOT NULL COMMENT 'ปี พ.ศ. (หัวแบบฟอร์ม)',
-  seq_no             INT UNSIGNED NOT NULL COMMENT 'ลำดับที่ในปีนั้น',
-  notified_date      DATE         NOT NULL COMMENT 'วันที่ได้รับแจ้ง',
-  employee_id        INT UNSIGNED NOT NULL COMMENT 'พนักงานเจ้าของสิทธิ (กรณี SELF คือพนักงานที่เสียชีวิต)',
-  informant_name     VARCHAR(200) NULL COMMENT 'ชื่อผู้แจ้ง บังคับกรอกเมื่อพนักงานเสียชีวิตเอง',
-  deceased_name      VARCHAR(200) NOT NULL COMMENT 'ผู้เสียชีวิต',
-  relationship_code  VARCHAR(20)  NOT NULL COMMENT 'ความสัมพันธ์',
-  death_date         DATE         NOT NULL COMMENT 'วันที่เสียชีวิต',
-  cremation_date     DATE         NULL COMMENT 'กำหนดฌาปนกิจศพ',
-  hire_date          DATE         NOT NULL COMMENT 'วันเริ่มงาน (คัดลอกจากพนักงาน)',
-  service_until_date DATE         NOT NULL COMMENT 'นับอายุงานถึงวันที่',
-  service_months     SMALLINT UNSIGNED
-                     GENERATED ALWAYS AS (TIMESTAMPDIFF(MONTH, hire_date, service_until_date)) STORED
-                     COMMENT 'อายุงานรวม (เดือน) คำนวณอัตโนมัติ',
-  benefit_amount     DECIMAL(10,2) NULL COMMENT 'เงินสวัสดิการที่ได้ (บาท) NULL = ยังไม่สรุป',
-  created_at         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_funeral_claims_no (claim_year_be, seq_no),
-  KEY ix_funeral_claims_employee (employee_id),
-  KEY ix_funeral_claims_relationship (relationship_code),
-  CONSTRAINT fk_funeral_claims_employee     FOREIGN KEY (employee_id)       REFERENCES employees (id),
-  CONSTRAINT fk_funeral_claims_relationship FOREIGN KEY (relationship_code) REFERENCES relationships (code),
-  CONSTRAINT ck_funeral_claims_year      CHECK (claim_year_be BETWEEN 2500 AND 2700),
-  CONSTRAINT ck_funeral_claims_informant CHECK (relationship_code <> 'SELF' OR informant_name IS NOT NULL),
-  CONSTRAINT ck_funeral_claims_death     CHECK (death_date <= notified_date),
-  CONSTRAINT ck_funeral_claims_cremation CHECK (cremation_date IS NULL OR cremation_date >= death_date),
-  CONSTRAINT ck_funeral_claims_service   CHECK (service_until_date >= hire_date),
-  CONSTRAINT ck_funeral_claims_amount    CHECK (benefit_amount IS NULL OR benefit_amount >= 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='FR-WL-002 บันทึกการแจ้งขอสวัสดิการฌาปนกิจศพและเงินช่วยเหลือ';
+--
+-- Dumping data for table `form_revisions`
+--
 
--- =====================================================================
---  5. สิ่งของสวัสดิการ (ใช้ร่วมกันระหว่าง FR-WL-003 และ FR-WL-011)
--- =====================================================================
+INSERT INTO `form_revisions` (`id`, `form_code`, `revision_no`, `title_th`, `effective_date`) VALUES
+(1, 'FR-WL-002', 1, 'บันทึกการแจ้งขอสวัสดิการฌาปนกิจศพและเงินช่วยเหลือพนักงาน', '2016-05-30'),
+(2, 'FR-WL-003', 0, 'ใบลงทะเบียนรับสวัสดิการสำหรับพนักงานเริ่มงานใหม่', '2018-06-22'),
+(3, 'FR-WL-007', 0, 'ใบบันทึกสวัสดิการเยี่ยมไข้พนักงาน', '2014-03-07'),
+(4, 'FR-WL-011', 1, 'แบบสำรวจและรับเสื้อฟอร์มพนักงาน', '2026-10-09'),
+(5, 'FR-GA-004', 1, 'General Memorandum (Internal Communication)', '2014-04-07');
 
-CREATE TABLE sizes (
-  id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  code        VARCHAR(10)  NOT NULL COMMENT 'S, M, L, XL, 2XL, 3XL, FREE = ไม่มีขนาด',
-  sort_order  SMALLINT UNSIGNED NOT NULL,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_sizes_code (code)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='ขนาด';
+-- --------------------------------------------------------
 
-CREATE TABLE welfare_items (
-  id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  code        VARCHAR(20)  NOT NULL,
-  name_th     VARCHAR(100) NOT NULL,
-  category    ENUM('SHIRT','BOTTLE') NOT NULL COMMENT 'เสื้อ / กระบอกน้ำ',
-  sort_order  SMALLINT UNSIGNED NOT NULL DEFAULT 0,
-  is_active   BOOLEAN      NOT NULL DEFAULT TRUE,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_welfare_items_code (code)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='แบบเสื้อและของสวัสดิการ';
+--
+-- Table structure for table `funeral_benefit_rates`
+--
 
-CREATE TABLE item_variants (
-  id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  item_id        INT UNSIGNED NOT NULL,
-  size_id        INT UNSIGNED NOT NULL,
-  current_price  DECIMAL(10,2) NULL COMMENT 'ราคาปัจจุบันต่อหน่วย (บาท) NULL = ยังไม่กำหนด',
-  is_active      BOOLEAN      NOT NULL DEFAULT TRUE,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_item_variants (item_id, size_id),
-  KEY ix_item_variants_size (size_id),
-  CONSTRAINT fk_item_variants_item FOREIGN KEY (item_id) REFERENCES welfare_items (id),
-  CONSTRAINT fk_item_variants_size FOREIGN KEY (size_id) REFERENCES sizes (id),
-  CONSTRAINT ck_item_variants_price CHECK (current_price IS NULL OR current_price >= 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='แบบ + ขนาดที่เลือกได้จริง';
+CREATE TABLE `funeral_benefit_rates` (
+  `id` int UNSIGNED NOT NULL,
+  `relationship_code` varchar(20) NOT NULL,
+  `company_id` int UNSIGNED DEFAULT NULL COMMENT 'NULL = ทุกบริษัทที่ไม่มีอัตราของตัวเอง',
+  `min_level` tinyint UNSIGNED DEFAULT NULL COMMENT 'ระดับพนักงานตั้งแต่ NULL = ทุกระดับ',
+  `max_level` tinyint UNSIGNED DEFAULT NULL COMMENT 'ถึงระดับ (รวมระดับนี้)',
+  `min_service_months` smallint UNSIGNED NOT NULL DEFAULT '0' COMMENT 'อายุงานตั้งแต่ (เดือน)',
+  `max_service_months` smallint UNSIGNED DEFAULT NULL COMMENT 'อายุงานน้อยกว่า (เดือน) NULL = ไม่จำกัด',
+  `amount` decimal(10,2) NOT NULL COMMENT 'เงินสวัสดิการ (บาท)',
+  `effective_from` date NOT NULL,
+  `effective_to` date DEFAULT NULL COMMENT 'NULL = ยังใช้อยู่'
+) ;
 
--- =====================================================================
---  6. FR-WL-003  สวัสดิการพนักงานเริ่มงานใหม่
--- =====================================================================
+--
+-- Dumping data for table `funeral_benefit_rates`
+--
 
-CREATE TABLE new_hire_issues (
-  id                INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  issue_date        DATE         NOT NULL COMMENT 'วันที่ (หัวแบบฟอร์ม)',
-  employee_id       INT UNSIGNED NOT NULL,
-  department_id     INT UNSIGNED NOT NULL COMMENT 'แผนก ณ วันที่รับ',
-  position_id       INT UNSIGNED NULL COMMENT 'ตำแหน่ง ณ วันที่รับ',
-  received_at       DATETIME     NULL COMMENT 'วันเวลาที่ลงชื่อรับ',
-  signature_path    VARCHAR(255) NULL COMMENT 'ที่เก็บไฟล์ลายเซ็น',
-  created_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_new_hire_issues_employee (employee_id) COMMENT 'รับสิทธิพนักงานใหม่ได้ครั้งเดียว',
-  KEY ix_new_hire_issues_date (issue_date),
-  KEY ix_new_hire_issues_department (department_id),
-  KEY ix_new_hire_issues_position (position_id),
-  CONSTRAINT fk_new_hire_issues_employee   FOREIGN KEY (employee_id)   REFERENCES employees (id),
-  CONSTRAINT fk_new_hire_issues_department FOREIGN KEY (department_id) REFERENCES departments (id),
-  CONSTRAINT fk_new_hire_issues_position   FOREIGN KEY (position_id)   REFERENCES positions (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='FR-WL-003 ใบลงทะเบียนรับสวัสดิการพนักงานเริ่มงานใหม่';
+INSERT INTO `funeral_benefit_rates` (`id`, `relationship_code`, `company_id`, `min_level`, `max_level`, `min_service_months`, `max_service_months`, `amount`, `effective_from`, `effective_to`) VALUES
+(1, 'FATHER', NULL, NULL, NULL, 0, 36, 1000.00, '2020-01-01', NULL),
+(2, 'FATHER', NULL, NULL, NULL, 36, 60, 2000.00, '2020-01-01', NULL),
+(3, 'FATHER', NULL, NULL, NULL, 60, NULL, 3000.00, '2020-01-01', NULL),
+(4, 'MOTHER', NULL, NULL, NULL, 0, 36, 1000.00, '2020-01-01', NULL),
+(5, 'MOTHER', NULL, NULL, NULL, 36, 60, 2000.00, '2020-01-01', NULL),
+(6, 'MOTHER', NULL, NULL, NULL, 60, NULL, 3000.00, '2020-01-01', NULL),
+(7, 'SPOUSE', NULL, NULL, NULL, 0, 36, 1000.00, '2020-01-01', NULL),
+(8, 'SPOUSE', NULL, NULL, NULL, 36, 60, 2000.00, '2020-01-01', NULL),
+(9, 'SPOUSE', NULL, NULL, NULL, 60, NULL, 3000.00, '2020-01-01', NULL),
+(10, 'CHILD', NULL, NULL, NULL, 0, 36, 1000.00, '2020-01-01', NULL),
+(11, 'CHILD', NULL, NULL, NULL, 36, 60, 2000.00, '2020-01-01', NULL),
+(12, 'CHILD', NULL, NULL, NULL, 60, NULL, 3000.00, '2020-01-01', NULL),
+(13, 'SELF', NULL, 10, 12, 0, 12, 1000.00, '2020-01-01', NULL),
+(14, 'SELF', NULL, 8, 9, 0, 12, 2000.00, '2020-01-01', NULL),
+(15, 'SELF', NULL, 4, 7, 0, 12, 3000.00, '2020-01-01', NULL),
+(16, 'SELF', NULL, 10, 12, 12, 36, 2000.00, '2020-01-01', NULL),
+(17, 'SELF', NULL, 8, 9, 12, 36, 4000.00, '2020-01-01', NULL),
+(18, 'SELF', NULL, 4, 7, 12, 36, 6000.00, '2020-01-01', NULL),
+(19, 'SELF', NULL, 10, 12, 36, 60, 3000.00, '2020-01-01', NULL),
+(20, 'SELF', NULL, 8, 9, 36, 60, 6000.00, '2020-01-01', NULL),
+(21, 'SELF', NULL, 4, 7, 36, 60, 9000.00, '2020-01-01', NULL),
+(22, 'SELF', NULL, 10, 12, 60, 120, 5000.00, '2020-01-01', NULL),
+(23, 'SELF', NULL, 8, 9, 60, 120, 10000.00, '2020-01-01', NULL),
+(24, 'SELF', NULL, 4, 7, 60, 120, 15000.00, '2020-01-01', NULL),
+(25, 'SELF', NULL, 10, 12, 120, NULL, 10000.00, '2020-01-01', NULL),
+(26, 'SELF', NULL, 8, 9, 120, NULL, 20000.00, '2020-01-01', NULL),
+(27, 'SELF', NULL, 4, 7, 120, NULL, 30000.00, '2020-01-01', NULL),
+(28, 'FATHER', 6, NULL, NULL, 0, NULL, 1000.00, '2020-01-01', NULL),
+(29, 'MOTHER', 6, NULL, NULL, 0, NULL, 1000.00, '2020-01-01', NULL),
+(30, 'SPOUSE', 6, NULL, NULL, 0, NULL, 1000.00, '2020-01-01', NULL),
+(31, 'CHILD', 6, NULL, NULL, 0, NULL, 1000.00, '2020-01-01', NULL),
+(32, 'SELF', 6, 10, 12, 0, NULL, 1000.00, '2020-01-01', NULL),
+(33, 'SELF', 6, 8, 9, 0, NULL, 2000.00, '2020-01-01', NULL),
+(34, 'SELF', 6, 4, 7, 0, NULL, 3000.00, '2020-01-01', NULL);
 
-CREATE TABLE new_hire_issue_items (
-  id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  issue_id    INT UNSIGNED NOT NULL,
-  variant_id  INT UNSIGNED NOT NULL,
-  quantity    SMALLINT UNSIGNED NOT NULL DEFAULT 1,
-  unit_price  DECIMAL(10,2) NOT NULL DEFAULT 0 COMMENT 'ราคาต่อหน่วย ณ วันที่รับ',
-  line_total  DECIMAL(12,2) GENERATED ALWAYS AS (quantity * unit_price) STORED COMMENT 'ราคารวมต่อรายการ',
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_new_hire_issue_items (issue_id, variant_id),
-  KEY ix_new_hire_issue_items_variant (variant_id),
-  CONSTRAINT fk_new_hire_items_issue   FOREIGN KEY (issue_id)   REFERENCES new_hire_issues (id) ON DELETE CASCADE,
-  CONSTRAINT fk_new_hire_items_variant FOREIGN KEY (variant_id) REFERENCES item_variants (id),
-  CONSTRAINT ck_new_hire_items_qty   CHECK (quantity > 0),
-  CONSTRAINT ck_new_hire_items_price CHECK (unit_price >= 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='FR-WL-003 รายการเสื้อ/กระบอกน้ำที่รับ';
+-- --------------------------------------------------------
 
--- =====================================================================
---  7. FR-WL-011  สำรวจและรับเสื้อฟอร์มประจำปี
--- =====================================================================
+--
+-- Table structure for table `funeral_claims`
+--
 
-CREATE TABLE uniform_surveys (
-  id                   INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  survey_year_be       SMALLINT UNSIGNED NOT NULL COMMENT 'ประจำปี (พ.ศ.)',
-  return_due_date      DATE NOT NULL COMMENT 'ส่งแบบตอบกลับคืนภายในวันที่',
-  service_cutoff_date  DATE NOT NULL COMMENT 'นับอายุงานถึงวันที่',
-  min_service_months   SMALLINT UNSIGNED NOT NULL DEFAULT 12 COMMENT 'อายุงานขั้นต่ำ (ครบ 1 ปี)',
-  max_shirts           SMALLINT UNSIGNED NOT NULL DEFAULT 2 COMMENT 'จำนวนเสื้อต่อคน (ท่านละ 2 ตัว)',
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_uniform_surveys_year (survey_year_be),
-  CONSTRAINT ck_uniform_surveys_year CHECK (survey_year_be BETWEEN 2500 AND 2700)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='FR-WL-011 รอบสำรวจเสื้อฟอร์มประจำปี';
+CREATE TABLE `funeral_claims` (
+  `id` int UNSIGNED NOT NULL,
+  `claim_year_be` smallint UNSIGNED NOT NULL COMMENT 'ปี พ.ศ. (หัวแบบฟอร์ม)',
+  `seq_no` int UNSIGNED NOT NULL COMMENT 'ลำดับที่ในปีนั้น',
+  `notified_date` date NOT NULL COMMENT 'วันที่ได้รับแจ้ง',
+  `employee_id` int UNSIGNED NOT NULL COMMENT 'พนักงานเจ้าของสิทธิ (กรณี SELF คือพนักงานที่เสียชีวิต)',
+  `informant_name` varchar(200) DEFAULT NULL COMMENT 'ชื่อผู้แจ้ง บังคับกรอกเมื่อพนักงานเสียชีวิตเอง',
+  `deceased_name` varchar(200) NOT NULL COMMENT 'ผู้เสียชีวิต',
+  `relationship_code` varchar(20) NOT NULL COMMENT 'ความสัมพันธ์',
+  `death_date` date NOT NULL COMMENT 'วันที่เสียชีวิต',
+  `cremation_date` date DEFAULT NULL COMMENT 'กำหนดฌาปนกิจศพ',
+  `hire_date` date NOT NULL COMMENT 'วันเริ่มงาน (คัดลอกจากพนักงาน)',
+  `service_until_date` date NOT NULL COMMENT 'นับอายุงานถึงวันที่',
+  `service_months` smallint UNSIGNED GENERATED ALWAYS AS (timestampdiff(MONTH,`hire_date`,`service_until_date`)) STORED COMMENT 'อายุงานรวม (เดือน) คำนวณอัตโนมัติ',
+  `benefit_amount` decimal(10,2) DEFAULT NULL COMMENT 'เงินสวัสดิการที่ได้ (บาท) NULL = ยังไม่สรุป',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ;
 
-CREATE TABLE uniform_responses (
-  id                INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  survey_id         INT UNSIGNED NOT NULL,
-  employee_id       INT UNSIGNED NOT NULL,
-  department_id     INT UNSIGNED NOT NULL COMMENT 'แผนก ณ วันที่สำรวจ',
-  position_id       INT UNSIGNED NULL COMMENT 'ตำแหน่ง ณ วันที่สำรวจ',
-  polo_size_id      INT UNSIGNED NULL COMMENT 'ช่อง "เสื้อ Polo / Size" ช่องแรกในแบบฟอร์ม',
-  responded_date    DATE         NULL COMMENT 'วันที่ส่งแบบตอบกลับ',
-  received_at       DATETIME     NULL COMMENT 'วันเวลาที่ลงชื่อรับเสื้อ',
-  signature_path    VARCHAR(255) NULL COMMENT 'ที่เก็บไฟล์ลายเซ็น',
-  created_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_uniform_responses (survey_id, employee_id),
-  KEY ix_uniform_responses_employee (employee_id),
-  KEY ix_uniform_responses_department (department_id),
-  KEY ix_uniform_responses_position (position_id),
-  KEY ix_uniform_responses_polo (polo_size_id),
-  CONSTRAINT fk_uniform_responses_survey     FOREIGN KEY (survey_id)     REFERENCES uniform_surveys (id),
-  CONSTRAINT fk_uniform_responses_employee   FOREIGN KEY (employee_id)   REFERENCES employees (id),
-  CONSTRAINT fk_uniform_responses_department FOREIGN KEY (department_id) REFERENCES departments (id),
-  CONSTRAINT fk_uniform_responses_position   FOREIGN KEY (position_id)   REFERENCES positions (id),
-  CONSTRAINT fk_uniform_responses_polo       FOREIGN KEY (polo_size_id)  REFERENCES sizes (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='FR-WL-011 แบบตอบกลับรายพนักงาน';
+-- --------------------------------------------------------
 
-CREATE TABLE uniform_response_items (
-  id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  response_id  INT UNSIGNED NOT NULL,
-  variant_id   INT UNSIGNED NOT NULL,
-  quantity     SMALLINT UNSIGNED NOT NULL,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_uniform_response_items (response_id, variant_id),
-  KEY ix_uniform_response_items_variant (variant_id),
-  CONSTRAINT fk_uniform_items_response FOREIGN KEY (response_id) REFERENCES uniform_responses (id) ON DELETE CASCADE,
-  CONSTRAINT fk_uniform_items_variant  FOREIGN KEY (variant_id)  REFERENCES item_variants (id),
-  CONSTRAINT ck_uniform_items_qty CHECK (quantity > 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-  COMMENT='FR-WL-011 แบบเสื้อ ขนาด และจำนวนที่เลือก';
+--
+-- Table structure for table `item_variants`
+--
 
--- =====================================================================
---  8. VIEW สำหรับพิมพ์กลับเป็นแบบฟอร์มเดิม
--- =====================================================================
+CREATE TABLE `item_variants` (
+  `id` int UNSIGNED NOT NULL,
+  `item_id` int UNSIGNED NOT NULL,
+  `size_id` int UNSIGNED NOT NULL,
+  `current_price` decimal(10,2) DEFAULT NULL COMMENT 'ราคาปัจจุบันต่อหน่วย (บาท) NULL = ยังไม่กำหนด',
+  `is_active` tinyint(1) NOT NULL DEFAULT '1'
+) ;
 
-CREATE VIEW v_fr_ga_004 AS
-SELECT m.id AS memo_id,
-       CONCAT(d.code, '-', m.memo_year_be, '-', LPAD(m.seq_no, 3, '0')) AS memo_no,
-       d.name_th AS department_name,
-       m.to_text, m.cc_text, m.subject, m.urgency, m.urgency_other, m.body,
-       p.full_name AS prepared_by_name,
-       r.full_name AS reviewed_by_name,
-       a.full_name AS approved_by_name
-FROM memos m
-JOIN departments d    ON d.id = m.department_id
-JOIN users p          ON p.id = m.prepared_by
-LEFT JOIN users r     ON r.id = m.reviewed_by
-LEFT JOIN users a     ON a.id = m.approved_by;
+--
+-- Dumping data for table `item_variants`
+--
 
-CREATE VIEW v_fr_wl_002 AS
-SELECT c.claim_year_be, c.seq_no, c.notified_date,
-       CASE WHEN c.relationship_code = 'SELF' THEN c.informant_name
-            ELSE CONCAT(e.first_name, ' ', e.last_name) END AS employee_or_informant,
-       c.deceased_name, r.name_th AS relationship_name,
-       c.death_date, c.cremation_date, c.hire_date,
-       CONCAT(c.service_months DIV 12, ' ปี ', c.service_months MOD 12, ' เดือน') AS service_text,
-       c.benefit_amount
-FROM funeral_claims c
-JOIN employees e     ON e.id = c.employee_id
-JOIN relationships r ON r.code = c.relationship_code;
+INSERT INTO `item_variants` (`id`, `item_id`, `size_id`, `current_price`, `is_active`) VALUES
+(1, 1, 1, NULL, 1),
+(2, 1, 2, NULL, 1),
+(3, 1, 3, NULL, 1),
+(4, 1, 4, NULL, 1),
+(5, 1, 5, NULL, 1),
+(6, 1, 6, NULL, 1),
+(7, 2, 1, NULL, 1),
+(8, 2, 2, NULL, 1),
+(9, 2, 3, NULL, 1),
+(10, 2, 4, NULL, 1),
+(11, 2, 5, NULL, 1),
+(12, 2, 6, NULL, 1),
+(13, 3, 1, NULL, 1),
+(14, 3, 2, NULL, 1),
+(15, 3, 3, NULL, 1),
+(16, 3, 4, NULL, 1),
+(17, 3, 5, NULL, 1),
+(18, 3, 6, NULL, 1),
+(19, 4, 1, NULL, 1),
+(20, 4, 2, NULL, 1),
+(21, 4, 3, NULL, 1),
+(22, 4, 4, NULL, 1),
+(23, 4, 5, NULL, 1),
+(24, 4, 6, NULL, 1),
+(25, 5, 1, NULL, 1),
+(26, 5, 2, NULL, 1),
+(27, 5, 3, NULL, 1),
+(28, 5, 4, NULL, 1),
+(29, 5, 5, NULL, 1),
+(30, 5, 6, NULL, 1),
+(31, 6, 1, NULL, 1),
+(32, 6, 2, NULL, 1),
+(33, 6, 3, NULL, 1),
+(34, 6, 4, NULL, 1),
+(35, 6, 5, NULL, 1),
+(36, 6, 6, NULL, 1),
+(37, 7, 1, NULL, 1),
+(38, 7, 2, NULL, 1),
+(39, 7, 3, NULL, 1),
+(40, 7, 4, NULL, 1),
+(41, 7, 5, NULL, 1),
+(42, 7, 6, NULL, 1),
+(43, 8, 1, NULL, 1),
+(44, 8, 2, NULL, 1),
+(45, 8, 3, NULL, 1),
+(46, 8, 4, NULL, 1),
+(47, 8, 5, NULL, 1),
+(48, 8, 6, NULL, 1),
+(49, 9, 1, NULL, 1),
+(50, 9, 2, NULL, 1),
+(51, 9, 3, NULL, 1),
+(52, 9, 4, NULL, 1),
+(53, 9, 5, NULL, 1),
+(54, 9, 6, NULL, 1),
+(55, 10, 1, NULL, 1),
+(56, 10, 2, NULL, 1),
+(57, 10, 3, NULL, 1),
+(58, 10, 4, NULL, 1),
+(59, 10, 5, NULL, 1),
+(60, 10, 6, NULL, 1),
+(61, 11, 7, NULL, 1);
 
-CREATE VIEW v_fr_wl_003 AS
-SELECT n.id AS issue_id, n.issue_date, e.employee_code,
-       CONCAT(e.first_name, ' ', e.last_name) AS employee_name,
-       p.name_th AS position_name, d.name_th AS department_name,
-       GROUP_CONCAT(CASE WHEN i.code = 'POLO_M'  THEN s.code END ORDER BY s.sort_order SEPARATOR ', ') AS polo_m,
-       GROUP_CONCAT(CASE WHEN i.code = 'POLO_F'  THEN s.code END ORDER BY s.sort_order SEPARATOR ', ') AS polo_f,
-       GROUP_CONCAT(CASE WHEN i.code = 'THAI_M'  THEN s.code END ORDER BY s.sort_order SEPARATOR ', ') AS thai_m,
-       GROUP_CONCAT(CASE WHEN i.code = 'THAI_F'  THEN s.code END ORDER BY s.sort_order SEPARATOR ', ') AS thai_f,
-       GROUP_CONCAT(CASE WHEN i.code = 'SHIRT_M' THEN s.code END ORDER BY s.sort_order SEPARATOR ', ') AS shirt_m,
-       GROUP_CONCAT(CASE WHEN i.code = 'SHIRT_F' THEN s.code END ORDER BY s.sort_order SEPARATOR ', ') AS shirt_f,
-       GROUP_CONCAT(CASE WHEN i.code = 'SHOP'    THEN s.code END ORDER BY s.sort_order SEPARATOR ', ') AS shop,
-       GROUP_CONCAT(CASE WHEN i.code = 'TSHIRT'  THEN s.code END ORDER BY s.sort_order SEPARATOR ', ') AS tshirt,
-       GROUP_CONCAT(CASE WHEN i.code = 'SPORT'   THEN s.code END ORDER BY s.sort_order SEPARATOR ', ') AS sport,
-       COALESCE(SUM(CASE WHEN i.category = 'SHIRT'  THEN x.quantity END), 0) AS shirt_qty,
-       COALESCE(SUM(CASE WHEN i.category = 'BOTTLE' THEN x.quantity END), 0) AS bottle_qty,
-       COALESCE(SUM(x.line_total), 0) AS total_price,
-       n.received_at
-FROM new_hire_issues n
-JOIN employees e        ON e.id = n.employee_id
-JOIN departments d      ON d.id = n.department_id
-LEFT JOIN positions p   ON p.id = n.position_id
-LEFT JOIN new_hire_issue_items x ON x.issue_id = n.id
-LEFT JOIN item_variants v ON v.id = x.variant_id
-LEFT JOIN welfare_items i ON i.id = v.item_id
-LEFT JOIN sizes s         ON s.id = v.size_id
-GROUP BY n.id, n.issue_date, e.employee_code, e.first_name, e.last_name, p.name_th, d.name_th, n.received_at;
+-- --------------------------------------------------------
 
-CREATE VIEW v_fr_wl_007 AS
-SELECT v.id AS sick_visit_id, v.approved_date,
-       e.first_name, e.last_name, d.name_th AS department_name,
-       v.visit_cost, v.visit_date, v.illness_cause, v.received_by_name
-FROM sick_visits v
-JOIN employees e   ON e.id = v.employee_id
-JOIN departments d ON d.id = v.department_id;
+--
+-- Table structure for table `memos`
+--
 
--- พนักงานที่มีสิทธิรับเสื้อในแต่ละรอบ (อายุงานครบตามเกณฑ์ และยังไม่พ้นสภาพ ณ วันตัดอายุงาน)
-CREATE VIEW v_uniform_eligible_employees AS
-SELECT s.id AS survey_id, s.survey_year_be, e.id AS employee_id, e.company_id, e.employee_code,
-       CONCAT(e.first_name, ' ', e.last_name) AS employee_name,
-       e.department_id, e.position_id, e.hire_date
-FROM uniform_surveys s
-JOIN employees e
-  ON TIMESTAMPDIFF(MONTH, e.hire_date, s.service_cutoff_date) >= s.min_service_months
- AND (e.end_date IS NULL OR e.end_date > s.service_cutoff_date);
+CREATE TABLE `memos` (
+  `id` int UNSIGNED NOT NULL,
+  `department_id` int UNSIGNED NOT NULL COMMENT 'หน่วยงานผู้แจ้ง (ส่วนที่ 1 ของเลขที่)',
+  `memo_year_be` smallint UNSIGNED NOT NULL COMMENT 'ปี พ.ศ. (ส่วนที่ 2 ของเลขที่)',
+  `seq_no` int UNSIGNED NOT NULL COMMENT 'ลำดับที่ (ส่วนที่ 3 ของเลขที่)',
+  `to_text` varchar(500) NOT NULL COMMENT 'เรียน',
+  `cc_text` varchar(500) DEFAULT NULL COMMENT 'สำเนาเรียน',
+  `subject` varchar(300) NOT NULL COMMENT 'เรื่อง',
+  `urgency` enum('WITHIN_6_DAYS','WITHIN_3_DAYS','WITHIN_1_DAY','WITHIN_HALF_DAY','IMMEDIATE','OTHER') NOT NULL COMMENT 'ความสำคัญเร่งด่วน (วันทำการ)',
+  `urgency_other` varchar(200) DEFAULT NULL COMMENT 'ความเร่งด่วนอื่นๆ (ระบุ)',
+  `body` text NOT NULL COMMENT 'ข้อความ',
+  `req_handle` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'โปรดจัดการ',
+  `req_file` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'โปรดเก็บเข้าแฟ้ม',
+  `req_approval` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'เพื่อการอนุมัติของท่าน',
+  `req_comment` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'ขอความคิดเห็นจากท่าน',
+  `req_contact` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'โปรดติดต่อข้าพเจ้าภายในเวลา',
+  `contact_by_time` time DEFAULT NULL COMMENT 'เวลาที่ให้ติดต่อกลับ',
+  `req_return` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'ส่ง...คืนด้วย',
+  `return_item` varchar(200) DEFAULT NULL COMMENT 'สิ่งที่ให้ส่งคืน',
+  `req_inform` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'แจ้งให้ผู้ที่เกี่ยวข้องทราบ',
+  `inform_by_at` datetime DEFAULT NULL COMMENT 'ให้แจ้งภายในวันที่/เวลา',
+  `prepared_by` int UNSIGNED NOT NULL COMMENT 'ผู้จัดเตรียมเอกสาร (users.id)',
+  `reviewed_by` int UNSIGNED DEFAULT NULL COMMENT 'ผู้ทบทวนเอกสาร (users.id)',
+  `reviewed_at` datetime DEFAULT NULL,
+  `approved_by` int UNSIGNED DEFAULT NULL COMMENT 'ผู้อนุมัติเอกสาร (users.id)',
+  `approved_at` datetime DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ;
 
--- 1 แถวต่อพนักงาน พร้อมตรวจจำนวนเกินสิทธิ
-CREATE VIEW v_fr_wl_011 AS
-SELECT r.id AS response_id, u.survey_year_be, d.name_th AS department_name,
-       CONCAT(e.first_name, ' ', e.last_name) AS employee_name,
-       p.name_th AS position_name, ps.code AS polo_size,
-       SUM(CASE WHEN i.code='POLO' AND s.code='S'   THEN x.quantity END) AS polo_s,
-       SUM(CASE WHEN i.code='POLO' AND s.code='M'   THEN x.quantity END) AS polo_m,
-       SUM(CASE WHEN i.code='POLO' AND s.code='L'   THEN x.quantity END) AS polo_l,
-       SUM(CASE WHEN i.code='POLO' AND s.code='XL'  THEN x.quantity END) AS polo_xl,
-       SUM(CASE WHEN i.code='POLO' AND s.code='2XL' THEN x.quantity END) AS polo_2xl,
-       SUM(CASE WHEN i.code='POLO' AND s.code='3XL' THEN x.quantity END) AS polo_3xl,
-       SUM(CASE WHEN i.code='SPORT' AND s.code='S'   THEN x.quantity END) AS sport_s,
-       SUM(CASE WHEN i.code='SPORT' AND s.code='M'   THEN x.quantity END) AS sport_m,
-       SUM(CASE WHEN i.code='SPORT' AND s.code='L'   THEN x.quantity END) AS sport_l,
-       SUM(CASE WHEN i.code='SPORT' AND s.code='XL'  THEN x.quantity END) AS sport_xl,
-       SUM(CASE WHEN i.code='SPORT' AND s.code='2XL' THEN x.quantity END) AS sport_2xl,
-       SUM(CASE WHEN i.code='SPORT' AND s.code='3XL' THEN x.quantity END) AS sport_3xl,
-       SUM(CASE WHEN i.code='SHIRT_M' AND s.code='S'   THEN x.quantity END) AS shirt_m_s,
-       SUM(CASE WHEN i.code='SHIRT_M' AND s.code='M'   THEN x.quantity END) AS shirt_m_m,
-       SUM(CASE WHEN i.code='SHIRT_M' AND s.code='L'   THEN x.quantity END) AS shirt_m_l,
-       SUM(CASE WHEN i.code='SHIRT_M' AND s.code='XL'  THEN x.quantity END) AS shirt_m_xl,
-       SUM(CASE WHEN i.code='SHIRT_M' AND s.code='2XL' THEN x.quantity END) AS shirt_m_2xl,
-       SUM(CASE WHEN i.code='SHIRT_M' AND s.code='3XL' THEN x.quantity END) AS shirt_m_3xl,
-       SUM(CASE WHEN i.code='SHIRT_F' AND s.code='S'   THEN x.quantity END) AS shirt_f_s,
-       SUM(CASE WHEN i.code='SHIRT_F' AND s.code='M'   THEN x.quantity END) AS shirt_f_m,
-       SUM(CASE WHEN i.code='SHIRT_F' AND s.code='L'   THEN x.quantity END) AS shirt_f_l,
-       SUM(CASE WHEN i.code='SHIRT_F' AND s.code='XL'  THEN x.quantity END) AS shirt_f_xl,
-       SUM(CASE WHEN i.code='SHIRT_F' AND s.code='2XL' THEN x.quantity END) AS shirt_f_2xl,
-       SUM(CASE WHEN i.code='SHIRT_F' AND s.code='3XL' THEN x.quantity END) AS shirt_f_3xl,
-       COALESCE(SUM(x.quantity), 0) AS total_qty,
-       COALESCE(SUM(x.quantity), 0) > u.max_shirts AS is_over_quota,
-       r.received_at
-FROM uniform_responses r
-JOIN uniform_surveys u ON u.id = r.survey_id
-JOIN employees e       ON e.id = r.employee_id
-JOIN departments d     ON d.id = r.department_id
-LEFT JOIN positions p  ON p.id = r.position_id
-LEFT JOIN sizes ps     ON ps.id = r.polo_size_id
-LEFT JOIN uniform_response_items x ON x.response_id = r.id
-LEFT JOIN item_variants v ON v.id = x.variant_id
-LEFT JOIN welfare_items i ON i.id = v.item_id
-LEFT JOIN sizes s         ON s.id = v.size_id
-GROUP BY r.id, u.survey_year_be, u.max_shirts, d.name_th, e.first_name, e.last_name, p.name_th, ps.code, r.received_at;
+-- --------------------------------------------------------
 
--- =====================================================================
---  9. ข้อมูลตั้งต้น
--- =====================================================================
+--
+-- Table structure for table `memo_responses`
+--
 
-INSERT INTO form_revisions (form_code, revision_no, title_th, effective_date) VALUES
-  ('FR-WL-002', 1, 'บันทึกการแจ้งขอสวัสดิการฌาปนกิจศพและเงินช่วยเหลือพนักงาน', '2016-05-30'),
-  ('FR-WL-003', 0, 'ใบลงทะเบียนรับสวัสดิการสำหรับพนักงานเริ่มงานใหม่', '2018-06-22'),
-  ('FR-WL-007', 0, 'ใบบันทึกสวัสดิการเยี่ยมไข้พนักงาน', '2014-03-07'),
-  ('FR-WL-011', 1, 'แบบสำรวจและรับเสื้อฟอร์มพนักงาน', '2026-10-09'),
-  ('FR-GA-004', 1, 'General Memorandum (Internal Communication)', '2014-04-07');
+CREATE TABLE `memo_responses` (
+  `id` int UNSIGNED NOT NULL,
+  `memo_id` int UNSIGNED NOT NULL,
+  `related_persons` varchar(1000) DEFAULT NULL COMMENT 'ผู้ที่เกี่ยวข้องมี',
+  `via_direct` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'บอกกล่าวโดยตรง',
+  `via_phone` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'ทางโทรศัพท์',
+  `via_meeting` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'การประชุมชี้แจง',
+  `via_morning_talk` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'Morning Talk',
+  `via_other` varchar(200) DEFAULT NULL COMMENT 'ช่องทางอื่นๆ (ระบุ)',
+  `informed_at` datetime DEFAULT NULL COMMENT 'แจ้งเมื่อวันที่/เวลา',
+  `other_note` varchar(1000) DEFAULT NULL COMMENT 'อื่นๆ (ระบุ)',
+  `handled_by` int UNSIGNED NOT NULL COMMENT 'ผู้แจ้ง/ผู้ดำเนินการ (employees.id เพราะอาจไม่มีบัญชีผู้ใช้)',
+  `handled_position_id` int UNSIGNED DEFAULT NULL COMMENT 'ตำแหน่งผู้ดำเนินการ ณ วันที่ลงชื่อ',
+  `handled_date` date NOT NULL,
+  `closed_by` int UNSIGNED DEFAULT NULL COMMENT 'ผู้ตรวจสอบและอนุมัติปิด (users.id)',
+  `closed_position_id` int UNSIGNED DEFAULT NULL COMMENT 'ตำแหน่งผู้อนุมัติปิด ณ วันที่ลงชื่อ',
+  `closed_date` date DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='FR-GA-004 ส่วนที่ 2 ผู้รับข่าวสาร (1 Memo ตอบได้หลายหน่วยงาน)';
 
--- รหัสบริษัทเป็นรหัสสมมติ แก้ให้ตรงกับที่ใช้จริงได้
-INSERT INTO companies (code, name_th) VALUES
-  ('CMT', 'บริษัท คาร์เปท เมกเกอร์ (ประเทศไทย) จำกัด'),
-  ('P2W', 'บริษัท คาร์เปท เมกเกอร์ พี2ดับบลิว (ประเทศไทย) จำกัด');
+-- --------------------------------------------------------
 
--- แบบฟอร์มไม่ได้ระบุรายการความสัมพันธ์ไว้ ชุดนี้เป็นค่าเริ่มต้นที่ต้องยืนยันกับระเบียบบริษัท
-INSERT INTO relationships (code, name_th, sort_order) VALUES
-  ('SELF',   'พนักงานเสียชีวิต', 1),
-  ('FATHER', 'บิดา',   2),
-  ('MOTHER', 'มารดา',  3),
-  ('SPOUSE', 'คู่สมรส', 4),
-  ('CHILD',  'บุตร',    5);
+--
+-- Table structure for table `new_hire_issues`
+--
 
-INSERT INTO sizes (code, sort_order) VALUES
-  ('S',1), ('M',2), ('L',3), ('XL',4), ('2XL',5), ('3XL',6), ('FREE',99);
+CREATE TABLE `new_hire_issues` (
+  `id` int UNSIGNED NOT NULL,
+  `issue_date` date NOT NULL COMMENT 'วันที่ (หัวแบบฟอร์ม)',
+  `employee_id` int UNSIGNED NOT NULL,
+  `department_id` int UNSIGNED NOT NULL COMMENT 'แผนก ณ วันที่รับ',
+  `position_id` int UNSIGNED DEFAULT NULL COMMENT 'ตำแหน่ง ณ วันที่รับ',
+  `received_at` datetime DEFAULT NULL COMMENT 'วันเวลาที่ลงชื่อรับ',
+  `signature_path` varchar(255) DEFAULT NULL COMMENT 'ที่เก็บไฟล์ลายเซ็น',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='FR-WL-003 ใบลงทะเบียนรับสวัสดิการพนักงานเริ่มงานใหม่';
 
-INSERT INTO welfare_items (code, name_th, category, sort_order) VALUES
-  ('POLO_M',  'โปโล (ช)',   'SHIRT', 1),
-  ('POLO_F',  'โปโล (ญ)',   'SHIRT', 2),
-  ('THAI_M',  'ผ้าไทย (ช)', 'SHIRT', 3),
-  ('THAI_F',  'ผ้าไทย (ญ)', 'SHIRT', 4),
-  ('SHIRT_M', 'เชิ้ต (ช)',   'SHIRT', 5),
-  ('SHIRT_F', 'เชิ้ต (ญ)',   'SHIRT', 6),
-  ('SHOP',    'ช็อป',       'SHIRT', 7),
-  ('TSHIRT',  'ยืด',        'SHIRT', 8),
-  ('SPORT',   'กีฬา (Sport)', 'SHIRT', 9),
-  ('POLO',    'โปโล (ไม่แยกชาย/หญิง ใช้ใน FR-WL-011)', 'SHIRT', 10),
-  ('BOTTLE',  'กระบอกน้ำ',  'BOTTLE', 11);
+-- --------------------------------------------------------
 
-INSERT INTO item_variants (item_id, size_id)
-SELECT i.id, s.id
-FROM welfare_items i
-JOIN sizes s ON (i.category = 'SHIRT' AND s.code <> 'FREE')
-             OR (i.category = 'BOTTLE' AND s.code = 'FREE')
-ORDER BY i.sort_order, s.sort_order;
+--
+-- Table structure for table `new_hire_issue_items`
+--
+
+CREATE TABLE `new_hire_issue_items` (
+  `id` int UNSIGNED NOT NULL,
+  `issue_id` int UNSIGNED NOT NULL,
+  `variant_id` int UNSIGNED NOT NULL,
+  `quantity` smallint UNSIGNED NOT NULL DEFAULT '1',
+  `unit_price` decimal(10,2) NOT NULL DEFAULT '0.00' COMMENT 'ราคาต่อหน่วย ณ วันที่รับ',
+  `line_total` decimal(12,2) GENERATED ALWAYS AS ((`quantity` * `unit_price`)) STORED COMMENT 'ราคารวมต่อรายการ'
+) ;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `positions`
+--
+
+CREATE TABLE `positions` (
+  `id` int UNSIGNED NOT NULL,
+  `name_th` varchar(150) NOT NULL COMMENT 'ชื่อตำแหน่ง (ไทย)',
+  `name_en` varchar(150) DEFAULT NULL COMMENT 'ชื่อตำแหน่ง (อังกฤษ)',
+  `is_active` tinyint(1) NOT NULL DEFAULT '1'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='ตำแหน่งงาน';
+
+--
+-- Dumping data for table `positions`
+--
+
+INSERT INTO `positions` (`id`, `name_th`, `name_en`, `is_active`) VALUES
+(1, 'คนสวน', 'Gardener', 1),
+(2, 'เจ้าหน้าที่การตลาด', 'Marketing Officer', 1),
+(3, 'เจ้าหน้าที่ขายในประเทศ', NULL, 1),
+(4, 'เจ้าหน้าที่ความปลอดภัยในการทำงานระดับวิชาชีพ', 'Safety Officer (Professional Level)', 1),
+(5, 'เจ้าหน้าที่จัดซื้อ', 'Procurement Officer', 1),
+(6, 'เจ้าหน้าที่ซ่อมบำรุง', 'Maintenance Technician', 1),
+(7, 'เจ้าหน้าที่ตรวจสอบกระบวนการ', 'In-Process Quality Inspector (IPQC)', 1),
+(8, 'เจ้าหน้าที่ตรวจสอบขั้นสุดท้าย', 'Final Quality Inspector (FQC)', 1),
+(9, 'เจ้าหน้าที่ตรวจสอบคุณภาพ', 'Quality Control Inspector', 1),
+(10, 'เจ้าหน้าที่ตรวจสอบรับเข้า', 'Incoming Quality Inspector (IQC)', 1),
+(11, 'เจ้าหน้าที่เทคนิคการผลิต', 'Production Technician', 1),
+(12, 'เจ้าหน้าที่เทคโนโลยีสารสนเทศ', 'IT Officer', 1),
+(13, 'เจ้าหน้าที่ธุรการ', 'Administrative Officer', 1),
+(14, 'เจ้าหน้าที่ธุรการย้อม', 'Administrative Officer (Dyeing)', 1),
+(15, 'เจ้าหน้าที่นำเข้าจัดส่ง', 'Import & Shipping Officer', 1),
+(16, 'เจ้าหน้าที่บริหารการผลิต', 'Production Control Officer', 1),
+(17, 'เจ้าหน้าที่บริหารคลังสินค้า', 'Warehouse Officer', 1),
+(18, 'เจ้าหน้าที่บริหารค่าตอบแทน', 'Compensation & Benefits Officer', 1),
+(19, 'เจ้าหน้าที่บริหารงานขาย', 'Sales Administration Officer', 1),
+(20, 'เจ้าหน้าที่บริหารผลตอบแทน', 'Compensation & Benefits Officer', 1),
+(21, 'เจ้าหน้าที่บัญชี', 'Accountant', 1),
+(22, 'เจ้าหน้าที่ประกันคุณภาพ', 'Quality Assurance Officer', 1),
+(23, 'เจ้าหน้าที่พัฒนาบุคลากร', 'People Development Officer', 1),
+(24, 'เจ้าหน้าที่แพ็คกิ้ง', 'Packing Officer', 1),
+(25, 'เจ้าหน้าที่ระบบคุณภาพ', 'Quality System Officer', 1),
+(26, 'เจ้าหน้าที่ล่าม', NULL, 1),
+(27, 'เจ้าหน้าที่วางแผนการผลิต', 'Production Planner', 1),
+(28, 'เจ้าหน้าที่วิจัยและพัฒนาผลิตภัณฑ์', 'Product R&D Officer', 1),
+(29, 'เจ้าหน้าที่สนับสนุนการขาย', 'Sales Support Officer', 1),
+(30, 'เจ้าหน้าที่สนับสนุนออกแบบ', 'Design Support Officer', 1),
+(31, 'เจ้าหน้าที่สรรหาบุคลากร', 'Recruitment Officer', 1),
+(32, 'เจ้าหน้าที่ห้องปฎิบัติการ (LAB)', 'Laboratory Technician', 1),
+(33, 'เจ้าหน้าที่ออกแบบ', 'Carpet Designer', 1),
+(34, 'เจ้าหน้าที่ออกแบบ AT', 'Carpet Designer (Auto-Tufting)', 1),
+(35, 'เจ้าหน้าที่ CEO Office', 'Office of the CEO Officer', 1),
+(36, 'เจ้าหน้าที่ CST', 'Customer Solution Team (CST) Officer', 1),
+(37, 'เจ้าหน้าที่ CST อาวุโส', 'Senior CST Officer', 1),
+(38, 'เจ้าหน้าที่ CST อาวุโส (Collection\'s Team)', 'Senior CST Officer (Collection Team)', 1),
+(39, 'เจ้าหน้าที่ CST อาวุโส (USA Team)', 'Senior CST Officer (USA Team)', 1),
+(40, 'เจ้าหน้าที่ Programmer', 'Programmer', 1),
+(41, 'เจ้าหน้าที่ QC Final', 'Final Quality Inspector (FQC)', 1),
+(42, 'เจ้าหน้าที่ Tuft it out', 'Tuft-It-Out Officer', 1),
+(43, 'ช่างภาพ', 'Photographer', 1),
+(44, 'นักวิเคราะห์', 'Analyst', 1),
+(45, 'นักศึกษาฝึกงาน', NULL, 1),
+(46, 'นักศึกษาฝึกประสบการณ์', NULL, 1),
+(47, 'ผู้จัดการขายในประเทศ', NULL, 1),
+(48, 'ผู้จัดการจัดซื้อ', 'Procurement Manager', 1),
+(49, 'ผู้จัดการแผนกการเงิน', 'Finance Department Manager', 1),
+(50, 'ผู้จัดการแผนกทอ', 'Weaving Department Manager', 1),
+(51, 'ผู้จัดการแผนกนำเข้าจัดส่ง', 'Import & Shipping Department Manager', 1),
+(52, 'ผู้จัดการแผนกบัญชี', NULL, 1),
+(53, 'ผู้จัดการแผนกประกันคุณภาพ (QA) (ต่างประเทศ)', 'Quality Assurance Department Manager – Export', 1),
+(54, 'ผู้จัดการแผนกระบบคุณภาพ', 'Quality System Department Manager', 1),
+(55, 'ผู้จัดการแผนกแรงงานและสวัสดิการ', 'Employee Relations & Welfare Department Manager', 1),
+(56, 'ผู้จัดการแผนกวิจัยและพัฒนาผลิตภัณฑ์', 'Product R&D Department Manager', 1),
+(57, 'ผู้จัดการแผนก CST EU (CST-EU)', 'CST Department Manager – EU', 1),
+(58, 'ผู้จัดการแผนก CST USA (CST-USA)', 'CST Department Manager – USA', 1),
+(59, 'ผู้จัดการฝ่ายการตลาด', 'Marketing Division Manager', 1),
+(60, 'ผู้จัดการฝ่ายขาย', NULL, 1),
+(61, 'ผู้จัดการฝ่ายเตรียมวัตถุดิบ', 'Material Preparation Division Manager', 1),
+(62, 'ผู้จัดการฝ่ายบริหารงานกลาง', 'General Administration Division Manager', 1),
+(63, 'ผู้จัดการฝ่ายผลิต', 'Production Division Manager', 1),
+(64, 'ผู้จัดการฝ่ายพัฒนาธุรกิจ', 'Business Development Division Manager', 1),
+(65, 'ผู้จัดการฝ่าย Preproduction', 'Pre-Production Division Manager', 1),
+(66, 'ผู้ช่วยการตลาดดิจิทัล', 'Digital Marketing Assistant', 1),
+(67, 'ผู้อำนวยการพัฒนาธุรกิจ', 'Director of Business Development', 1),
+(68, 'พนักงานการตลาด', 'Marketing Staff', 1),
+(69, 'พนักงานแกะลาย', 'Carving Operator', 1),
+(70, 'พนักงานขับรถ', 'Driver', 1),
+(71, 'พนักงานคลังสินค้า', 'Warehouse Operator', 1),
+(72, 'พนักงานควบคุมคุณภาพ', 'Quality Control Inspector', 1),
+(73, 'พนักงานควบคุมหม้อไอน้ำ', 'Boiler Operator', 1),
+(74, 'พนักงานช่างซ่อมบำรุงเชียริ่ง', 'Shearing Machine Maintenance Technician', 1),
+(75, 'พนักงานเชีย', 'Shearing Operator', 1),
+(76, 'พนักงานเชียใหญ่', 'Broadloom Shearing Machine Operator', 1),
+(77, 'พนักงานซ่อมบำรุง', 'Maintenance Technician', 1),
+(78, 'พนักงานซ่อมปืน', 'Tufting Gun Technician', 1),
+(79, 'พนักงานตั้งปืน AT', 'AT Tufting Machine Setter', 1),
+(80, 'พนักงานตัดแต่ง', 'Trimming & Finishing Operator', 1),
+(81, 'พนักงานเตรียมกี่', 'Loom Preparation Operator', 1),
+(82, 'พนักงานเตรียมวัตถุดิบ', 'Material Preparation Operator', 1),
+(83, 'พนักงานเตรียมสี-เคมี', 'Dye & Chemical Preparation Operator', 1),
+(84, 'พนักงานเตรียมไหม', 'Yarn Preparation Operator', 1),
+(85, 'พนักงานแต่งพรมทอกี่', 'Woven Carpet Finishing Operator', 1),
+(86, 'พนักงานทอกี่', 'Hand Weaver (Loom)', 1),
+(87, 'พนักงานทอเครื่องจักรเล็ก', 'Narrow-Width Tufting Machine Operator', 1),
+(88, 'พนักงานทอเครื่องจักรใหญ่', 'Broadloom Tufting Machine Operator', 1),
+(89, 'พนักงานทอตัวอย่าง', 'Sample Tufter', 1),
+(90, 'พนักงานทอมือ', 'Hand Tufter', 1),
+(91, 'พนักงานทอ AT', 'Auto-Tufting Machine Operator (AT)', 1),
+(92, 'พนักงานทำความสะอาด', 'Cleaner', 1),
+(93, 'พนักงานทีมตัวอย่าง', 'Sampling Team Operator', 1),
+(94, 'พนักงานธุรการประกันคุณภาพ KM', 'Quality Assurance Administrative Officer (KM)', 1),
+(95, 'พนักงานพับขอบ', 'Edge Binding Operator', 1),
+(96, 'พนักงานแพ็คกิ้ง', 'Packing Operator', 1),
+(97, 'พนักงานย้อม', 'Yarn Dyeing Operator', 1),
+(98, 'พนักงานรักษาความปลอดภัย', 'Security Guard', 1),
+(99, 'พนักงานรับส่งเอกสาร', 'Messenger', 1),
+(100, 'พนักงานเลย์กาว', 'Back Coating Operator', 1),
+(101, 'พนักงานวาดลาย', 'Design Tracer (Stencil)', 1),
+(102, 'พนักงาน Digital Dye', 'Digital Dyeing Machine Operator', 1),
+(103, 'พนักงาน grab back yarn', 'Grab Back Yarn Operator', 1),
+(104, 'รก.ผู้จัดการแผนกวางแผนการผลิต', 'Acting Production Planning Department Manager', 1),
+(105, 'รก. หัวหน้ากลุ่มงานเลย์กาว', 'Acting Back Coating Group Head', 1),
+(106, 'วิศวกรกระบวนการ', 'Process Engineer', 1),
+(107, 'หัวหน้ากลุ่มงานควบคุมคุณภาพ', 'Quality Control Group Head', 1),
+(108, 'หัวหน้ากลุ่มงานซ่อมบำรุง', 'Maintenance Group Head', 1),
+(109, 'หัวหน้ากลุ่มงานเตรียมวัตถุดิบ', 'Material Preparation Group Head', 1),
+(110, 'หัวหน้ากลุ่มงานทอกี่', 'Weaving Group Head (Loom)', 1),
+(111, 'หัวหน้ากลุ่มงานเทคนิคการผลิต', 'Production Technical Group Head', 1),
+(112, 'หัวหน้ากลุ่มงานบริหารงานผลิต', 'Production Control Group Head', 1),
+(113, 'หัวหน้ากลุ่มงานบริหารผลตอบแทน', 'Compensation & Benefits Group Head', 1),
+(114, 'หัวหน้ากลุ่มงานบัญชี', 'Accounting Group Head', 1),
+(115, 'หัวหน้ากลุ่มงานย้อมและห้องปฏิบัติการ', 'Dyeing & Laboratory Group Head', 1),
+(116, 'หัวหน้ากลุ่มงานเลย์กาวและเชียริ่ง', 'Finishing Group Head (Latexing & Shearing)', 1),
+(117, 'หัวหน้ากลุ่มงานออกแบบ', 'Design Group Head', 1),
+(118, 'หัวหน้ากลุ่มงาน CEO Office', 'Office of the CEO Group Head', 1),
+(119, 'หัวหน้ากลุ่มงาน Digital Dye', 'Digital Dyeing Group Head', 1),
+(120, 'หัวหน้ากลุ่มงาน Printing', 'Printing Group Head', 1),
+(121, 'หัวหน้ากะย้อม', 'Dyeing Shift Leader', 1),
+(122, 'หัวหน้าทีมแกะลาย', 'Carving Team Leader', 1),
+(123, 'หัวหน้าทีมคลังสินค้า', 'Warehouse Team Leader', 1),
+(124, 'หัวหน้าทีมเชียเล็ก', 'Narrow Shearing Team Leader', 1),
+(125, 'หัวหน้าทีมตัดแต่ง', 'Trimming & Finishing Team Leader', 1),
+(126, 'หัวหน้าทีมตัวอย่าง', 'Sampling Team Leader', 1),
+(127, 'หัวหน้าทีมเตรียมกี่', 'Loom Preparation Team Leader', 1),
+(128, 'หัวหน้าทีมแต่งพรมทอกี่', 'Woven Carpet Finishing Team Leader', 1),
+(129, 'หัวหน้าทีมทอกี่', 'Weaving Team Leader (Loom)', 1),
+(130, 'หัวหน้าทีมทอกี่ตัวอย่าง', 'Sample Weaving Team Leader', 1),
+(131, 'หัวหน้าทีมทอเครื่องจักรเล็ก', 'Narrow-Width Tufting Team Leader', 1),
+(132, 'หัวหน้าทีมทอมือ', 'Hand Tufting Team Leader', 1),
+(133, 'หัวหน้าทีมทอมือตัวอย่าง', 'Sample Hand Tufting Team Leader', 1),
+(134, 'หัวหน้าทีมทำความสะอาด', 'Cleaning Team Leader', 1),
+(135, 'หัวหน้าทีมเทคนิค AT', 'Auto-Tufting Technical Team Leader', 1),
+(136, 'หัวหน้าทีมพับขอบ', 'Edge Binding Team Leader', 1),
+(137, 'หัวหน้าทีมวาดลาย', 'Design Tracing Team Leader', 1),
+(138, 'หัวหน้าส่วนการเงิน', 'Finance Section Head', 1),
+(139, 'หัวหน้าส่วนจัดซื้อ', 'Procurement Section Head', 1),
+(140, 'หัวหน้าส่วนซ่อมปืน', 'Tufting Gun Maintenance Section Head', 1),
+(141, 'หัวหน้าส่วนเทคนิคการผลิต', NULL, 1),
+(142, 'หัวหน้าส่วนนำเข้าจัดส่ง', 'Import & Shipping Section Head', 1),
+(143, 'หัวหน้าส่วนบริหารงานผลิตเชียริ่ง', 'Shearing Production Control Section Head', 1),
+(144, 'หัวหน้าส่วนบัญชี', 'Accounting Section Head', 1),
+(145, 'หัวหน้าส่วนผลิต AT', 'Auto-Tufting Production Section Head', 1),
+(146, 'หัวหน้าส่วนสนับสนุนการขาย', 'Sales Support Section Head', 1),
+(147, 'หัวหน้าส่วนออกแบบ', 'Design Section Head', 1),
+(148, 'หัวหน้าส่วนออกแบบ AT', 'Auto-Tufting Design Section Head', 1),
+(149, 'หัวหน้าส่วน Technical and service Solution', NULL, 1),
+(150, 'Admin', 'Admin', 1),
+(151, 'Sales representative', 'Sales representative', 1),
+(152, 'Sale support', 'Sale support', 1),
+(153, 'Senior Customer Solution', 'Senior Customer Solution', 1),
+(154, 'Technical Service Officer', 'Technical Service Officer', 1);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `relationships`
+--
+
+CREATE TABLE `relationships` (
+  `code` varchar(20) NOT NULL COMMENT 'SELF = พนักงานเสียชีวิตเอง',
+  `name_th` varchar(100) NOT NULL COMMENT 'ความสัมพันธ์กับพนักงาน',
+  `sort_order` smallint UNSIGNED NOT NULL DEFAULT '0',
+  `is_active` tinyint(1) NOT NULL DEFAULT '1'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='ความสัมพันธ์ของผู้เสียชีวิตกับพนักงาน';
+
+--
+-- Dumping data for table `relationships`
+--
+
+INSERT INTO `relationships` (`code`, `name_th`, `sort_order`, `is_active`) VALUES
+('CHILD', 'บุตร', 5, 1),
+('FATHER', 'บิดา', 2, 1),
+('MOTHER', 'มารดา', 3, 1),
+('SELF', 'พนักงานเสียชีวิต', 1, 1),
+('SPOUSE', 'คู่สมรส', 4, 1);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `sessions`
+--
+
+CREATE TABLE `sessions` (
+  `id` varchar(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT 'ค่า SHA-256 ของรหัสใน cookie ไม่เก็บรหัสจริง (แยกตัวพิมพ์เล็ก/ใหญ่)',
+  `user_id` int UNSIGNED NOT NULL COMMENT 'ผู้ใช้ที่ login',
+  `created_at` datetime(3) NOT NULL COMMENT 'เวลาที่ login (UTC)',
+  `expires_at` datetime(3) NOT NULL COMMENT 'เวลาหมดอายุ (UTC)',
+  `last_active_at` datetime(3) NOT NULL COMMENT 'เวลาที่ใช้งานล่าสุด (UTC)',
+  `mfa` enum('pending','verified') DEFAULT NULL COMMENT 'สถานะการยืนยันตัวตนขั้นที่ 2 (NULL = ไม่ใช้)',
+  `metadata` json DEFAULT NULL COMMENT 'ข้อมูลประกอบ เช่น อุปกรณ์ที่ใช้ login'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='การ login ที่ยังใช้งานอยู่ (cookie session)';
+
+--
+-- Dumping data for table `sessions`
+--
+
+INSERT INTO `sessions` (`id`, `user_id`, `created_at`, `expires_at`, `last_active_at`, `mfa`, `metadata`) VALUES
+('qTFWcKQBr3KbTjbsoZRHXsW8K4IVhQYzLKCM-a5lOOU', 1, '2026-12-24 01:53:25.023', '2026-12-31 01:53:25.023', '2026-12-24 03:47:23.334', NULL, '{\"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36\"}');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `sick_visits`
+--
+
+CREATE TABLE `sick_visits` (
+  `id` int UNSIGNED NOT NULL,
+  `employee_id` int UNSIGNED NOT NULL COMMENT 'พนักงานที่เจ็บป่วย',
+  `department_id` int UNSIGNED NOT NULL COMMENT 'แผนก ณ วันที่เยี่ยม',
+  `visit_date` date NOT NULL COMMENT 'วันที่เยี่ยมไข้',
+  `visit_cost` decimal(10,2) NOT NULL COMMENT 'ค่าใช้จ่ายในการเยี่ยมไข้ (บาท)',
+  `illness_cause` varchar(500) NOT NULL COMMENT 'สาเหตุการเจ็บป่วย (ข้อมูลสุขภาพ ควรจำกัดสิทธิ์)',
+  `approved_date` date DEFAULT NULL COMMENT 'วันที่อนุมัติ (หัวแบบฟอร์ม)',
+  `approved_by` int UNSIGNED DEFAULT NULL COMMENT 'ผู้อนุมัติ (users.id)',
+  `received_by_name` varchar(200) DEFAULT NULL COMMENT 'ผู้ลงชื่อรับของเยี่ยมไข้ (อาจเป็นญาติ)',
+  `received_at` datetime DEFAULT NULL,
+  `signature_path` varchar(255) DEFAULT NULL COMMENT 'ที่เก็บไฟล์ลายเซ็น',
+  `memo_id` int UNSIGNED DEFAULT NULL COMMENT 'Memo รายงานการเยี่ยมไข้ FR-GA-004',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `sizes`
+--
+
+CREATE TABLE `sizes` (
+  `id` int UNSIGNED NOT NULL,
+  `code` varchar(10) NOT NULL COMMENT 'S, M, L, XL, 2XL, 3XL, FREE = ไม่มีขนาด',
+  `sort_order` smallint UNSIGNED NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='ขนาด';
+
+--
+-- Dumping data for table `sizes`
+--
+
+INSERT INTO `sizes` (`id`, `code`, `sort_order`) VALUES
+(1, 'S', 1),
+(2, 'M', 2),
+(3, 'L', 3),
+(4, 'XL', 4),
+(5, '2XL', 5),
+(6, '3XL', 6),
+(7, 'FREE', 99);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `uniform_responses`
+--
+
+CREATE TABLE `uniform_responses` (
+  `id` int UNSIGNED NOT NULL,
+  `survey_id` int UNSIGNED NOT NULL,
+  `employee_id` int UNSIGNED NOT NULL,
+  `department_id` int UNSIGNED NOT NULL COMMENT 'แผนก ณ วันที่สำรวจ',
+  `position_id` int UNSIGNED DEFAULT NULL COMMENT 'ตำแหน่ง ณ วันที่สำรวจ',
+  `polo_size_id` int UNSIGNED DEFAULT NULL COMMENT 'ช่อง "เสื้อ Polo / Size" ช่องแรกในแบบฟอร์ม',
+  `responded_date` date DEFAULT NULL COMMENT 'วันที่ส่งแบบตอบกลับ',
+  `received_at` datetime DEFAULT NULL COMMENT 'วันเวลาที่ลงชื่อรับเสื้อ',
+  `signature_path` varchar(255) DEFAULT NULL COMMENT 'ที่เก็บไฟล์ลายเซ็น',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='FR-WL-011 แบบตอบกลับรายพนักงาน';
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `uniform_response_items`
+--
+
+CREATE TABLE `uniform_response_items` (
+  `id` int UNSIGNED NOT NULL,
+  `response_id` int UNSIGNED NOT NULL,
+  `variant_id` int UNSIGNED NOT NULL,
+  `quantity` smallint UNSIGNED NOT NULL
+) ;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `uniform_surveys`
+--
+
+CREATE TABLE `uniform_surveys` (
+  `id` int UNSIGNED NOT NULL,
+  `survey_year_be` smallint UNSIGNED NOT NULL COMMENT 'ประจำปี (พ.ศ.)',
+  `return_due_date` date NOT NULL COMMENT 'ส่งแบบตอบกลับคืนภายในวันที่',
+  `service_cutoff_date` date NOT NULL COMMENT 'นับอายุงานถึงวันที่',
+  `min_service_months` smallint UNSIGNED NOT NULL DEFAULT '12' COMMENT 'อายุงานขั้นต่ำ (ครบ 1 ปี)',
+  `max_shirts` smallint UNSIGNED NOT NULL DEFAULT '2' COMMENT 'จำนวนเสื้อต่อคน (ท่านละ 2 ตัว)'
+) ;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `users`
+--
+
+CREATE TABLE `users` (
+  `id` int UNSIGNED NOT NULL,
+  `username` varchar(50) NOT NULL COMMENT 'ชื่อผู้ใช้ (ไม่แยกตัวพิมพ์เล็ก/ใหญ่)',
+  `password_hash` varchar(255) NOT NULL COMMENT 'ค่า hash (scrypt) เท่านั้น ห้ามเก็บรหัสผ่านจริง',
+  `full_name` varchar(200) NOT NULL COMMENT 'ชื่อ-สกุล ใช้แสดงเป็นผู้ลงชื่อในเอกสาร',
+  `role` enum('admin','hr','ceo') NOT NULL COMMENT 'สิทธิการใช้งาน',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='ผู้ใช้งานระบบ';
+
+--
+-- Dumping data for table `users`
+--
+
+INSERT INTO `users` (`id`, `username`, `password_hash`, `full_name`, `role`, `created_at`) VALUES
+(1, 'admin', '$scrypt$ln=17,r=8,p=1$NACJsBKfBjcbirCkLmJ8eQ$Cz9wIgxFNvvBhO8BbCq46k+qv7KAdlphkUaEJYT+CvQ', 'admin 1234', 'admin', '2026-12-22 15:07:33');
+
+-- --------------------------------------------------------
+
+--
+-- Stand-in structure for view `v_fr_ga_004`
+-- (See below for the actual view)
+--
+CREATE TABLE `v_fr_ga_004` (
+`memo_id` int unsigned
+,`memo_no` varchar(30)
+,`department_name` varchar(150)
+,`to_text` varchar(500)
+,`cc_text` varchar(500)
+,`subject` varchar(300)
+,`urgency` enum('WITHIN_6_DAYS','WITHIN_3_DAYS','WITHIN_1_DAY','WITHIN_HALF_DAY','IMMEDIATE','OTHER')
+,`urgency_other` varchar(200)
+,`body` text
+,`prepared_by_name` varchar(200)
+,`reviewed_by_name` varchar(200)
+,`approved_by_name` varchar(200)
+);
+
+-- --------------------------------------------------------
+
+--
+-- Stand-in structure for view `v_fr_wl_002`
+-- (See below for the actual view)
+--
+CREATE TABLE `v_fr_wl_002` (
+`claim_year_be` smallint unsigned
+,`seq_no` int unsigned
+,`notified_date` date
+,`employee_or_informant` varchar(201)
+,`deceased_name` varchar(200)
+,`relationship_name` varchar(100)
+,`death_date` date
+,`cremation_date` date
+,`hire_date` date
+,`service_text` varchar(21)
+,`benefit_amount` decimal(10,2)
+);
+
+-- --------------------------------------------------------
+
+--
+-- Stand-in structure for view `v_fr_wl_003`
+-- (See below for the actual view)
+--
+CREATE TABLE `v_fr_wl_003` (
+`issue_id` int unsigned
+,`issue_date` date
+,`employee_code` varchar(20)
+,`employee_name` varchar(201)
+,`position_name` varchar(150)
+,`department_name` varchar(150)
+,`polo_m` text
+,`polo_f` text
+,`thai_m` text
+,`thai_f` text
+,`shirt_m` text
+,`shirt_f` text
+,`shop` text
+,`tshirt` text
+,`sport` text
+,`shirt_qty` decimal(27,0)
+,`bottle_qty` decimal(27,0)
+,`total_price` decimal(34,2)
+,`received_at` datetime
+);
+
+-- --------------------------------------------------------
+
+--
+-- Stand-in structure for view `v_fr_wl_007`
+-- (See below for the actual view)
+--
+CREATE TABLE `v_fr_wl_007` (
+`sick_visit_id` int unsigned
+,`approved_date` date
+,`first_name` varchar(100)
+,`last_name` varchar(100)
+,`department_name` varchar(150)
+,`visit_cost` decimal(10,2)
+,`visit_date` date
+,`illness_cause` varchar(500)
+,`received_by_name` varchar(200)
+);
+
+-- --------------------------------------------------------
+
+--
+-- Stand-in structure for view `v_fr_wl_011`
+-- (See below for the actual view)
+--
+CREATE TABLE `v_fr_wl_011` (
+`response_id` int unsigned
+,`survey_year_be` smallint unsigned
+,`department_name` varchar(150)
+,`employee_name` varchar(201)
+,`position_name` varchar(150)
+,`polo_size` varchar(10)
+,`polo_s` decimal(27,0)
+,`polo_m` decimal(27,0)
+,`polo_l` decimal(27,0)
+,`polo_xl` decimal(27,0)
+,`polo_2xl` decimal(27,0)
+,`polo_3xl` decimal(27,0)
+,`sport_s` decimal(27,0)
+,`sport_m` decimal(27,0)
+,`sport_l` decimal(27,0)
+,`sport_xl` decimal(27,0)
+,`sport_2xl` decimal(27,0)
+,`sport_3xl` decimal(27,0)
+,`shirt_m_s` decimal(27,0)
+,`shirt_m_m` decimal(27,0)
+,`shirt_m_l` decimal(27,0)
+,`shirt_m_xl` decimal(27,0)
+,`shirt_m_2xl` decimal(27,0)
+,`shirt_m_3xl` decimal(27,0)
+,`shirt_f_s` decimal(27,0)
+,`shirt_f_m` decimal(27,0)
+,`shirt_f_l` decimal(27,0)
+,`shirt_f_xl` decimal(27,0)
+,`shirt_f_2xl` decimal(27,0)
+,`shirt_f_3xl` decimal(27,0)
+,`total_qty` decimal(27,0)
+,`is_over_quota` int
+,`received_at` datetime
+);
+
+-- --------------------------------------------------------
+
+--
+-- Stand-in structure for view `v_uniform_eligible_employees`
+-- (See below for the actual view)
+--
+CREATE TABLE `v_uniform_eligible_employees` (
+`survey_id` int unsigned
+,`survey_year_be` smallint unsigned
+,`employee_id` int unsigned
+,`company_id` int unsigned
+,`employee_code` varchar(20)
+,`employee_name` varchar(201)
+,`department_id` int unsigned
+,`position_id` int unsigned
+,`hire_date` date
+);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `welfare_items`
+--
+
+CREATE TABLE `welfare_items` (
+  `id` int UNSIGNED NOT NULL,
+  `code` varchar(20) NOT NULL,
+  `name_th` varchar(100) NOT NULL,
+  `category` enum('SHIRT','BOTTLE') NOT NULL COMMENT 'เสื้อ / กระบอกน้ำ',
+  `sort_order` smallint UNSIGNED NOT NULL DEFAULT '0',
+  `is_active` tinyint(1) NOT NULL DEFAULT '1'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='แบบเสื้อและของสวัสดิการ';
+
+--
+-- Dumping data for table `welfare_items`
+--
+
+INSERT INTO `welfare_items` (`id`, `code`, `name_th`, `category`, `sort_order`, `is_active`) VALUES
+(1, 'POLO_M', 'โปโล (ช)', 'SHIRT', 1, 1),
+(2, 'POLO_F', 'โปโล (ญ)', 'SHIRT', 2, 1),
+(3, 'THAI_M', 'ผ้าไทย (ช)', 'SHIRT', 3, 1),
+(4, 'THAI_F', 'ผ้าไทย (ญ)', 'SHIRT', 4, 1),
+(5, 'SHIRT_M', 'เชิ้ต (ช)', 'SHIRT', 5, 1),
+(6, 'SHIRT_F', 'เชิ้ต (ญ)', 'SHIRT', 6, 1),
+(7, 'SHOP', 'ช็อป', 'SHIRT', 7, 1),
+(8, 'TSHIRT', 'ยืด', 'SHIRT', 8, 1),
+(9, 'SPORT', 'กีฬา (Sport)', 'SHIRT', 9, 1),
+(10, 'POLO', 'โปโล (ไม่แยกชาย/หญิง ใช้ใน FR-WL-011)', 'SHIRT', 10, 1),
+(11, 'BOTTLE', 'กระบอกน้ำ', 'BOTTLE', 11, 1);
+
+--
+-- Indexes for dumped tables
+--
+
+--
+-- Indexes for table `companies`
+--
+ALTER TABLE `companies`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_companies_code` (`code`);
+
+--
+-- Indexes for table `departments`
+--
+ALTER TABLE `departments`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_departments_code` (`code`);
+
+--
+-- Indexes for table `employees`
+--
+ALTER TABLE `employees`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_employees_code` (`company_id`,`employee_code`),
+  ADD KEY `ix_employees_name` (`first_name`,`last_name`),
+  ADD KEY `ix_employees_department` (`department_id`),
+  ADD KEY `ix_employees_position` (`position_id`);
+
+--
+-- Indexes for table `form_revisions`
+--
+ALTER TABLE `form_revisions`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_form_revisions` (`form_code`,`revision_no`);
+
+--
+-- Indexes for table `funeral_benefit_rates`
+--
+ALTER TABLE `funeral_benefit_rates`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_funeral_rates` (`relationship_code`,`company_id`,`min_level`,`min_service_months`,`effective_from`),
+  ADD KEY `ix_funeral_rates_company` (`company_id`);
+
+--
+-- Indexes for table `funeral_claims`
+--
+ALTER TABLE `funeral_claims`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_funeral_claims_no` (`claim_year_be`,`seq_no`),
+  ADD KEY `ix_funeral_claims_employee` (`employee_id`),
+  ADD KEY `ix_funeral_claims_relationship` (`relationship_code`);
+
+--
+-- Indexes for table `item_variants`
+--
+ALTER TABLE `item_variants`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_item_variants` (`item_id`,`size_id`),
+  ADD KEY `ix_item_variants_size` (`size_id`);
+
+--
+-- Indexes for table `memos`
+--
+ALTER TABLE `memos`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_memos_no` (`department_id`,`memo_year_be`,`seq_no`),
+  ADD KEY `ix_memos_prepared` (`prepared_by`),
+  ADD KEY `ix_memos_reviewed` (`reviewed_by`),
+  ADD KEY `ix_memos_approved` (`approved_by`);
+
+--
+-- Indexes for table `memo_responses`
+--
+ALTER TABLE `memo_responses`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `ix_memo_responses_memo` (`memo_id`),
+  ADD KEY `ix_memo_responses_handled` (`handled_by`),
+  ADD KEY `ix_memo_responses_closed` (`closed_by`),
+  ADD KEY `ix_memo_responses_hpos` (`handled_position_id`),
+  ADD KEY `ix_memo_responses_cpos` (`closed_position_id`);
+
+--
+-- Indexes for table `new_hire_issues`
+--
+ALTER TABLE `new_hire_issues`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_new_hire_issues_employee` (`employee_id`) COMMENT 'รับสิทธิพนักงานใหม่ได้ครั้งเดียว',
+  ADD KEY `ix_new_hire_issues_date` (`issue_date`),
+  ADD KEY `ix_new_hire_issues_department` (`department_id`),
+  ADD KEY `ix_new_hire_issues_position` (`position_id`);
+
+--
+-- Indexes for table `new_hire_issue_items`
+--
+ALTER TABLE `new_hire_issue_items`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_new_hire_issue_items` (`issue_id`,`variant_id`),
+  ADD KEY `ix_new_hire_issue_items_variant` (`variant_id`);
+
+--
+-- Indexes for table `positions`
+--
+ALTER TABLE `positions`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_positions_name_th` (`name_th`);
+
+--
+-- Indexes for table `relationships`
+--
+ALTER TABLE `relationships`
+  ADD PRIMARY KEY (`code`);
+
+--
+-- Indexes for table `sessions`
+--
+ALTER TABLE `sessions`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `ix_sessions_user` (`user_id`),
+  ADD KEY `ix_sessions_expires` (`expires_at`);
+
+--
+-- Indexes for table `sick_visits`
+--
+ALTER TABLE `sick_visits`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `ix_sick_visits_employee` (`employee_id`,`visit_date`),
+  ADD KEY `ix_sick_visits_date` (`visit_date`),
+  ADD KEY `ix_sick_visits_department` (`department_id`),
+  ADD KEY `ix_sick_visits_approved` (`approved_by`),
+  ADD KEY `ix_sick_visits_memo` (`memo_id`);
+
+--
+-- Indexes for table `sizes`
+--
+ALTER TABLE `sizes`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_sizes_code` (`code`);
+
+--
+-- Indexes for table `uniform_responses`
+--
+ALTER TABLE `uniform_responses`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_uniform_responses` (`survey_id`,`employee_id`),
+  ADD KEY `ix_uniform_responses_employee` (`employee_id`),
+  ADD KEY `ix_uniform_responses_department` (`department_id`),
+  ADD KEY `ix_uniform_responses_position` (`position_id`),
+  ADD KEY `ix_uniform_responses_polo` (`polo_size_id`);
+
+--
+-- Indexes for table `uniform_response_items`
+--
+ALTER TABLE `uniform_response_items`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_uniform_response_items` (`response_id`,`variant_id`),
+  ADD KEY `ix_uniform_response_items_variant` (`variant_id`);
+
+--
+-- Indexes for table `uniform_surveys`
+--
+ALTER TABLE `uniform_surveys`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_uniform_surveys_year` (`survey_year_be`);
+
+--
+-- Indexes for table `users`
+--
+ALTER TABLE `users`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_users_username` (`username`);
+
+--
+-- Indexes for table `welfare_items`
+--
+ALTER TABLE `welfare_items`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_welfare_items_code` (`code`);
+
+--
+-- AUTO_INCREMENT for dumped tables
+--
+
+--
+-- AUTO_INCREMENT for table `companies`
+--
+ALTER TABLE `companies`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT for table `departments`
+--
+ALTER TABLE `departments`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
+
+--
+-- AUTO_INCREMENT for table `employees`
+--
+ALTER TABLE `employees`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `form_revisions`
+--
+ALTER TABLE `form_revisions`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT for table `funeral_benefit_rates`
+--
+ALTER TABLE `funeral_benefit_rates`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `funeral_claims`
+--
+ALTER TABLE `funeral_claims`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `item_variants`
+--
+ALTER TABLE `item_variants`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `memos`
+--
+ALTER TABLE `memos`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `memo_responses`
+--
+ALTER TABLE `memo_responses`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `new_hire_issues`
+--
+ALTER TABLE `new_hire_issues`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `new_hire_issue_items`
+--
+ALTER TABLE `new_hire_issue_items`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `positions`
+--
+ALTER TABLE `positions`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=155;
+
+--
+-- AUTO_INCREMENT for table `sick_visits`
+--
+ALTER TABLE `sick_visits`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `sizes`
+--
+ALTER TABLE `sizes`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+
+--
+-- AUTO_INCREMENT for table `uniform_responses`
+--
+ALTER TABLE `uniform_responses`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `uniform_response_items`
+--
+ALTER TABLE `uniform_response_items`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `uniform_surveys`
+--
+ALTER TABLE `uniform_surveys`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `users`
+--
+ALTER TABLE `users`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT for table `welfare_items`
+--
+ALTER TABLE `welfare_items`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+
+-- --------------------------------------------------------
+
+--
+-- Structure for view `v_fr_ga_004`
+--
+DROP TABLE IF EXISTS `v_fr_ga_004`;
+
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v_fr_ga_004`  AS SELECT `m`.`id` AS `memo_id`, concat(`d`.`code`,'-',`m`.`memo_year_be`,'-',lpad(`m`.`seq_no`,3,'0')) AS `memo_no`, `d`.`name_th` AS `department_name`, `m`.`to_text` AS `to_text`, `m`.`cc_text` AS `cc_text`, `m`.`subject` AS `subject`, `m`.`urgency` AS `urgency`, `m`.`urgency_other` AS `urgency_other`, `m`.`body` AS `body`, `p`.`full_name` AS `prepared_by_name`, `r`.`full_name` AS `reviewed_by_name`, `a`.`full_name` AS `approved_by_name` FROM ((((`memos` `m` join `departments` `d` on((`d`.`id` = `m`.`department_id`))) join `users` `p` on((`p`.`id` = `m`.`prepared_by`))) left join `users` `r` on((`r`.`id` = `m`.`reviewed_by`))) left join `users` `a` on((`a`.`id` = `m`.`approved_by`))) ;
+
+-- --------------------------------------------------------
+
+--
+-- Structure for view `v_fr_wl_002`
+--
+DROP TABLE IF EXISTS `v_fr_wl_002`;
+
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v_fr_wl_002`  AS SELECT `c`.`claim_year_be` AS `claim_year_be`, `c`.`seq_no` AS `seq_no`, `c`.`notified_date` AS `notified_date`, (case when (`c`.`relationship_code` = 'SELF') then `c`.`informant_name` else concat(`e`.`first_name`,' ',`e`.`last_name`) end) AS `employee_or_informant`, `c`.`deceased_name` AS `deceased_name`, `r`.`name_th` AS `relationship_name`, `c`.`death_date` AS `death_date`, `c`.`cremation_date` AS `cremation_date`, `c`.`hire_date` AS `hire_date`, concat((`c`.`service_months` DIV 12),' ปี ',(`c`.`service_months` % 12),' เดือน') AS `service_text`, `c`.`benefit_amount` AS `benefit_amount` FROM ((`funeral_claims` `c` join `employees` `e` on((`e`.`id` = `c`.`employee_id`))) join `relationships` `r` on((`r`.`code` = `c`.`relationship_code`))) ;
+
+-- --------------------------------------------------------
+
+--
+-- Structure for view `v_fr_wl_003`
+--
+DROP TABLE IF EXISTS `v_fr_wl_003`;
+
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v_fr_wl_003`  AS SELECT `n`.`id` AS `issue_id`, `n`.`issue_date` AS `issue_date`, `e`.`employee_code` AS `employee_code`, concat(`e`.`first_name`,' ',`e`.`last_name`) AS `employee_name`, `p`.`name_th` AS `position_name`, `d`.`name_th` AS `department_name`, group_concat((case when (`i`.`code` = 'POLO_M') then `s`.`code` end) order by `s`.`sort_order` ASC separator ', ') AS `polo_m`, group_concat((case when (`i`.`code` = 'POLO_F') then `s`.`code` end) order by `s`.`sort_order` ASC separator ', ') AS `polo_f`, group_concat((case when (`i`.`code` = 'THAI_M') then `s`.`code` end) order by `s`.`sort_order` ASC separator ', ') AS `thai_m`, group_concat((case when (`i`.`code` = 'THAI_F') then `s`.`code` end) order by `s`.`sort_order` ASC separator ', ') AS `thai_f`, group_concat((case when (`i`.`code` = 'SHIRT_M') then `s`.`code` end) order by `s`.`sort_order` ASC separator ', ') AS `shirt_m`, group_concat((case when (`i`.`code` = 'SHIRT_F') then `s`.`code` end) order by `s`.`sort_order` ASC separator ', ') AS `shirt_f`, group_concat((case when (`i`.`code` = 'SHOP') then `s`.`code` end) order by `s`.`sort_order` ASC separator ', ') AS `shop`, group_concat((case when (`i`.`code` = 'TSHIRT') then `s`.`code` end) order by `s`.`sort_order` ASC separator ', ') AS `tshirt`, group_concat((case when (`i`.`code` = 'SPORT') then `s`.`code` end) order by `s`.`sort_order` ASC separator ', ') AS `sport`, coalesce(sum((case when (`i`.`category` = 'SHIRT') then `x`.`quantity` end)),0) AS `shirt_qty`, coalesce(sum((case when (`i`.`category` = 'BOTTLE') then `x`.`quantity` end)),0) AS `bottle_qty`, coalesce(sum(`x`.`line_total`),0) AS `total_price`, `n`.`received_at` AS `received_at` FROM (((((((`new_hire_issues` `n` join `employees` `e` on((`e`.`id` = `n`.`employee_id`))) join `departments` `d` on((`d`.`id` = `n`.`department_id`))) left join `positions` `p` on((`p`.`id` = `n`.`position_id`))) left join `new_hire_issue_items` `x` on((`x`.`issue_id` = `n`.`id`))) left join `item_variants` `v` on((`v`.`id` = `x`.`variant_id`))) left join `welfare_items` `i` on((`i`.`id` = `v`.`item_id`))) left join `sizes` `s` on((`s`.`id` = `v`.`size_id`))) GROUP BY `n`.`id`, `n`.`issue_date`, `e`.`employee_code`, `e`.`first_name`, `e`.`last_name`, `p`.`name_th`, `d`.`name_th`, `n`.`received_at` ;
+
+-- --------------------------------------------------------
+
+--
+-- Structure for view `v_fr_wl_007`
+--
+DROP TABLE IF EXISTS `v_fr_wl_007`;
+
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v_fr_wl_007`  AS SELECT `v`.`id` AS `sick_visit_id`, `v`.`approved_date` AS `approved_date`, `e`.`first_name` AS `first_name`, `e`.`last_name` AS `last_name`, `d`.`name_th` AS `department_name`, `v`.`visit_cost` AS `visit_cost`, `v`.`visit_date` AS `visit_date`, `v`.`illness_cause` AS `illness_cause`, `v`.`received_by_name` AS `received_by_name` FROM ((`sick_visits` `v` join `employees` `e` on((`e`.`id` = `v`.`employee_id`))) join `departments` `d` on((`d`.`id` = `v`.`department_id`))) ;
+
+-- --------------------------------------------------------
+
+--
+-- Structure for view `v_fr_wl_011`
+--
+DROP TABLE IF EXISTS `v_fr_wl_011`;
+
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v_fr_wl_011`  AS SELECT `r`.`id` AS `response_id`, `u`.`survey_year_be` AS `survey_year_be`, `d`.`name_th` AS `department_name`, concat(`e`.`first_name`,' ',`e`.`last_name`) AS `employee_name`, `p`.`name_th` AS `position_name`, `ps`.`code` AS `polo_size`, sum((case when ((`i`.`code` = 'POLO') and (`s`.`code` = 'S')) then `x`.`quantity` end)) AS `polo_s`, sum((case when ((`i`.`code` = 'POLO') and (`s`.`code` = 'M')) then `x`.`quantity` end)) AS `polo_m`, sum((case when ((`i`.`code` = 'POLO') and (`s`.`code` = 'L')) then `x`.`quantity` end)) AS `polo_l`, sum((case when ((`i`.`code` = 'POLO') and (`s`.`code` = 'XL')) then `x`.`quantity` end)) AS `polo_xl`, sum((case when ((`i`.`code` = 'POLO') and (`s`.`code` = '2XL')) then `x`.`quantity` end)) AS `polo_2xl`, sum((case when ((`i`.`code` = 'POLO') and (`s`.`code` = '3XL')) then `x`.`quantity` end)) AS `polo_3xl`, sum((case when ((`i`.`code` = 'SPORT') and (`s`.`code` = 'S')) then `x`.`quantity` end)) AS `sport_s`, sum((case when ((`i`.`code` = 'SPORT') and (`s`.`code` = 'M')) then `x`.`quantity` end)) AS `sport_m`, sum((case when ((`i`.`code` = 'SPORT') and (`s`.`code` = 'L')) then `x`.`quantity` end)) AS `sport_l`, sum((case when ((`i`.`code` = 'SPORT') and (`s`.`code` = 'XL')) then `x`.`quantity` end)) AS `sport_xl`, sum((case when ((`i`.`code` = 'SPORT') and (`s`.`code` = '2XL')) then `x`.`quantity` end)) AS `sport_2xl`, sum((case when ((`i`.`code` = 'SPORT') and (`s`.`code` = '3XL')) then `x`.`quantity` end)) AS `sport_3xl`, sum((case when ((`i`.`code` = 'SHIRT_M') and (`s`.`code` = 'S')) then `x`.`quantity` end)) AS `shirt_m_s`, sum((case when ((`i`.`code` = 'SHIRT_M') and (`s`.`code` = 'M')) then `x`.`quantity` end)) AS `shirt_m_m`, sum((case when ((`i`.`code` = 'SHIRT_M') and (`s`.`code` = 'L')) then `x`.`quantity` end)) AS `shirt_m_l`, sum((case when ((`i`.`code` = 'SHIRT_M') and (`s`.`code` = 'XL')) then `x`.`quantity` end)) AS `shirt_m_xl`, sum((case when ((`i`.`code` = 'SHIRT_M') and (`s`.`code` = '2XL')) then `x`.`quantity` end)) AS `shirt_m_2xl`, sum((case when ((`i`.`code` = 'SHIRT_M') and (`s`.`code` = '3XL')) then `x`.`quantity` end)) AS `shirt_m_3xl`, sum((case when ((`i`.`code` = 'SHIRT_F') and (`s`.`code` = 'S')) then `x`.`quantity` end)) AS `shirt_f_s`, sum((case when ((`i`.`code` = 'SHIRT_F') and (`s`.`code` = 'M')) then `x`.`quantity` end)) AS `shirt_f_m`, sum((case when ((`i`.`code` = 'SHIRT_F') and (`s`.`code` = 'L')) then `x`.`quantity` end)) AS `shirt_f_l`, sum((case when ((`i`.`code` = 'SHIRT_F') and (`s`.`code` = 'XL')) then `x`.`quantity` end)) AS `shirt_f_xl`, sum((case when ((`i`.`code` = 'SHIRT_F') and (`s`.`code` = '2XL')) then `x`.`quantity` end)) AS `shirt_f_2xl`, sum((case when ((`i`.`code` = 'SHIRT_F') and (`s`.`code` = '3XL')) then `x`.`quantity` end)) AS `shirt_f_3xl`, coalesce(sum(`x`.`quantity`),0) AS `total_qty`, (coalesce(sum(`x`.`quantity`),0) > `u`.`max_shirts`) AS `is_over_quota`, `r`.`received_at` AS `received_at` FROM (((((((((`uniform_responses` `r` join `uniform_surveys` `u` on((`u`.`id` = `r`.`survey_id`))) join `employees` `e` on((`e`.`id` = `r`.`employee_id`))) join `departments` `d` on((`d`.`id` = `r`.`department_id`))) left join `positions` `p` on((`p`.`id` = `r`.`position_id`))) left join `sizes` `ps` on((`ps`.`id` = `r`.`polo_size_id`))) left join `uniform_response_items` `x` on((`x`.`response_id` = `r`.`id`))) left join `item_variants` `v` on((`v`.`id` = `x`.`variant_id`))) left join `welfare_items` `i` on((`i`.`id` = `v`.`item_id`))) left join `sizes` `s` on((`s`.`id` = `v`.`size_id`))) GROUP BY `r`.`id`, `u`.`survey_year_be`, `u`.`max_shirts`, `d`.`name_th`, `e`.`first_name`, `e`.`last_name`, `p`.`name_th`, `ps`.`code`, `r`.`received_at` ;
+
+-- --------------------------------------------------------
+
+--
+-- Structure for view `v_uniform_eligible_employees`
+--
+DROP TABLE IF EXISTS `v_uniform_eligible_employees`;
+
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v_uniform_eligible_employees`  AS SELECT `s`.`id` AS `survey_id`, `s`.`survey_year_be` AS `survey_year_be`, `e`.`id` AS `employee_id`, `e`.`company_id` AS `company_id`, `e`.`employee_code` AS `employee_code`, concat(`e`.`first_name`,' ',`e`.`last_name`) AS `employee_name`, `e`.`department_id` AS `department_id`, `e`.`position_id` AS `position_id`, `e`.`hire_date` AS `hire_date` FROM (`uniform_surveys` `s` join `employees` `e` on(((timestampdiff(MONTH,`e`.`hire_date`,`s`.`service_cutoff_date`) >= `s`.`min_service_months`) and ((`e`.`end_date` is null) or (`e`.`end_date` > `s`.`service_cutoff_date`))))) ;
+
+--
+-- Constraints for dumped tables
+--
+
+--
+-- Constraints for table `employees`
+--
+ALTER TABLE `employees`
+  ADD CONSTRAINT `fk_employees_company` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`),
+  ADD CONSTRAINT `fk_employees_department` FOREIGN KEY (`department_id`) REFERENCES `departments` (`id`),
+  ADD CONSTRAINT `fk_employees_position` FOREIGN KEY (`position_id`) REFERENCES `positions` (`id`);
+
+--
+-- Constraints for table `funeral_benefit_rates`
+--
+ALTER TABLE `funeral_benefit_rates`
+  ADD CONSTRAINT `fk_funeral_rates_company` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`),
+  ADD CONSTRAINT `fk_funeral_rates_relationship` FOREIGN KEY (`relationship_code`) REFERENCES `relationships` (`code`);
+
+--
+-- Constraints for table `funeral_claims`
+--
+ALTER TABLE `funeral_claims`
+  ADD CONSTRAINT `fk_funeral_claims_employee` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`id`),
+  ADD CONSTRAINT `fk_funeral_claims_relationship` FOREIGN KEY (`relationship_code`) REFERENCES `relationships` (`code`);
+
+--
+-- Constraints for table `item_variants`
+--
+ALTER TABLE `item_variants`
+  ADD CONSTRAINT `fk_item_variants_item` FOREIGN KEY (`item_id`) REFERENCES `welfare_items` (`id`),
+  ADD CONSTRAINT `fk_item_variants_size` FOREIGN KEY (`size_id`) REFERENCES `sizes` (`id`);
+
+--
+-- Constraints for table `memos`
+--
+ALTER TABLE `memos`
+  ADD CONSTRAINT `fk_memos_approved` FOREIGN KEY (`approved_by`) REFERENCES `users` (`id`),
+  ADD CONSTRAINT `fk_memos_department` FOREIGN KEY (`department_id`) REFERENCES `departments` (`id`),
+  ADD CONSTRAINT `fk_memos_prepared` FOREIGN KEY (`prepared_by`) REFERENCES `users` (`id`),
+  ADD CONSTRAINT `fk_memos_reviewed` FOREIGN KEY (`reviewed_by`) REFERENCES `users` (`id`);
+
+--
+-- Constraints for table `memo_responses`
+--
+ALTER TABLE `memo_responses`
+  ADD CONSTRAINT `fk_memo_responses_closed` FOREIGN KEY (`closed_by`) REFERENCES `users` (`id`),
+  ADD CONSTRAINT `fk_memo_responses_cpos` FOREIGN KEY (`closed_position_id`) REFERENCES `positions` (`id`),
+  ADD CONSTRAINT `fk_memo_responses_handled` FOREIGN KEY (`handled_by`) REFERENCES `employees` (`id`),
+  ADD CONSTRAINT `fk_memo_responses_hpos` FOREIGN KEY (`handled_position_id`) REFERENCES `positions` (`id`),
+  ADD CONSTRAINT `fk_memo_responses_memo` FOREIGN KEY (`memo_id`) REFERENCES `memos` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `new_hire_issues`
+--
+ALTER TABLE `new_hire_issues`
+  ADD CONSTRAINT `fk_new_hire_issues_department` FOREIGN KEY (`department_id`) REFERENCES `departments` (`id`),
+  ADD CONSTRAINT `fk_new_hire_issues_employee` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`id`),
+  ADD CONSTRAINT `fk_new_hire_issues_position` FOREIGN KEY (`position_id`) REFERENCES `positions` (`id`);
+
+--
+-- Constraints for table `new_hire_issue_items`
+--
+ALTER TABLE `new_hire_issue_items`
+  ADD CONSTRAINT `fk_new_hire_items_issue` FOREIGN KEY (`issue_id`) REFERENCES `new_hire_issues` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_new_hire_items_variant` FOREIGN KEY (`variant_id`) REFERENCES `item_variants` (`id`);
+
+--
+-- Constraints for table `sessions`
+--
+ALTER TABLE `sessions`
+  ADD CONSTRAINT `fk_sessions_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `sick_visits`
+--
+ALTER TABLE `sick_visits`
+  ADD CONSTRAINT `fk_sick_visits_approved` FOREIGN KEY (`approved_by`) REFERENCES `users` (`id`),
+  ADD CONSTRAINT `fk_sick_visits_department` FOREIGN KEY (`department_id`) REFERENCES `departments` (`id`),
+  ADD CONSTRAINT `fk_sick_visits_employee` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`id`),
+  ADD CONSTRAINT `fk_sick_visits_memo` FOREIGN KEY (`memo_id`) REFERENCES `memos` (`id`);
+
+--
+-- Constraints for table `uniform_responses`
+--
+ALTER TABLE `uniform_responses`
+  ADD CONSTRAINT `fk_uniform_responses_department` FOREIGN KEY (`department_id`) REFERENCES `departments` (`id`),
+  ADD CONSTRAINT `fk_uniform_responses_employee` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`id`),
+  ADD CONSTRAINT `fk_uniform_responses_polo` FOREIGN KEY (`polo_size_id`) REFERENCES `sizes` (`id`),
+  ADD CONSTRAINT `fk_uniform_responses_position` FOREIGN KEY (`position_id`) REFERENCES `positions` (`id`),
+  ADD CONSTRAINT `fk_uniform_responses_survey` FOREIGN KEY (`survey_id`) REFERENCES `uniform_surveys` (`id`);
+
+--
+-- Constraints for table `uniform_response_items`
+--
+ALTER TABLE `uniform_response_items`
+  ADD CONSTRAINT `fk_uniform_items_response` FOREIGN KEY (`response_id`) REFERENCES `uniform_responses` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_uniform_items_variant` FOREIGN KEY (`variant_id`) REFERENCES `item_variants` (`id`);
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;

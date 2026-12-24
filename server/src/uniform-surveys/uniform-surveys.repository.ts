@@ -23,7 +23,7 @@ export interface EligibleEmployeeRow {
   employee_name: string;
   department_name: string;
   position_name: string | null;
-  hire_date: Date;
+  hire_date: Date | null;
 }
 
 /** แถวจาก v_fr_wl_011 คอลัมน์จำนวนต่อแบบต่อไซซ์อ่านผ่านชื่อคอลัมน์ */

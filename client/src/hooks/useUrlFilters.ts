@@ -31,5 +31,19 @@ export function useUrlFilters<K extends string>(
       return next;
     });
 
-  return { values, page, setFilter, setPage };
+  /** มีตัวกรองที่ต่างจากค่าเริ่มต้นอยู่หรือไม่ */
+  const filtered = keys.some((key) => values[key] !== (defaults[key] ?? ""));
+
+  const clearFilters = () =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        for (const key of keys) next.delete(key);
+        next.delete("page");
+        return next;
+      },
+      { replace: true },
+    );
+
+  return { values, page, filtered, setFilter, setPage, clearFilters };
 }

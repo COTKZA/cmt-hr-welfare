@@ -1,6 +1,7 @@
+import { Plus } from "lucide-react";
 import { type ComponentType, useState } from "react";
 import Button from "@/components/common/Button";
-import FilterBar from "@/components/common/FilterBar";
+import PageHeader from "@/components/common/PageHeader";
 import QueryBoundary from "@/components/common/QueryBoundary";
 import Tabs from "@/components/common/Tabs";
 import CompanyFormModal from "@/components/settings/organization/CompanyFormModal";
@@ -37,24 +38,26 @@ const OrganizationSettings = () => {
 
   return (
     <>
+      <PageHeader
+        description="รายการที่เลิกใช้ให้ปิดใช้งานแทนการลบ เอกสารเก่าจึงยังแสดงได้ครบ"
+        actions={
+          canManage && (
+            <Button onClick={() => setEditing("new")}>
+              <Plus size={18} aria-hidden /> เพิ่ม{noun}
+            </Button>
+          )
+        }
+      />
       <Tabs
         label="ข้อมูลองค์กร"
         tabs={tabs}
         value={kind}
         onChange={(value) => setFilter("tab", value)}
       />
-      {canManage && (
-        <FilterBar
-          actions={<Button onClick={() => setEditing("new")}>เพิ่ม{noun}</Button>}
-        >
-          <p className="text-muted">
-            รายการที่เลิกใช้ให้ปิดใช้งานแทนการลบ เอกสารเก่าจึงยังแสดงได้ครบ
-          </p>
-        </FilterBar>
-      )}
       <QueryBoundary query={units}>
         {(data) => (
           <UnitTable
+            kind={kind}
             noun={noun}
             units={data}
             onEdit={canManage ? setEditing : undefined}

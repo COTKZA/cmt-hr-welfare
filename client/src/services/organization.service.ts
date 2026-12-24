@@ -1,13 +1,9 @@
-import type {
-  OrganizationUnit,
-  UnitInput,
-  UnitKind,
-} from "@/types/organization";
+import type { UnitInput, UnitKind, UnitOf } from "@/types/organization";
 import { api } from "@/lib/api";
 
 export const organizationService = {
-  list: (kind: UnitKind) =>
-    api.get<OrganizationUnit[]>(`/api/${kind}`).then((r) => r.data),
+  list: <K extends UnitKind>(kind: K) =>
+    api.get<UnitOf<K>[]>(`/api/${kind}`).then((r) => r.data),
 
   create: (kind: UnitKind, input: UnitInput) => api.post(`/api/${kind}`, input),
 

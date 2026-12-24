@@ -1,11 +1,13 @@
+import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import BackLink from "@/components/common/BackLink";
 import Button from "@/components/common/Button";
 import Card from "@/components/common/Card";
 import ConfirmModal from "@/components/common/ConfirmModal";
+import PageHeader from "@/components/common/PageHeader";
 import QueryBoundary from "@/components/common/QueryBoundary";
-import StatusBadge from "@/components/common/StatusBadge";
+import StatusSteps from "@/components/common/StatusSteps";
 import BenefitSummaryModal from "@/components/funeral-claims/BenefitSummaryModal";
 import FuneralClaimInfo from "@/components/funeral-claims/FuneralClaimInfo";
 import { useCan } from "@/hooks/useAuth";
@@ -15,6 +17,8 @@ import {
   useUnsettleFuneralClaim,
 } from "@/hooks/useFuneralClaims";
 import { buttonClass } from "@/utils/button-class";
+import { formatDate } from "@/utils/date";
+import { formatMoney } from "@/utils/money";
 import { funeralClaimStatus } from "@/utils/status";
 
 const FuneralClaimDetail = () => {
@@ -39,40 +43,64 @@ const FuneralClaimDetail = () => {
       <QueryBoundary query={claim}>
         {(data) => (
           <>
-            <div className="flex flex-wrap items-center gap-3">
-              <StatusBadge status={funeralClaimStatus[data.status]} />
-              {canManage && (
-                <div className="ml-auto flex flex-wrap gap-3">
-                  {data.status === "SETTLED" ? (
-                    <Button
-                      variant="secondary"
-                      onClick={() => setModal("unsettle")}
-                    >
-                      ยกเลิกการสรุปเงิน
-                    </Button>
-                  ) : (
-                    <>
+            <PageHeader
+              title={`ฌาปนกิจลำดับที่ ${data.seqNo}/${data.claimYearBe}`}
+              status={funeralClaimStatus[data.status]}
+              description={data.employee.name}
+              actions={
+                canManage && (
+                  <>
+                    {" "}
+                    {data.status === "SETTLED" ? (
                       <Button
                         variant="secondary"
-                        onClick={() => setModal("delete")}
+                        onClick={() => setModal("unsettle")}
                       >
-                        ลบ
+                        ยกเลิกการสรุปเงิน
                       </Button>
-                      <Link
-                        to={`/funeral-claims/${id}/edit`}
-                        className={buttonClass("secondary")}
-                      >
-                        แก้ไข
-                      </Link>
-                      <Button onClick={() => setModal("settle")}>
-                        สรุปเงินสวัสดิการ
-                      </Button>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-            <Card title={`ลำดับที่ ${data.seqNo} ปี ${data.claimYearBe}`}>
+                    ) : (
+                      <>
+                        <Button
+                          variant="secondary"
+                          onClick={() => setModal("delete")}
+                        >
+                          <Trash2 size={18} aria-hidden /> ลบ
+                        </Button>
+                        <Link
+                          to={`/funeral-claims/${id}/edit`}
+                          className={buttonClass("secondary")}
+                        >
+                          <Pencil size={18} aria-hidden /> แก้ไข
+                        </Link>
+                        <Button onClick={() => setModal("settle")}>
+                          สรุปเงินสวัสดิการ
+                        </Button>
+                      </>
+                    )}
+                  </>
+                )
+              }
+            />
+            <Card>
+              <StatusSteps
+                steps={[
+                  {
+                    label: "ได้รับแจ้ง",
+                    detail: formatDate(data.notifiedDate),
+                    done: true,
+                  },
+                  {
+                    label: "สรุปเงินสวัสดิการ",
+                    detail:
+                      data.benefitAmount === null
+                        ? null
+                        : `${formatMoney(data.benefitAmount)} บาท`,
+                    done: data.status === "SETTLED",
+                  },
+                ]}
+              />
+            </Card>
+            <Card title="รายละเอียด">
               <FuneralClaimInfo claim={data} />
             </Card>
             {modal === "settle" && (

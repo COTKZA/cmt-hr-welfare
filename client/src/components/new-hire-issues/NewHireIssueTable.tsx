@@ -1,7 +1,8 @@
 import { PenLine, Trash2 } from "lucide-react";
-import { Link } from "react-router";
 import DataTable from "@/components/common/DataTable";
 import IconButton from "@/components/common/IconButton";
+import RowAction from "@/components/common/RowAction";
+import RowLink from "@/components/common/RowLink";
 import StatusBadge from "@/components/common/StatusBadge";
 import { formatDate } from "@/utils/date";
 import { formatMoney } from "@/utils/money";
@@ -30,13 +31,11 @@ export default function NewHireIssueTable({
         { header: "วันที่", cell: (issue) => formatDate(issue.issueDate) },
         {
           header: "พนักงาน",
+          role: "title",
           cell: (issue) => (
-            <Link
-              to={`/new-hire-issues/${issue.id}`}
-              className="inline-flex min-h-11 items-center font-medium text-navy underline-offset-4 hover:underline"
-            >
+            <RowLink to={`/new-hire-issues/${issue.id}`}>
               {issue.employee.name}
-            </Link>
+            </RowLink>
           ),
         },
         { header: "แผนก", cell: (issue) => issue.department.nameTh },
@@ -65,13 +64,15 @@ export default function NewHireIssueTable({
           ? [
               {
                 header: "จัดการ",
+                role: "actions" as const,
                 align: "right" as const,
                 cell: (issue: NewHireIssue) =>
                   issue.status === "WAITING_RECEIPT" && (
-                    <span className="inline-flex">
-                      <IconButton
+                    <>
+                      <RowAction
                         icon={PenLine}
-                        label={`ลงชื่อรับของ ${issue.employee.name}`}
+                        text="ลงชื่อรับของ"
+                        target={issue.employee.name}
                         onClick={() => onReceive(issue)}
                       />
                       <IconButton
@@ -80,7 +81,7 @@ export default function NewHireIssueTable({
                         label={`ลบรายการของ ${issue.employee.name}`}
                         onClick={() => onDelete(issue)}
                       />
-                    </span>
+                    </>
                   ),
               },
             ]

@@ -24,7 +24,7 @@ export interface EligibleEmployee {
   employee: EmployeeSummary;
   departmentName: string;
   positionName: string | null;
-  hireDate: string;
+  hireDate: string | null;
   response: {
     poloSize: { id: number; code: string } | null;
     respondedDate: string | null;

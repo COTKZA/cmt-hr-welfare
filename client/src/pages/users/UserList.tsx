@@ -1,7 +1,8 @@
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import Button from "@/components/common/Button";
 import ConfirmModal from "@/components/common/ConfirmModal";
-import FilterBar from "@/components/common/FilterBar";
+import PageHeader from "@/components/common/PageHeader";
 import QueryBoundary from "@/components/common/QueryBoundary";
 import ResetPasswordModal from "@/components/users/ResetPasswordModal";
 import UserFormModal from "@/components/users/UserFormModal";
@@ -25,13 +26,14 @@ const UserList = () => {
 
   return (
     <>
-      <FilterBar
+      <PageHeader
+        description="กำหนดว่าใครเข้าใช้ระบบได้ และทำอะไรได้บ้าง"
         actions={
-          <Button onClick={() => setModal({ type: "create" })}>เพิ่มผู้ใช้</Button>
+          <Button onClick={() => setModal({ type: "create" })}>
+            <Plus size={18} aria-hidden /> เพิ่มผู้ใช้
+          </Button>
         }
-      >
-        <p className="text-muted">กำหนดว่าใครเข้าใช้ระบบได้ และทำอะไรได้บ้าง</p>
-      </FilterBar>
+      />
       <QueryBoundary query={users}>
         {(data) => (
           <UserTable

@@ -13,6 +13,11 @@ function describeService(rate: FuneralRate) {
   return rate.minServiceMonths === 0 ? `ต่ำกว่า ${to}` : `${from} ถึงต่ำกว่า ${to}`;
 }
 
+function describeLevel({ minLevel, maxLevel }: FuneralRate) {
+  if (minLevel === null) return "ทุกระดับ";
+  return minLevel === maxLevel ? minLevel : `${minLevel} ถึง ${maxLevel}`;
+}
+
 interface Props {
   rates: FuneralRate[];
   onEdit?: (rate: FuneralRate) => void;
@@ -21,11 +26,17 @@ interface Props {
 export default function RateTable({ rates, onEdit }: Props) {
   if (rates.length === 0) {
     return (
-      <EmptyState message="ยังไม่มีอัตราเงิน เมื่อกำหนดแล้วระบบจะเสนอยอดเงินให้ตอนสรุปรายการญาติเสียชีวิต" />
+      <EmptyState message="ยังไม่มีอัตราเงิน เมื่อกำหนดแล้วระบบจะเสนอยอดเงินให้ตอนสรุปรายการฌาปนกิจ" />
     );
   }
   const columns: Column<FuneralRate>[] = [
-    { header: "ความสัมพันธ์", cell: (rate) => rate.relationship.nameTh },
+    {
+      header: "ความสัมพันธ์",
+      role: "title",
+      cell: (rate) => rate.relationship.nameTh,
+    },
+    { header: "บริษัท", cell: (rate) => rate.company?.code ?? "ทั่วไป" },
+    { header: "ระดับ", cell: describeLevel },
     { header: "อายุงาน", cell: describeService },
     {
       header: "จำนวนเงิน (บาท)",
@@ -42,11 +53,12 @@ export default function RateTable({ rates, onEdit }: Props) {
   if (onEdit) {
     columns.push({
       header: "จัดการ",
+      role: "actions",
       align: "right",
       cell: (rate) => (
         <IconButton
           icon={Pencil}
-          label={`แก้ไขอัตรา ${rate.relationship.nameTh} ${describeService(rate)}`}
+          label={`แก้ไขอัตรา ${rate.relationship.nameTh} ${rate.company?.code ?? ""} ระดับ ${describeLevel(rate)} ${describeService(rate)}`}
           onClick={() => onEdit(rate)}
         />
       ),

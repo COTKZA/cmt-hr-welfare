@@ -1,10 +1,10 @@
 import { Pencil } from "lucide-react";
-import { Link } from "react-router";
 import DataTable, { type Column } from "@/components/common/DataTable";
 import IconButton from "@/components/common/IconButton";
+import RowLink from "@/components/common/RowLink";
 import { formatDate, formatMonths } from "@/utils/date";
-import { formatNumber } from "@/utils/money";
 import type { UniformSurveyListItem } from "@/types/uniform-surveys";
+import SurveyProgress from "./SurveyProgress";
 
 interface Props {
   surveys: UniformSurveyListItem[];
@@ -15,13 +15,11 @@ export default function SurveyTable({ surveys, onEdit }: Props) {
   const columns: Column<UniformSurveyListItem>[] = [
     {
       header: "ประจำปี",
+      role: "title",
       cell: (survey) => (
-        <Link
-          to={`/uniform-surveys/${survey.id}`}
-          className="inline-flex min-h-11 items-center font-medium text-navy underline-offset-4 hover:underline"
-        >
-          {survey.surveyYearBe}
-        </Link>
+        <RowLink to={`/uniform-surveys/${survey.id}`}>
+          ปี {survey.surveyYearBe}
+        </RowLink>
       ),
     },
     {
@@ -34,24 +32,28 @@ export default function SurveyTable({ surveys, onEdit }: Props) {
         `อายุงาน ${formatMonths(survey.minServiceMonths)}ขึ้นไป นับถึง ${formatDate(survey.serviceCutoffDate)}`,
     },
     {
-      header: "ผู้มีสิทธิ",
-      align: "right",
-      cell: (survey) => formatNumber(survey.eligibleCount),
-    },
-    {
       header: "ตอบแล้ว",
-      align: "right",
-      cell: (survey) => formatNumber(survey.respondedCount),
+      cell: (survey) => (
+        <SurveyProgress
+          value={survey.respondedCount}
+          total={survey.eligibleCount}
+        />
+      ),
     },
     {
       header: "รับเสื้อแล้ว",
-      align: "right",
-      cell: (survey) => formatNumber(survey.receivedCount),
+      cell: (survey) => (
+        <SurveyProgress
+          value={survey.receivedCount}
+          total={survey.eligibleCount}
+        />
+      ),
     },
   ];
   if (onEdit) {
     columns.push({
       header: "จัดการ",
+      role: "actions",
       align: "right",
       cell: (survey) => (
         <IconButton

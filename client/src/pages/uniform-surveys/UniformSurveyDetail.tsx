@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router";
 import BackLink from "@/components/common/BackLink";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import EmptyState from "@/components/common/EmptyState";
-import FilterBar from "@/components/common/FilterBar";
+import PageHeader from "@/components/common/PageHeader";
 import QueryBoundary from "@/components/common/QueryBoundary";
 import Tabs from "@/components/common/Tabs";
 import EligibleEmployeeFilters from "@/components/uniform-surveys/EligibleEmployeeFilters";
@@ -28,7 +28,11 @@ import { formatNumber } from "@/utils/money";
 import type { EligibleEmployee, UniformSurvey } from "@/types/uniform-surveys";
 
 const EmployeesTab = ({ survey }: { survey: UniformSurvey }) => {
-  const { values, setFilter } = useUrlFilters(["q", "departmentId", "status"]);
+  const { values, filtered, setFilter, clearFilters } = useUrlFilters([
+    "q",
+    "departmentId",
+    "status",
+  ]);
   const employees = useEligibleEmployees(survey.id, values);
   const remove = useDeleteUniformResponse(survey.id);
   const canManage = useCan()("manageWelfare");
@@ -43,37 +47,38 @@ const EmployeesTab = ({ survey }: { survey: UniformSurvey }) => {
 
   return (
     <>
-      <FilterBar
-        actions={
-          values.departmentId ? (
-            <Link
-              to={`/print/uniform-surveys/${survey.id}?departmentId=${values.departmentId}`}
-              target="_blank"
-              className={buttonClass("secondary")}
-            >
-              <Printer size={18} aria-hidden /> พิมพ์แผนกนี้
-            </Link>
-          ) : (
-            <p className="text-muted">เลือกแผนกเพื่อพิมพ์แบบฟอร์ม</p>
-          )
-        }
-      >
-        <EligibleEmployeeFilters values={values} onChange={setFilter} />
-      </FilterBar>
+      <EligibleEmployeeFilters
+        values={values}
+        onChange={setFilter}
+        filtered={filtered}
+        onClear={clearFilters}
+      />
       <QueryBoundary query={employees}>
         {(data) =>
           data.length === 0 ? (
             <EmptyState message="ไม่พบผู้มีสิทธิตามเงื่อนไขนี้" />
           ) : (
             <>
+              <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
+                <p className="text-muted">
+                  พบ {formatNumber(data.length)} คน
+                  {!values.departmentId && " เลือกแผนกก่อนจึงจะพิมพ์แบบฟอร์มได้"}
+                </p>
+                {values.departmentId && (
+                  <Link
+                    to={`/print/uniform-surveys/${survey.id}?departmentId=${values.departmentId}`}
+                    target="_blank"
+                    className={buttonClass("secondary")}
+                  >
+                    <Printer size={18} aria-hidden /> พิมพ์แผนกนี้
+                  </Link>
+                )}
+              </div>
               <EligibleEmployeeTable
                 employees={data}
                 canManage={canManage}
                 onAction={(type, row) => setModal({ type, row })}
               />
-              <p className="text-sm text-muted">
-                ทั้งหมด {formatNumber(data.length)} คน
-              </p>
             </>
           )
         }
@@ -129,15 +134,10 @@ const UniformSurveyDetail = () => {
       <QueryBoundary query={survey}>
         {(data) => (
           <>
-            <div>
-              <h2>ประจำปี {data.surveyYearBe}</h2>
-              <p className="text-muted">
-                ส่งแบบตอบกลับภายใน {formatDate(data.returnDueDate)}{" "}
-                ผู้มีสิทธิต้องมีอายุงาน {formatMonths(data.minServiceMonths)}
-                ขึ้นไป นับถึง {formatDate(data.serviceCutoffDate)} ได้คนละ{" "}
-                {data.maxShirts} ตัว
-              </p>
-            </div>
+            <PageHeader
+              title={`เสื้อฟอร์มประจำปี ${data.surveyYearBe}`}
+              description={`ส่งแบบตอบกลับภายใน ${formatDate(data.returnDueDate)} ผู้มีสิทธิต้องมีอายุงาน ${formatMonths(data.minServiceMonths)}ขึ้นไป นับถึง ${formatDate(data.serviceCutoffDate)} ได้คนละ ${data.maxShirts} ตัว`}
+            />
             <Tabs
               label="ข้อมูลรอบสำรวจ"
               tabs={[

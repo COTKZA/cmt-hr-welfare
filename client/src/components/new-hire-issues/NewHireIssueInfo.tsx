@@ -1,7 +1,7 @@
 import DataTable from "@/components/common/DataTable";
 import DescriptionList from "@/components/common/DescriptionList";
 import SignatureImage from "@/components/common/SignatureImage";
-import { formatDate, formatDateTime } from "@/utils/date";
+import { formatDate } from "@/utils/date";
 import { formatMoney } from "@/utils/money";
 import type { NewHireIssue } from "@/types/new-hire-issues";
 
@@ -17,18 +17,20 @@ export default function NewHireIssueInfo({ issue }: { issue: NewHireIssue }) {
           { label: "วันที่", value: formatDate(issue.issueDate) },
           { label: "แผนก", value: issue.department.nameTh },
           { label: "ตำแหน่ง", value: issue.position?.nameTh },
-          { label: "ลงชื่อรับเมื่อ", value: formatDateTime(issue.receivedAt) },
         ]}
       />
       {issue.signature && (
-        <SignatureImage name={issue.signature} signer={issue.employee.name} />
+        <div>
+          <p className="text-sm text-muted">ลายเซ็นผู้รับ</p>{" "}
+          <SignatureImage name={issue.signature} signer={issue.employee.name} />
+        </div>
       )}
       <DataTable
         caption="รายการที่เบิก"
         rows={issue.items}
         rowKey={(item) => item.variantId}
         columns={[
-          { header: "แบบ", cell: (item) => item.itemName },
+          { header: "แบบ", role: "title", cell: (item) => item.itemName },
           {
             header: "ไซซ์",
             cell: (item) => (item.sizeCode === "FREE" ? "-" : item.sizeCode),

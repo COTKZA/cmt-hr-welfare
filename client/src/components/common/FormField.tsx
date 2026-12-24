@@ -29,7 +29,10 @@ export default function FormField({
       </span>
       {children}
       {error ? (
-        <span role="alert" className="mt-1 block text-sm text-danger">
+        <span
+          role="alert"
+          className="mt-1 block text-sm font-medium text-danger"
+        >
           {error}
         </span>
       ) : (

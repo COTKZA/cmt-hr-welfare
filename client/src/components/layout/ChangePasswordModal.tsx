@@ -1,6 +1,7 @@
 import { useForm } from "react-hook-form";
 import FormField from "@/components/common/FormField";
 import FormModal from "@/components/common/FormModal";
+import PasswordInput from "@/components/common/PasswordInput";
 import { useChangePassword } from "@/hooks/useAuth";
 import { passwordRule } from "@/utils/form";
 
@@ -39,10 +40,8 @@ export default function ChangePasswordModal({
         error={errors.currentPassword?.message}
         required
       >
-        <input
-          type="password"
+        <PasswordInput
           autoComplete="current-password"
-          className="control"
           {...register("currentPassword", {
             required: "กรุณากรอกรหัสผ่านปัจจุบัน",
           })}
@@ -54,10 +53,8 @@ export default function ChangePasswordModal({
         hint="อย่างน้อย 8 ตัวอักษร"
         required
       >
-        <input
-          type="password"
+        <PasswordInput
           autoComplete="new-password"
-          className="control"
           {...register("newPassword", passwordRule)}
         />
       </FormField>
@@ -66,10 +63,8 @@ export default function ChangePasswordModal({
         error={errors.confirmPassword?.message}
         required
       >
-        <input
-          type="password"
+        <PasswordInput
           autoComplete="new-password"
-          className="control"
           {...register("confirmPassword", {
             validate: (value, form) =>
               value === form.newPassword || "รหัสผ่านไม่ตรงกัน",

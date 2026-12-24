@@ -4,6 +4,8 @@ export interface Column<T> {
   header: string;
   cell: (row: T) => ReactNode;
   align?: "left" | "right";
+  /** จอเล็ก: title เป็นหัวการ์ด, actions เป็นปุ่มท้ายการ์ด */
+  role?: "title" | "actions";
 }
 
 interface Props<T> {
@@ -13,7 +15,17 @@ interface Props<T> {
   caption: string;
 }
 
-/** จอเล็กกว่า 768px แต่ละแถวกลายเป็นการ์ด */
+/** ตารางยาวเลื่อนในกรอบ เพื่อให้หัวตารางอยู่กับที่ */
+const LONG_TABLE = 25;
+
+const mobileCell = {
+  title: "@max-4xl:order-first @max-4xl:pb-2 @max-4xl:text-[17px] font-medium",
+  actions:
+    "@max-4xl:order-last @max-4xl:mt-2 @max-4xl:border-t @max-4xl:border-linen @max-4xl:pt-3",
+  data: "@max-4xl:flex @max-4xl:items-baseline @max-4xl:justify-between @max-4xl:gap-4 @max-4xl:py-1",
+};
+
+/** ที่วางแคบกว่า 896px (มือถือ แท็บเล็ต) แต่ละแถวกลายเป็นการ์ด ปุ่มจึงไม่ตกขอบ */
 export default function DataTable<T>({
   columns,
   rows,
@@ -21,43 +33,62 @@ export default function DataTable<T>({
   caption,
 }: Props<T>) {
   return (
-    <div className="md:max-h-[70vh] md:overflow-auto md:rounded-card md:border md:border-linen md:bg-surface">
-      <table className="w-full max-md:block">
-        <caption className="sr-only">{caption}</caption>
-        <thead className="sticky top-0 z-10 bg-wool max-md:sr-only">
-          <tr>
-            {columns.map((column) => (
-              <th
-                key={column.header}
-                scope="col"
-                className={`border-b border-linen px-4 py-3 font-medium whitespace-nowrap ${column.align === "right" ? "text-right" : "text-left"}`}
-              >
-                {column.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="max-md:block max-md:space-y-3">
-          {rows.map((row) => (
-            <tr
-              key={rowKey(row)}
-              className="max-md:block max-md:rounded-card max-md:border max-md:border-linen max-md:bg-surface max-md:p-4 md:border-linen md:not-last:border-b"
-            >
+    <div className="@container">
+      <div
+        className={`@4xl:overflow-auto @4xl:rounded-card @4xl:border @4xl:border-linen @4xl:bg-surface ${rows.length > LONG_TABLE ? "@4xl:max-h-[75vh]" : ""}`}
+      >
+        <table className="w-full tabular-nums @max-4xl:block">
+          <caption className="sr-only">{caption}</caption>
+          <thead className="sticky top-0 z-10 bg-brass-tint @max-4xl:sr-only">
+            <tr>
               {columns.map((column) => (
-                <td
+                <th
                   key={column.header}
-                  className={`max-md:flex max-md:items-baseline max-md:justify-between max-md:gap-4 max-md:py-1 md:h-12 md:px-4 md:py-1 ${column.align === "right" ? "tabular-nums md:text-right" : ""}`}
+                  scope="col"
+                  className={`border-b border-linen px-3 py-2.5 text-sm font-semibold whitespace-nowrap text-brass-dark @5xl:px-4 ${column.align === "right" ? "text-right" : "text-left"}`}
                 >
-                  <span className="shrink-0 text-sm text-muted md:hidden">
-                    {column.header}
-                  </span>
-                  <span className="max-md:text-right">{column.cell(row)}</span>
-                </td>
+                  {column.header}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="@max-4xl:grid @max-4xl:gap-3 @xl:@max-4xl:grid-cols-2">
+            {rows.map((row) => (
+              <tr
+                key={rowKey(row)}
+                className="relative transition-colors duration-150 has-data-row-link:hover:bg-wool @max-4xl:flex @max-4xl:flex-col @max-4xl:rounded-card @max-4xl:border @max-4xl:border-linen @max-4xl:bg-surface @max-4xl:p-4 @4xl:border-linen @4xl:not-last:border-b"
+              >
+                {columns.map((column) => {
+                  const content = column.cell(row);
+                  const isData = !column.role;
+                  return (
+                    <td
+                      key={column.header}
+                      className={`@4xl:h-14 @4xl:px-3 @4xl:py-2 @5xl:px-4 ${mobileCell[column.role ?? "data"]} ${column.align === "right" ? "@4xl:text-right" : ""} ${column.role === "actions" && !content ? "@max-4xl:hidden" : ""}`}
+                    >
+                      {isData && (
+                        <span className="shrink-0 text-sm text-muted @4xl:hidden">
+                          {column.header}
+                        </span>
+                      )}
+                      {column.role === "actions" ? (
+                        // อยู่เหนือลิงก์ที่คลุมทั้งแถว
+                        <span className="relative z-1 inline-flex items-center gap-1 @max-4xl:flex @max-4xl:flex-wrap @max-4xl:gap-2">
+                          {content}
+                        </span>
+                      ) : (
+                        <span className={isData ? "@max-4xl:text-right" : ""}>
+                          {content}
+                        </span>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

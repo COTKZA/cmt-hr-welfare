@@ -62,6 +62,7 @@ export function useDeleteUniformResponse(surveyId: number) {
   return useMutation({
     mutationFn: (employeeId: number) =>
       uniformSurveysService.removeResponse(surveyId, employeeId),
+    meta: { success: "ลบเรียบร้อยแล้ว" },
   });
 }
 
@@ -69,5 +70,6 @@ export function useReceiveUniform(surveyId: number, employeeId: number) {
   return useMutation({
     mutationFn: (signature: string) =>
       uniformSurveysService.receive(surveyId, employeeId, signature),
+    meta: { success: "บันทึกการรับเสื้อแล้ว" },
   });
 }

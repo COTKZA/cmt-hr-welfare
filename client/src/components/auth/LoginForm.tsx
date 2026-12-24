@@ -2,6 +2,7 @@ import { useForm } from "react-hook-form";
 import Button from "@/components/common/Button";
 import ErrorMessage from "@/components/common/ErrorMessage";
 import FormField from "@/components/common/FormField";
+import PasswordInput from "@/components/common/PasswordInput";
 import { useSignIn } from "@/hooks/useAuth";
 import type { SignInInput } from "@/types/auth";
 
@@ -16,7 +17,7 @@ export default function LoginForm() {
   return (
     <form
       noValidate
-      className="space-y-4"
+      className="space-y-5"
       onSubmit={handleSubmit((input) => signIn.mutate(input))}
     >
       <FormField label="ชื่อผู้ใช้" error={errors.username?.message}>
@@ -29,9 +30,7 @@ export default function LoginForm() {
         />
       </FormField>
       <FormField label="รหัสผ่าน" error={errors.password?.message}>
-        <input
-          type="password"
-          className="control"
+        <PasswordInput
           autoComplete="current-password"
           {...register("password", { required: "กรุณากรอกรหัสผ่าน" })}
         />

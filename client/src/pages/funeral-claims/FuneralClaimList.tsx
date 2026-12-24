@@ -1,9 +1,9 @@
-import { Printer } from "lucide-react";
+import { Plus, Printer } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import EmptyState from "@/components/common/EmptyState";
-import FilterBar from "@/components/common/FilterBar";
+import PageHeader from "@/components/common/PageHeader";
 import Pagination from "@/components/common/Pagination";
 import QueryBoundary from "@/components/common/QueryBoundary";
 import FuneralClaimFilters from "@/components/funeral-claims/FuneralClaimFilters";
@@ -19,11 +19,8 @@ import { currentYearBe } from "@/utils/date";
 import type { FuneralClaim } from "@/types/funeral-claims";
 
 const FuneralClaimList = () => {
-  const { values, page, setFilter, setPage } = useUrlFilters([
-    "q",
-    "yearBe",
-    "status",
-  ]);
+  const { values, page, filtered, setFilter, setPage, clearFilters } =
+    useUrlFilters(["q", "yearBe", "status"]);
   const claims = useFuneralClaims({ ...values, page });
   const remove = useDeleteFuneralClaim();
   const canManage = useCan()("manageWelfare");
@@ -35,7 +32,7 @@ const FuneralClaimList = () => {
 
   return (
     <>
-      <FilterBar
+      <PageHeader
         actions={
           <>
             <Link
@@ -48,14 +45,18 @@ const FuneralClaimList = () => {
             </Link>
             {canManage && (
               <Link to="/funeral-claims/new" className={buttonClass()}>
-                สร้างรายการ
+                <Plus size={18} aria-hidden /> สร้างรายการ
               </Link>
             )}
           </>
         }
-      >
-        <FuneralClaimFilters values={values} onChange={setFilter} />
-      </FilterBar>
+      />
+      <FuneralClaimFilters
+        values={values}
+        onChange={setFilter}
+        filtered={filtered}
+        onClear={clearFilters}
+      />
       <QueryBoundary query={claims}>
         {(data) =>
           data.total === 0 ? (

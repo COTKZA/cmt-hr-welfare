@@ -1,6 +1,7 @@
-import { PenLine, Shirt, Trash2 } from "lucide-react";
+import { Pencil, PenLine, Shirt, Trash2 } from "lucide-react";
 import DataTable, { type Column } from "@/components/common/DataTable";
 import IconButton from "@/components/common/IconButton";
+import RowAction from "@/components/common/RowAction";
 import StatusBadge from "@/components/common/StatusBadge";
 import { uniformResponseStatus } from "@/utils/status";
 import type { EligibleEmployee } from "@/types/uniform-surveys";
@@ -25,7 +26,7 @@ export default function EligibleEmployeeTable({
 }: Props) {
   const columns: Column<EligibleEmployee>[] = [
     { header: "รหัส", cell: (row) => row.employee.code },
-    { header: "ชื่อ-สกุล", cell: (row) => row.employee.name },
+    { header: "ชื่อ-สกุล", role: "title", cell: (row) => row.employee.name },
     { header: "แผนก", cell: (row) => row.departmentName },
     { header: "เสื้อที่เลือก", cell: describeItems },
     {
@@ -36,32 +37,44 @@ export default function EligibleEmployeeTable({
   if (canManage) {
     columns.push({
       header: "จัดการ",
+      role: "actions",
       align: "right",
-      cell: (row) =>
-        row.status !== "RECEIVED" && (
-          <span className="inline-flex">
-            <IconButton
+      cell: (row) => {
+        const { name } = row.employee;
+        const answer = () => onAction("answer", row);
+        if (row.status === "RECEIVED") return null;
+        if (row.status === "NOT_RESPONDED") {
+          return (
+            <RowAction
               icon={Shirt}
-              label={`เลือกเสื้อให้ ${row.employee.name}`}
-              onClick={() => onAction("answer", row)}
+              text="เลือกเสื้อ"
+              target={name}
+              onClick={answer}
             />
-            {row.status === "RESPONDED" && (
-              <>
-                <IconButton
-                  icon={PenLine}
-                  label={`ลงชื่อรับเสื้อ ${row.employee.name}`}
-                  onClick={() => onAction("receive", row)}
-                />
-                <IconButton
-                  icon={Trash2}
-                  tone="danger"
-                  label={`ลบคำตอบของ ${row.employee.name}`}
-                  onClick={() => onAction("delete", row)}
-                />
-              </>
-            )}
-          </span>
-        ),
+          );
+        }
+        return (
+          <>
+            <RowAction
+              icon={PenLine}
+              text="ลงชื่อรับเสื้อ"
+              target={name}
+              onClick={() => onAction("receive", row)}
+            />
+            <IconButton
+              icon={Pencil}
+              label={`แก้ไขเสื้อที่ ${name} เลือก`}
+              onClick={answer}
+            />
+            <IconButton
+              icon={Trash2}
+              tone="danger"
+              label={`ลบคำตอบของ ${name}`}
+              onClick={() => onAction("delete", row)}
+            />
+          </>
+        );
+      },
     });
   }
   return (

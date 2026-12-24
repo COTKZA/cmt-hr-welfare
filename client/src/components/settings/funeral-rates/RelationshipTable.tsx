@@ -13,7 +13,7 @@ interface Props {
 export default function RelationshipTable({ relationships, onEdit }: Props) {
   const columns: Column<Relationship>[] = [
     { header: "รหัส", cell: (row) => row.code },
-    { header: "ความสัมพันธ์", cell: (row) => row.nameTh },
+    { header: "ความสัมพันธ์", role: "title", cell: (row) => row.nameTh },
     {
       header: "สถานะ",
       cell: (row) => <StatusBadge status={activeStatus(row.isActive)} />,
@@ -22,6 +22,7 @@ export default function RelationshipTable({ relationships, onEdit }: Props) {
   if (onEdit) {
     columns.push({
       header: "จัดการ",
+      role: "actions",
       align: "right",
       cell: (row) => (
         <IconButton

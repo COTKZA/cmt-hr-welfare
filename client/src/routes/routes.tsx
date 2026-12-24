@@ -17,6 +17,7 @@ import MemoList from "@/pages/memos/MemoList";
 import NewHireIssueDetail from "@/pages/new-hire-issues/NewHireIssueDetail";
 import NewHireIssueForm from "@/pages/new-hire-issues/NewHireIssueForm";
 import NewHireIssueList from "@/pages/new-hire-issues/NewHireIssueList";
+import PrintBlankMemo from "@/pages/print/PrintBlankMemo";
 import PrintFuneralClaims from "@/pages/print/PrintFuneralClaims";
 import PrintMemo from "@/pages/print/PrintMemo";
 import PrintNewHireIssues from "@/pages/print/PrintNewHireIssues";
@@ -188,6 +189,7 @@ const router = createBrowserRouter([
               { path: "sick-visits", Component: PrintSickVisits },
               { path: "new-hire-issues", Component: PrintNewHireIssues },
               { path: "uniform-surveys/:id", Component: PrintUniformSurvey },
+              { path: "memos/blank", Component: PrintBlankMemo },
               { path: "memos/:id", Component: PrintMemo },
             ],
           },

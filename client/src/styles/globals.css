@@ -1,54 +1,106 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Trirong:wght@600&display=swap");
 @import "tailwindcss";
 
-@theme {
-  --color-navy: #303b56;
-  --color-navy-dark: #222a40;
-  --color-wool: #f6f6f3;
-  --color-surface: #ffffff;
-  --color-linen: #ddd9d0;
-  --color-ink: #1c2333;
-  --color-muted: #5f6678;
-  --color-brass: #a8884a;
-  --color-success: #2f6b4f;
-  --color-warning: #855700;
-  --color-danger: #a23b32;
+/* จอเตี้ย เช่น มือถือแนวนอน ต้องเหลือที่ให้เนื้อหา */
+@custom-variant short (@media (height < 30rem));
+/* จอโน้ตบุ๊กที่ไม่สูงมาก เมนูต้องเห็นครบโดยไม่ต้องเลื่อน */
+@custom-variant tight (@media (height < 50rem));
+/* เมนูเปิดจากปุ่ม (มือถือทั้งแนวตั้งและแนวนอน) */
+@custom-variant drawer (@media not ((width >= 48rem) and (height >= 30rem)));
+/* เมนูอยู่ข้างจอเสมอ: ไอคอนก่อน แล้วมีข้อความตั้งแต่ xl */
+@custom-variant rail (@media (width >= 48rem) and (height >= 30rem));
 
-  --font-display: "Trirong", serif;
-  --font-body: "IBM Plex Sans Thai", sans-serif;
+/* สีหลักมาจากเว็บไซต์ thecarpetmaker.com ฟอนต์โหลดใน index.html */
+@theme {
+  /* จอใหญ่ 1920px ขึ้นไป */
+  --breakpoint-3xl: 120rem;
+
+  --color-navy: #323b55;
+  --color-navy-dark: #262d42;
+  --color-navy-tint: #eef0f5;
+  --color-wool: #f7f7f4;
+  --color-surface: #ffffff;
+  --color-linen: #e4e1d9;
+  --color-linen-dark: #c9c4b6;
+  --color-ink: #232937;
+  --color-muted: #5f6470;
+  --color-brass: #a79671;
+  --color-brass-dark: #756643;
+  --color-brass-tint: #f7f4ec;
+  --color-success: #245e4f;
+  --color-success-tint: #e9f4f0;
+  --color-warning: #85530f;
+  --color-warning-tint: #fcf3e2;
+  --color-danger: #9e3333;
+  --color-danger-tint: #fbeeee;
+
+  --font-display: "Trirong", "Noto Serif Thai", serif;
+  --font-body: "IBM Plex Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
 
   --radius-control: 6px;
-  --radius-card: 10px;
-  --shadow-float: 0 12px 32px rgb(34 42 64 / 0.16);
+  --radius-card: 8px;
+  --shadow-float: 0 16px 40px rgb(38 45 66 / 0.2);
+
+  --animate-toast: toast 200ms ease-out;
+  @keyframes toast {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
 }
 
 @layer base {
+  html {
+    scrollbar-gutter: stable;
+    /* เว้นที่ให้แถบปุ่มบันทึกที่ติดอยู่ท้ายจอ */
+    scroll-padding-bottom: 6rem;
+  }
+
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+
   body {
     @apply bg-wool font-body text-base leading-[1.65] text-ink;
   }
 
   h1 {
-    @apply font-display text-[28px] leading-[1.4] font-semibold;
+    @apply font-display text-[26px] leading-[1.4] font-semibold text-navy;
   }
 
   h2 {
-    @apply text-[22px] leading-[1.45] font-semibold;
+    @apply text-xl leading-[1.45] font-semibold text-navy;
   }
 
   h3 {
-    @apply text-lg leading-normal font-semibold;
+    @apply text-[17px] leading-normal font-semibold text-navy;
   }
 
   button:not(:disabled) {
     cursor: pointer;
   }
 
+  ::selection {
+    @apply bg-navy text-white;
+  }
+
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-navy;
   }
 
+  dialog {
+    transition:
+      opacity 150ms ease-out,
+      transform 150ms ease-out;
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
   dialog::backdrop {
-    background: rgb(34 42 64 / 0.45);
+    background: rgb(30 36 54 / 0.55);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -61,47 +113,120 @@
   }
 }
 
-/* แถบขอบทอ: จุดจำของระบบ ใช้ใต้แถบบนและบนการ์ด Login เท่านั้น */
+/* แถบขอบทอ: จุดจำของระบบ ใช้ใต้ชื่อบริษัทในเมนูและหน้า Login เท่านั้น */
 @utility selvedge {
   height: 4px;
   background: repeating-linear-gradient(
     90deg,
     var(--color-brass) 0 12px,
-    var(--color-navy) 12px 18px,
+    var(--color-navy-dark) 12px 18px,
     var(--color-linen) 18px 30px,
-    var(--color-navy) 30px 36px
+    var(--color-navy-dark) 30px 36px
   );
 }
 
+/* ลายพรม ใช้เป็นพื้นหลังหน้า Login */
+@utility kilim {
+  background-image: url("./kilim.svg");
+}
+
+/* ระยะซ้ายขวา ไม่ให้เนื้อหาอยู่ใต้รอยบากของมือถือ กำหนดระยะปกติที่ --gutter */
+@utility safe-x {
+  padding-left: max(var(--gutter, 1rem), env(safe-area-inset-left));
+  padding-right: max(var(--gutter, 1rem), env(safe-area-inset-right));
+}
+
+/* แถบที่ชิดขอบล่าง ไม่ให้ปุ่มอยู่ใต้แถบ home ของมือถือ */
+@utility safe-bottom {
+  padding-bottom: max(var(--gutter, 1rem), env(safe-area-inset-bottom));
+}
+
 @utility control {
-  @apply h-11 w-full rounded-control border border-linen bg-surface px-3 text-ink transition-colors duration-150;
+  @apply h-11 w-full rounded-control border border-linen-dark bg-surface px-3 text-ink transition-colors duration-150;
+
+  &::placeholder {
+    @apply text-muted/80;
+  }
+
+  &:hover:not(:disabled, :focus) {
+    @apply border-brass;
+  }
 
   &:focus {
-    @apply border-navy ring-1 ring-navy outline-none;
+    @apply border-navy ring-3 ring-navy/15 outline-none;
   }
 
   &:disabled {
-    @apply bg-wool text-muted;
+    @apply border-linen bg-wool text-muted;
+  }
+
+  &:is(select) {
+    appearance: none;
+    padding-right: 2.25rem;
+    text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235f6470' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
   }
 
   [data-invalid] & {
     @apply border-danger;
   }
+
+  [data-invalid] &:focus {
+    @apply ring-danger/15;
+  }
 }
 
-/* หน้าพิมพ์: เนื้อหาในกระดาษใช้หน่วย pt เพื่อให้ขนาดเท่าเดิมทุกเครื่องพิมพ์ */
+/* ตัวเลือกแบบกดได้ทั้งกรอบ ใช้กับ checkbox และ radio */
+@utility choice {
+  @apply inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control border border-linen-dark bg-surface px-3 py-2 leading-snug transition-colors duration-150;
+
+  &:hover {
+    @apply border-brass;
+  }
+
+  &:has(input:checked) {
+    @apply border-navy bg-navy-tint;
+  }
+
+  &:has(input:focus-visible) {
+    @apply outline-2 outline-offset-2 outline-navy;
+  }
+
+  & input {
+    @apply size-[18px] shrink-0 accent-navy outline-none;
+  }
+}
+
+/* หน้าพิมพ์: เนื้อหาในกระดาษใช้หน่วย pt และ mm เพื่อให้ขนาดเท่าเดิมทุกเครื่องพิมพ์ */
 .sheet {
+  /* สูงเท่ากระดาษ A4 เสมอ เมื่อพิมพ์ ขอบกระดาษมาจาก @page จึงไม่มี padding */
+  --paper: 297mm;
+  display: flex;
+  flex-direction: column;
+  min-height: var(--paper);
+  padding: 10mm 10mm 12mm;
+  background: #fff;
+  color: #000;
   font-size: 10pt;
-  line-height: 1.4;
+  line-height: 1.25;
+
+  .sheet-landscape & {
+    --paper: 210mm;
+  }
 
   & h1 {
     font-family: var(--font-body);
     font-size: 13pt;
+    line-height: 1.35;
+    color: #000;
   }
 
   & table {
     width: 100%;
     border-collapse: collapse;
+    table-layout: fixed;
   }
 
   & thead {
@@ -113,20 +238,74 @@
   }
 
   & :is(th, td) {
-    border: 0.5pt solid #000;
-    padding: 3pt 4pt;
+    border: 0.75pt solid #000;
+    padding: 0 3pt;
+    overflow-wrap: break-word;
     vertical-align: middle;
   }
 
   & th {
+    padding: 2pt 1pt;
     font-weight: 600;
     text-align: center;
   }
+
+  & td {
+    font-size: 9pt;
+  }
+
+  /* เส้นระหว่างแถวเป็นเส้นประ */
+  & .dotted-rows tbody {
+    & tr:not(:last-child) td {
+      border-bottom-style: dotted;
+    }
+
+    & tr:not(:first-child) td {
+      border-top-style: dotted;
+    }
+  }
+}
+
+/* พื้นเทาของแบบฟอร์ม พิมพ์ออกมาแม้ไม่ได้เปิดกราฟิกพื้นหลัง */
+.shade,
+.shade-light,
+.ruled {
+  print-color-adjust: exact;
+}
+
+.shade {
+  background: #bfbfbf;
+}
+
+.shade-light {
+  background: #f2f2f2;
+}
+
+/* บรรทัดเส้นประไว้เขียน ข้อความวางตรงบรรทัดพอดี */
+.ruled {
+  --line: 7.5mm;
+  line-height: var(--line);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 30' preserveAspectRatio='none'%3E%3Crect y='28' width='2' height='0.8'/%3E%3C/svg%3E")
+    0 0 / 1mm var(--line);
 }
 
 @media print {
+  html {
+    scrollbar-gutter: auto;
+  }
+
   body {
     background: #fff;
     color: #000;
+  }
+
+  .sheet {
+    /* หักขอบบนล่าง 20 มม. และเผื่อ 2 มม. ไม่ให้ปัดเศษแล้วมีหน้าเปล่าเกินมา */
+    min-height: calc(var(--paper) - 22mm);
+    padding: 0;
+
+    &:not(:last-child) {
+      break-after: page;
+    }
   }
 }

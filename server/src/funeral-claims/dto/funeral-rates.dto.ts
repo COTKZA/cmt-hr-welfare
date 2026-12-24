@@ -1,5 +1,12 @@
 import { OmitType, PartialType } from '@nestjs/mapped-types';
-import { IsBoolean, IsInt, IsNumber, Max, Min } from 'class-validator';
+import {
+  IsBoolean,
+  IsInt,
+  IsNumber,
+  IsPositive,
+  Max,
+  Min,
+} from 'class-validator';
 import {
   IsCode,
   IsDateOnly,
@@ -34,6 +41,25 @@ export class UpdateRelationshipDto extends PartialType(
 export class SaveFuneralRateDto {
   @IsCode(20)
   relationshipCode: string;
+
+  /** null = ทุกบริษัทที่ไม่มีอัตราของตัวเอง */
+  @IsNullable()
+  @IsInt()
+  @IsPositive()
+  companyId?: number | null;
+
+  /** ช่วงระดับพนักงาน รวมระดับสุดท้าย null ทั้งคู่ = ทุกระดับ */
+  @IsNullable()
+  @IsInt()
+  @Min(1)
+  @Max(99)
+  minLevel?: number | null;
+
+  @IsNullable()
+  @IsInt()
+  @Min(1)
+  @Max(99)
+  maxLevel?: number | null;
 
   @IsInt()
   @Min(0)

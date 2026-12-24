@@ -17,11 +17,15 @@ export function useSaveUser(id?: number) {
 }
 
 export function useDeleteUser() {
-  return useMutation({ mutationFn: usersService.remove });
+  return useMutation({
+    mutationFn: usersService.remove,
+    meta: { success: "ลบเรียบร้อยแล้ว" },
+  });
 }
 
 export function useResetPassword(id: number) {
   return useMutation({
     mutationFn: (password: string) => usersService.resetPassword(id, password),
+    meta: { success: "ตั้งรหัสผ่านใหม่แล้ว" },
   });
 }

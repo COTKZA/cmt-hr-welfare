@@ -36,13 +36,17 @@ export function useSaveSickVisit(id?: number) {
 }
 
 export function useDeleteSickVisit() {
-  return useMutation({ mutationFn: sickVisitsService.remove });
+  return useMutation({
+    mutationFn: sickVisitsService.remove,
+    meta: { success: "ลบเรียบร้อยแล้ว" },
+  });
 }
 
 export function useApproveSickVisit(id: number) {
   return useMutation({
     mutationFn: (approvedDate: string) =>
       sickVisitsService.approve(id, approvedDate),
+    meta: { success: "อนุมัติแล้ว" },
   });
 }
 
@@ -50,6 +54,7 @@ export function useReceiveSickVisit(id: number) {
   return useMutation({
     mutationFn: (input: { receivedByName: string; signature: string }) =>
       sickVisitsService.receive(id, input.receivedByName, input.signature),
+    meta: { success: "บันทึกการรับของแล้ว" },
   });
 }
 

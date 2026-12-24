@@ -7,6 +7,17 @@ export const required = (label: string) => ({
 
 export const emptyToNull = (value: string) => value.trim() || null;
 
+/** ช่องตัวเลขที่เว้นว่างได้ */
+export const toNumberOrNull = (value: string) =>
+  value.trim() === "" ? null : Number(value);
+
+export const levelRule = {
+  validate: (value: string) =>
+    value === "" ||
+    (/^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 99) ||
+    "กรุณากรอกเลข 1 ถึง 99",
+};
+
 export const codeRule = {
   required: "กรุณากรอกรหัส",
   pattern: {

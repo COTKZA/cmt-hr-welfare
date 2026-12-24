@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { Plus } from "lucide-react";
 import Button from "@/components/common/Button";
 import EmptyState from "@/components/common/EmptyState";
-import FilterBar from "@/components/common/FilterBar";
+import PageHeader from "@/components/common/PageHeader";
 import Pagination from "@/components/common/Pagination";
 import QueryBoundary from "@/components/common/QueryBoundary";
 import EmployeeFilters from "@/components/employees/EmployeeFilters";
@@ -12,25 +12,42 @@ import { useEmployees } from "@/hooks/useEmployees";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
 
 const EmployeeList = () => {
-  const { values, page, setFilter, setPage } = useUrlFilters(
-    ["q", "companyId", "departmentId", "status"],
-    { status: "ACTIVE" },
-  );
+  const { values, page, filtered, setFilter, setPage, clearFilters } =
+    useUrlFilters(
+      [
+        "q",
+        "companyId",
+        "departmentId",
+        "positionId",
+        "employeeType",
+        "status",
+      ],
+      { status: "ACTIVE" },
+    );
   const employees = useEmployees({ ...values, page });
   const canManage = useCan()("manageWelfare");
-  const [adding, setAdding] = useState(false);
+  // อยู่ใน URL เพื่อให้ทางลัดจาก Dashboard เปิด popup ได้เลย
+  const { values: popup, setFilter: setPopup } = useUrlFilters(["new"]);
+  const setAdding = (open: boolean) =>
+    setPopup("new", open ? "1" : "", { keepPage: true });
 
   return (
     <>
-      <FilterBar
+      <PageHeader
         actions={
           canManage && (
-            <Button onClick={() => setAdding(true)}>เพิ่มพนักงาน</Button>
+            <Button onClick={() => setAdding(true)}>
+              <Plus size={18} aria-hidden /> เพิ่มพนักงาน
+            </Button>
           )
         }
-      >
-        <EmployeeFilters values={values} onChange={setFilter} />
-      </FilterBar>
+      />
+      <EmployeeFilters
+        values={values}
+        onChange={setFilter}
+        filtered={filtered}
+        onClear={clearFilters}
+      />
       <QueryBoundary query={employees}>
         {(data) =>
           data.total === 0 ? (
@@ -43,7 +60,9 @@ const EmployeeList = () => {
           )
         }
       </QueryBoundary>
-      {adding && <EmployeeFormModal onClose={() => setAdding(false)} />}
+      {canManage && popup.new && (
+        <EmployeeFormModal onClose={() => setAdding(false)} />
+      )}
     </>
   );
 };

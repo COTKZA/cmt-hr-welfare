@@ -1,9 +1,9 @@
-import { Printer } from "lucide-react";
+import { Plus, Printer } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import EmptyState from "@/components/common/EmptyState";
-import FilterBar from "@/components/common/FilterBar";
+import PageHeader from "@/components/common/PageHeader";
 import Pagination from "@/components/common/Pagination";
 import QueryBoundary from "@/components/common/QueryBoundary";
 import NewHireIssueFilters from "@/components/new-hire-issues/NewHireIssueFilters";
@@ -20,13 +20,8 @@ import { formatDate, today } from "@/utils/date";
 import type { NewHireIssue } from "@/types/new-hire-issues";
 
 const NewHireIssueList = () => {
-  const { values, page, setFilter, setPage } = useUrlFilters([
-    "q",
-    "from",
-    "to",
-    "departmentId",
-    "status",
-  ]);
+  const { values, page, filtered, setFilter, setPage, clearFilters } =
+    useUrlFilters(["q", "from", "to", "departmentId", "status"]);
   const issues = useNewHireIssues({ ...values, page });
   const remove = useDeleteNewHireIssue();
   const canManage = useCan()("manageWelfare");
@@ -43,7 +38,7 @@ const NewHireIssueList = () => {
 
   return (
     <>
-      <FilterBar
+      <PageHeader
         actions={
           <>
             <Link
@@ -55,14 +50,18 @@ const NewHireIssueList = () => {
             </Link>
             {canManage && (
               <Link to="/new-hire-issues/new" className={buttonClass()}>
-                สร้างรายการเบิก
+                <Plus size={18} aria-hidden /> สร้างรายการเบิก
               </Link>
             )}
           </>
         }
-      >
-        <NewHireIssueFilters values={values} onChange={setFilter} />
-      </FilterBar>
+      />
+      <NewHireIssueFilters
+        values={values}
+        onChange={setFilter}
+        filtered={filtered}
+        onClear={clearFilters}
+      />
       <QueryBoundary query={issues}>
         {(data) =>
           data.total === 0 ? (

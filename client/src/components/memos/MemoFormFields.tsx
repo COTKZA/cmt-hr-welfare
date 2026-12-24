@@ -39,6 +39,7 @@ export default function MemoFormFields({
 
   return (
     <PageForm
+      twoColumns
       dirty={isDirty}
       pending={save.isPending}
       error={save.error}
@@ -47,82 +48,88 @@ export default function MemoFormFields({
       )}
     >
       {memo?.reviewedAt && (
-        <p className="rounded-control bg-warning/10 px-3 py-2 text-warning">
+        <p className="rounded-control bg-warning-tint px-3 py-2 text-warning xl:col-span-2">
           Memo นี้ทบทวนแล้ว ถ้าบันทึกการแก้ไขจะต้องทบทวนใหม่
         </p>
       )}
-      <Card title="ผู้แจ้งและผู้รับ">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormField
-            label="หน่วยงานผู้แจ้ง"
-            error={errors.departmentId?.message}
-            hint={
-              memo
-                ? `เลขที่ ${memo.memoNo} เปลี่ยนหน่วยงานไม่ได้`
-                : "ใช้ออกเลขที่ Memo บันทึกแล้วเปลี่ยนไม่ได้"
-            }
-            required
-          >
-            {memo ? (
+      <Card>
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField
+              label="หน่วยงานผู้แจ้ง"
+              error={errors.departmentId?.message}
+              hint={
+                memo
+                  ? `เลขที่ ${memo.memoNo} เปลี่ยนหน่วยงานไม่ได้`
+                  : "ใช้ออกเลขที่ Memo บันทึกแล้วเปลี่ยนไม่ได้"
+              }
+              required
+            >
+              {memo ? (
+                <input
+                  className="control"
+                  value={memo.department.nameTh}
+                  disabled
+                />
+              ) : (
+                <Select
+                  key={departments.length}
+                  placeholder="เลือกหน่วยงาน"
+                  options={departments}
+                  {...register("departmentId", {
+                    required: "กรุณาเลือกหน่วยงาน",
+                  })}
+                />
+              )}
+            </FormField>
+            <FormField label="เรียน" error={errors.toText?.message} required>
               <input
                 className="control"
-                value={memo.department.nameTh}
-                disabled
+                maxLength={500}
+                {...register("toText", required("ผู้รับ"))}
               />
-            ) : (
-              <Select
-                key={departments.length}
-                placeholder="เลือกหน่วยงาน"
-                options={departments}
-                {...register("departmentId", {
-                  required: "กรุณาเลือกหน่วยงาน",
-                })}
+            </FormField>
+            <FormField label="สำเนาเรียน" className="sm:col-span-2">
+              <input
+                className="control"
+                maxLength={500}
+                {...register("ccText")}
               />
-            )}
-          </FormField>
-          <span className="max-sm:hidden" />
-          <FormField label="เรียน" error={errors.toText?.message} required>
-            <input
-              className="control"
-              maxLength={500}
-              {...register("toText", required("ผู้รับ"))}
-            />
-          </FormField>
-          <FormField label="สำเนาเรียน">
-            <input
-              className="control"
-              maxLength={500}
-              {...register("ccText")}
-            />
-          </FormField>
+            </FormField>
+          </div>
+          <div className="space-y-4 border-t border-linen pt-6">
+            <FormField label="เรื่อง" error={errors.subject?.message} required>
+              <input
+                className="control"
+                maxLength={300}
+                {...register("subject", required("เรื่อง"))}
+              />
+            </FormField>
+            <FormField
+              label="ข้อความ"
+              error={errors.body?.message}
+              hint="กระชับ ตรงประเด็น เข้าใจง่าย"
+              required
+            >
+              <textarea
+                rows={12}
+                maxLength={20000}
+                className="control h-auto py-2"
+                {...register("body", required("ข้อความ"))}
+              />
+            </FormField>
+          </div>
         </div>
       </Card>
-      <Card title="เนื้อหา">
-        <div className="space-y-4">
-          <FormField label="เรื่อง" error={errors.subject?.message} required>
-            <input
-              className="control"
-              maxLength={300}
-              {...register("subject", required("เรื่อง"))}
-            />
-          </FormField>
+      {/* ใช้เมาส์บนจอกว้าง ตัวเลือกเตี้ยลง จึงเห็นครบโดยไม่ต้องเลื่อน */}
+      <div className="grid gap-2 xl:gap-4 xl:pointer-fine:[&_.choice]:min-h-9 xl:pointer-fine:[&_.choice]:py-1">
+        <Card>
           <UrgencyField form={form} />
-          <FormField
-            label="ข้อความ"
-            error={errors.body?.message}
-            hint="กระชับ ตรงประเด็น เข้าใจง่าย"
-            required
-          >
-            <textarea
-              rows={8}
-              maxLength={20000}
-              className="control h-auto py-2"
-              {...register("body", required("ข้อความ"))}
-            />
-          </FormField>
+        </Card>
+        <Card>
           <RequestOptionsField form={form} />
-        </div>
-      </Card>
+        </Card>
+      </div>
     </PageForm>
   );
 }

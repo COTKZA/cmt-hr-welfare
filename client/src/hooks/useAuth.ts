@@ -22,6 +22,7 @@ export function useCan() {
 export function useSignIn() {
   return useMutation({
     mutationFn: authService.signIn,
+    meta: { success: false },
     onSuccess: (user) => queryClient.setQueryData(meKey, user),
   });
 }
@@ -29,6 +30,7 @@ export function useSignIn() {
 export function useSignOut() {
   return useMutation({
     mutationFn: authService.signOut,
+    meta: { success: false },
     onSuccess: signOutLocally,
   });
 }
@@ -42,5 +44,8 @@ export function signOutLocally() {
 }
 
 export function useChangePassword() {
-  return useMutation({ mutationFn: authService.changePassword });
+  return useMutation({
+    mutationFn: authService.changePassword,
+    meta: { success: "เปลี่ยนรหัสผ่านแล้ว" },
+  });
 }

@@ -15,7 +15,7 @@ export default function SearchInput({ label, value, onChange }: Props) {
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   return (
-    <label className="relative block w-full sm:w-72">
+    <label className="relative block min-w-0 grow-99 basis-40">
       <span className="sr-only">{label}</span>
       <Search
         size={18}

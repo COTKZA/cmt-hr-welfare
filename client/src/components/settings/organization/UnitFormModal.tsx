@@ -24,7 +24,7 @@ interface Props extends UnitFormProps {
   codeHint?: string;
 }
 
-/** ฟอร์มที่ CompanyFormModal, DepartmentFormModal และ PositionFormModal ใช้ร่วมกัน */
+/** ฟอร์มที่ CompanyFormModal และ DepartmentFormModal ใช้ร่วมกัน */
 export default function UnitFormModal({
   unit,
   kind,

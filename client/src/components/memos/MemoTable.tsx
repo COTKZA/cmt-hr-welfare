@@ -1,7 +1,7 @@
 import { Trash2 } from "lucide-react";
-import { Link } from "react-router";
 import DataTable from "@/components/common/DataTable";
 import IconButton from "@/components/common/IconButton";
+import RowLink from "@/components/common/RowLink";
 import StatusBadge from "@/components/common/StatusBadge";
 import { formatDate } from "@/utils/date";
 import { memoStatus, urgencyLabels } from "@/utils/status";
@@ -22,15 +22,16 @@ export default function MemoTable({ memos, onDelete }: Props) {
         {
           header: "เลขที่",
           cell: (memo) => (
-            <Link
-              to={`/memos/${memo.id}`}
-              className="inline-flex min-h-11 items-center font-medium whitespace-nowrap text-navy underline-offset-4 hover:underline"
-            >
-              {memo.memoNo}
-            </Link>
+            <span className="whitespace-nowrap">{memo.memoNo}</span>
           ),
         },
-        { header: "เรื่อง", cell: (memo) => memo.subject },
+        {
+          header: "เรื่อง",
+          role: "title",
+          cell: (memo) => (
+            <RowLink to={`/memos/${memo.id}`}>{memo.subject}</RowLink>
+          ),
+        },
         { header: "หน่วยงาน", cell: (memo) => memo.department.nameTh },
         {
           header: "ความเร่งด่วน",
@@ -45,6 +46,7 @@ export default function MemoTable({ memos, onDelete }: Props) {
           ? [
               {
                 header: "จัดการ",
+                role: "actions" as const,
                 align: "right" as const,
                 cell: (memo: MemoListItem) =>
                   memo.status !== "APPROVED" && (

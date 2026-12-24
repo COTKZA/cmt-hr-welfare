@@ -1,6 +1,7 @@
 import { useParams, useSearchParams } from "react-router";
 import BackLink from "@/components/common/BackLink";
 import EmptyState from "@/components/common/EmptyState";
+import PageHeader from "@/components/common/PageHeader";
 import QueryBoundary from "@/components/common/QueryBoundary";
 import MemoFormFields from "@/components/memos/MemoFormFields";
 import { useMemoDetail } from "@/hooks/useMemos";
@@ -21,6 +22,7 @@ const EditMemo = ({ id }: { id: number }) => {
   return (
     <>
       <BackLink to={`/memos/${id}`} label="กลับไปที่ Memo" />
+      <PageHeader />
       <QueryBoundary query={memo} fresh>
         {(data) =>
           data.status === "APPROVED" ? (
@@ -39,6 +41,7 @@ const SickVisitReport = ({ sickVisitId }: { sickVisitId: number }) => {
   return (
     <>
       <BackLink to="/sick-visits" label="รายการเยี่ยมไข้" />
+      <PageHeader title="สร้าง Memo รายงานการเยี่ยมไข้" />
       <QueryBoundary query={visit}>
         {(data) => (
           <MemoFormFields sickVisitId={sickVisitId} initial={reportOf(data)} />
@@ -57,6 +60,7 @@ const MemoForm = () => {
   return (
     <>
       <BackLink to="/memos" label="รายการ Memo" />
+      <PageHeader />
       <MemoFormFields />
     </>
   );

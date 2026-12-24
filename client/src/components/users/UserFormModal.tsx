@@ -1,6 +1,7 @@
 import { useForm } from "react-hook-form";
 import FormField from "@/components/common/FormField";
 import FormModal from "@/components/common/FormModal";
+import PasswordInput from "@/components/common/PasswordInput";
 import Select from "@/components/common/Select";
 import { useSaveUser } from "@/hooks/useUsers";
 import { passwordRule, required } from "@/utils/form";
@@ -84,10 +85,8 @@ export default function UserFormModal({ user, onClose }: Props) {
           hint="อย่างน้อย 8 ตัวอักษร ผู้ใช้เปลี่ยนเองได้หลัง login"
           required
         >
-          <input
-            type="password"
+          <PasswordInput
             autoComplete="new-password"
-            className="control"
             {...register("password", passwordRule)}
           />
         </FormField>

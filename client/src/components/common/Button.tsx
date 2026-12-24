@@ -1,12 +1,18 @@
 import type { ComponentProps } from "react";
-import { buttonClass, type ButtonVariant } from "@/utils/button-class";
+import {
+  buttonClass,
+  type ButtonSize,
+  type ButtonVariant,
+} from "@/utils/button-class";
 
 interface Props extends ComponentProps<"button"> {
   variant?: ButtonVariant;
+  size?: ButtonSize;
 }
 
 export default function Button({
   variant,
+  size,
   className = "",
   type = "button",
   ...props
@@ -14,7 +20,7 @@ export default function Button({
   return (
     <button
       type={type}
-      className={`${buttonClass(variant)} ${className}`}
+      className={`${buttonClass(variant, size)} ${className}`}
       {...props}
     />
   );

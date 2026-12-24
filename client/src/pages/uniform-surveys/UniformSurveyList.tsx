@@ -1,7 +1,8 @@
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import Button from "@/components/common/Button";
 import EmptyState from "@/components/common/EmptyState";
-import FilterBar from "@/components/common/FilterBar";
+import PageHeader from "@/components/common/PageHeader";
 import QueryBoundary from "@/components/common/QueryBoundary";
 import SurveyFormModal from "@/components/uniform-surveys/SurveyFormModal";
 import SurveyTable from "@/components/uniform-surveys/SurveyTable";
@@ -16,15 +17,16 @@ const UniformSurveyList = () => {
 
   return (
     <>
-      <FilterBar
+      <PageHeader
+        description="ปีละ 1 รอบ กดที่ปีเพื่อบันทึกคำตอบและการรับเสื้อ"
         actions={
           canManage && (
-            <Button onClick={() => setEditing("new")}>สร้างรอบสำรวจ</Button>
+            <Button onClick={() => setEditing("new")}>
+              <Plus size={18} aria-hidden /> สร้างรอบสำรวจ
+            </Button>
           )
         }
-      >
-        <p className="text-muted">ปีละ 1 รอบ กดที่ปีเพื่อบันทึกคำตอบและการรับเสื้อ</p>
-      </FilterBar>
+      />
       <QueryBoundary query={surveys}>
         {(data) =>
           data.length === 0 ? (

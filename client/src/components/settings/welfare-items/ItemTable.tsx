@@ -1,6 +1,7 @@
 import { Pencil, Tags } from "lucide-react";
 import DataTable, { type Column } from "@/components/common/DataTable";
 import IconButton from "@/components/common/IconButton";
+import RowAction from "@/components/common/RowAction";
 import StatusBadge from "@/components/common/StatusBadge";
 import { formatMoney } from "@/utils/money";
 import { activeStatus } from "@/utils/status";
@@ -40,7 +41,7 @@ function describeUse(item: WelfareItem) {
 export default function ItemTable({ items, onEdit, onEditPrices }: Props) {
   const columns: Column<WelfareItem>[] = [
     { header: "รหัส", cell: (item) => item.code },
-    { header: "ชื่อ", cell: (item) => item.nameTh },
+    { header: "ชื่อ", role: "title", cell: (item) => item.nameTh },
     { header: "ใช้ใน", cell: describeUse },
     { header: "ราคา (บาท)", align: "right", cell: describePrices },
     {
@@ -51,12 +52,14 @@ export default function ItemTable({ items, onEdit, onEditPrices }: Props) {
   if (onEdit && onEditPrices) {
     columns.push({
       header: "จัดการ",
+      role: "actions",
       align: "right",
       cell: (item) => (
-        <span className="inline-flex">
-          <IconButton
+        <>
+          <RowAction
             icon={Tags}
-            label={`กำหนดราคา ${item.nameTh}`}
+            text="กำหนดราคา"
+            target={item.nameTh}
             onClick={() => onEditPrices(item)}
           />
           <IconButton
@@ -64,7 +67,7 @@ export default function ItemTable({ items, onEdit, onEditPrices }: Props) {
             label={`แก้ไข ${item.nameTh}`}
             onClick={() => onEdit(item)}
           />
-        </span>
+        </>
       ),
     });
   }

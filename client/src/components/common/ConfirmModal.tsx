@@ -1,3 +1,4 @@
+import { TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import Button from "./Button";
 import ErrorMessage from "./ErrorMessage";
@@ -41,9 +42,16 @@ export default function ConfirmModal({
         </>
       )}
     >
-      <div className="space-y-4">
-        {children}
-        <ErrorMessage error={error} />
+      <div className="flex gap-4">
+        {tone === "danger" && (
+          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-danger-tint text-danger">
+            <TriangleAlert size={20} aria-hidden />
+          </span>
+        )}
+        <div className="flex-1 space-y-4 self-center">
+          {children}
+          <ErrorMessage error={error} />
+        </div>
       </div>
     </Modal>
   );

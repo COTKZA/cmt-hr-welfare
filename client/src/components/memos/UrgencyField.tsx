@@ -14,22 +14,14 @@ export default function UrgencyField({
   // อ่านผ่าน hook เพราะ form เป็น object เดิมเสมอ component นี้จึงไม่ render ใหม่เมื่อเกิด error
   const { errors } = useFormState({ control });
   return (
-    <fieldset>
-      <legend className="mb-1 font-medium">
+    <fieldset className="space-y-4">
+      <legend className="mb-3 font-semibold">
         ความสำคัญเร่งด่วน <span className="text-danger">*</span>
       </legend>
-      <div className="flex flex-wrap gap-x-6">
+      <div className="grid gap-2 sm:grid-cols-3 xl:grid-cols-1 2xl:grid-cols-2">
         {Object.entries(urgencyLabels).map(([value, label]) => (
-          <label
-            key={value}
-            className="inline-flex min-h-11 cursor-pointer items-center gap-2"
-          >
-            <input
-              type="radio"
-              value={value}
-              className="size-5 accent-navy"
-              {...form.register("urgency")}
-            />
+          <label key={value} className="choice">
+            <input type="radio" value={value} {...form.register("urgency")} />
             {label}
           </label>
         ))}

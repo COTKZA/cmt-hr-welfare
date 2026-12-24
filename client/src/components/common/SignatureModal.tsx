@@ -93,7 +93,7 @@ export default function SignatureModal({
         </>
       )}
     >
-      <div className="space-y-4">
+      <div className="space-y-4 short:space-y-2">
         <p>{description}</p>
         {needsName && (
           <FormField label="ชื่อผู้รับ" required>
@@ -110,8 +110,13 @@ export default function SignatureModal({
             <span className="font-medium">
               ลายเซ็น <span className="text-danger">*</span>
             </span>
-            <Button variant="secondary" onClick={clear} disabled={!signed}>
-              <Eraser size={18} aria-hidden /> ล้าง
+            <Button
+              variant="ghost"
+              size="small"
+              onClick={clear}
+              disabled={!signed}
+            >
+              <Eraser size={16} aria-hidden /> ล้างลายเซ็น
             </Button>
           </div>
           <canvas
@@ -123,9 +128,10 @@ export default function SignatureModal({
             onPointerMove={move}
             onPointerUp={() => (drawing.current = false)}
             onPointerCancel={() => (drawing.current = false)}
-            className="w-full touch-none rounded-control border border-dashed border-muted bg-white"
+            // กว้างไม่เกินที่จะเห็นทั้งกรอบโดยไม่ต้องเลื่อน เพราะลากในกรอบคือการเขียน ไม่ใช่การเลื่อนจอ
+            className="w-[min(100%,calc((100dvh-15rem)*8/3))] cursor-crosshair touch-none rounded-control border-2 border-dashed border-linen-dark bg-white"
           />
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1 text-sm text-muted short:hidden">
             ใช้นิ้ว ปากกา หรือเมาส์เขียนในกรอบ
           </p>
         </div>

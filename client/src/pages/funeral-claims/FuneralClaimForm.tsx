@@ -1,6 +1,7 @@
 import { useParams } from "react-router";
 import BackLink from "@/components/common/BackLink";
 import EmptyState from "@/components/common/EmptyState";
+import PageHeader from "@/components/common/PageHeader";
 import QueryBoundary from "@/components/common/QueryBoundary";
 import FuneralClaimFormFields from "@/components/funeral-claims/FuneralClaimFormFields";
 import { useFuneralClaim } from "@/hooks/useFuneralClaims";
@@ -10,6 +11,7 @@ const EditFuneralClaim = ({ id }: { id: number }) => {
   return (
     <>
       <BackLink to={`/funeral-claims/${id}`} label="กลับไปที่รายการ" />
+      <PageHeader />
       <QueryBoundary query={claim} fresh>
         {(data) =>
           data.status === "SETTLED" ? (
@@ -29,6 +31,7 @@ const FuneralClaimForm = () => {
   return (
     <>
       <BackLink to="/funeral-claims" label="ทะเบียนฌาปนกิจ" />
+      <PageHeader />
       <FuneralClaimFormFields />
     </>
   );

@@ -49,18 +49,25 @@ export function useSaveFuneralClaim(id?: number) {
 }
 
 export function useDeleteFuneralClaim() {
-  return useMutation({ mutationFn: funeralClaimsService.remove });
+  return useMutation({
+    mutationFn: funeralClaimsService.remove,
+    meta: { success: "ลบเรียบร้อยแล้ว" },
+  });
 }
 
 export function useSettleFuneralClaim(id: number) {
   return useMutation({
     mutationFn: (benefitAmount: number) =>
       funeralClaimsService.settle(id, benefitAmount),
+    meta: { success: "สรุปเงินสวัสดิการแล้ว" },
   });
 }
 
 export function useUnsettleFuneralClaim(id: number) {
-  return useMutation({ mutationFn: () => funeralClaimsService.unsettle(id) });
+  return useMutation({
+    mutationFn: () => funeralClaimsService.unsettle(id),
+    meta: { success: "ยกเลิกการสรุปเงินแล้ว" },
+  });
 }
 
 export function useRelationships() {

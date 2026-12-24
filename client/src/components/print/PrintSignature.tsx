@@ -7,11 +7,12 @@ interface Props {
 
 /** ลายเซ็นในช่องตาราง ว่างไว้ให้เซ็นด้วยมือถ้ายังไม่ได้ลงชื่อในระบบ */
 export default function PrintSignature({ name, signer }: Props) {
+  if (!name) return null;
   return (
-    <span className="flex h-[8mm] items-center justify-center">
-      {name && (
-        <SignatureImage name={name} signer={signer} className="h-[8mm]" />
-      )}
-    </span>
+    <SignatureImage
+      name={name}
+      signer={signer}
+      className="mx-auto block h-[6.5mm] max-w-full"
+    />
   );
 }

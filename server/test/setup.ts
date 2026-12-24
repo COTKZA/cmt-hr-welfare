@@ -28,17 +28,26 @@ async function createTestDatabase(): Promise<string> {
     allowPublicKeyRetrieval: true,
   });
   const file = join(import.meta.dirname, '../../sql/hr_welfare_db.sql');
-  const sql = readFileSync(file, 'utf8')
-    .replace(
-      'DATABASE IF NOT EXISTS hr_welfare_db_new',
-      `DATABASE ${TEST_DATABASE}`,
-    )
-    .replace('USE hr_welfare_db_new;', `USE ${TEST_DATABASE};`);
-  if (!sql.includes(`USE ${TEST_DATABASE};`)) {
-    throw new Error('The SQL file no longer selects hr_welfare_db_new');
+  const sql = readFileSync(file, 'utf8');
+  // ไฟล์ export ต้องไม่เลือกฐานข้อมูลเอง ไม่อย่างนั้น test จะไปแก้ฐานข้อมูลจริง
+  if (/^\s*(USE|(CREATE|DROP) (DATABASE|SCHEMA))\b/im.test(sql)) {
+    throw new Error('The SQL file selects its own database');
   }
   await connection.query(`DROP DATABASE IF EXISTS ${TEST_DATABASE}`);
+  await connection.query(`CREATE DATABASE ${TEST_DATABASE}`);
+  await connection.query(`USE ${TEST_DATABASE}`);
   await connection.query(sql);
+  // เหลือเฉพาะข้อมูลตั้งต้น test สร้างพนักงาน หน่วยงาน และผู้ใช้เอง
+  for (const table of [
+    'sessions',
+    'users',
+    'employees',
+    'funeral_benefit_rates',
+    'departments',
+    'positions',
+  ]) {
+    await connection.query(`DELETE FROM ${table}`);
+  }
   await connection.end();
   url.pathname = `/${TEST_DATABASE}`;
   return url.toString();

@@ -11,8 +11,10 @@ import { Can } from '@nestjs/authorization';
 import {
   CreateCompanyDto,
   CreateDepartmentDto,
+  CreatePositionDto,
   UpdateCompanyDto,
   UpdateDepartmentDto,
+  UpdatePositionDto,
 } from './dto/organization.dto.js';
 import { OrganizationPolicy } from './organization.policy.js';
 import { OrganizationService } from './organization.service.js';
@@ -74,21 +76,21 @@ export class PositionsController {
   @Get()
   @Can.Anyone()
   list() {
-    return this.organization.list('positions');
+    return this.organization.listPositions();
   }
 
   @Post()
   @Can(OrganizationPolicy, 'manage')
-  create(@Body() dto: CreateDepartmentDto) {
-    return this.organization.create('positions', dto);
+  create(@Body() dto: CreatePositionDto) {
+    return this.organization.createPosition(dto);
   }
 
   @Patch(':id')
   @Can(OrganizationPolicy, 'manage')
   update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateDepartmentDto,
+    @Body() dto: UpdatePositionDto,
   ) {
-    return this.organization.update('positions', id, dto);
+    return this.organization.updatePosition(id, dto);
   }
 }

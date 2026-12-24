@@ -5,8 +5,9 @@ import PageForm from "@/components/common/PageForm";
 import { useSaveFuneralClaim } from "@/hooks/useFuneralClaims";
 import type { FuneralClaim } from "@/types/funeral-claims";
 import { type ClaimFormValues, toClaimInput, toFormValues } from "./claim-form";
+import BenefitPreview from "./BenefitPreview";
+import ClaimDateFields from "./ClaimDateFields";
 import DeceasedFields from "./DeceasedFields";
-import ServicePeriodFields from "./ServicePeriodFields";
 
 export default function FuneralClaimFormFields({
   claim,
@@ -21,6 +22,7 @@ export default function FuneralClaimFormFields({
   }
   return (
     <PageForm
+      twoColumns
       dirty={form.formState.isDirty}
       pending={save.isPending}
       error={save.error}
@@ -28,12 +30,23 @@ export default function FuneralClaimFormFields({
         save.mutate(toClaimInput(values)),
       )}
     >
-      <Card title="การแจ้งและผู้เสียชีวิต">
-        <DeceasedFields form={form} />
+      <Card>
+        <div className="space-y-6">
+          <section className="space-y-4">
+            <h3>ผู้เสียชีวิต</h3>
+            <DeceasedFields form={form} />
+          </section>
+          <section className="space-y-4 border-t border-linen pt-6">
+            <h3>วันที่</h3>
+            <ClaimDateFields form={form} />
+          </section>
+        </div>
       </Card>
-      <Card title="การคำนวณเงินสวัสดิการ">
-        <ServicePeriodFields form={form} />
-      </Card>
+      <div className="xl:sticky xl:top-8">
+        <Card title="ยอดเงินที่ระบบคำนวณ">
+          <BenefitPreview form={form} />
+        </Card>
+      </div>
     </PageForm>
   );
 }

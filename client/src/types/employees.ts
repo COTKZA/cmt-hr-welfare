@@ -1,16 +1,23 @@
 import type { NamedRef } from "./common";
 
+/** ประจำ / ชั่วคราว */
+export type EmployeeType = "PERMANENT" | "TEMPORARY";
+
 export interface Employee {
   id: number;
   employeeCode: string;
-  titleTh: string | null;
+  titlePrefix: string | null;
   firstName: string;
   lastName: string;
   name: string;
   company: NamedRef & { code: string };
   department: NamedRef;
   position: NamedRef | null;
-  hireDate: string;
+  /** เลขน้อย = ตำแหน่งสูง */
+  level: number | null;
+  employeeType: EmployeeType;
+  /** ว่างได้เฉพาะพนักงานชั่วคราว */
+  hireDate: string | null;
   endDate: string | null;
   isActive: boolean;
 }
@@ -18,12 +25,14 @@ export interface Employee {
 export interface EmployeeInput {
   companyId: number;
   employeeCode: string;
-  titleTh: string | null;
+  titlePrefix: string | null;
   firstName: string;
   lastName: string;
   departmentId: number;
   positionId: number | null;
-  hireDate: string;
+  level: number | null;
+  employeeType: EmployeeType;
+  hireDate: string | null;
 }
 
 export interface WelfareHistoryEntry {

@@ -1,58 +1,86 @@
+import { ChevronRight } from "lucide-react";
+import { Link } from "react-router";
 import { formatMoney, formatNumber } from "@/utils/money";
 import type { DashboardData } from "@/types/dashboard";
 
+interface SummaryRow {
+  to: string;
+  label: string;
+  value: number;
+  unit: string;
+  detail?: string;
+}
+
+/** ตัวเลขของปี กดแล้วไปหน้าของงานนั้น */
 export default function SummaryCards({
   summary,
 }: {
   summary: DashboardData["summary"];
 }) {
-  const cards = [
+  const { yearBe, latestSurvey } = summary;
+  const rows: SummaryRow[] = [
     {
+      to: "/employees",
       label: "พนักงานที่ทำงานอยู่",
-      value: `${formatNumber(summary.activeEmployees)} คน`,
+      value: summary.activeEmployees,
+      unit: "คน",
     },
     {
+      to: `/funeral-claims?yearBe=${yearBe}`,
       label: "ฌาปนกิจ",
-      value: `${formatNumber(summary.funeralCount)} รายการ`,
+      value: summary.funeralCount,
+      unit: "รายการ",
       detail: `สรุปแล้ว ${formatMoney(summary.funeralAmount)} บาท`,
     },
     {
+      to: "/sick-visits",
       label: "เยี่ยมไข้",
-      value: `${formatNumber(summary.sickVisitCount)} ครั้ง`,
+      value: summary.sickVisitCount,
+      unit: "ครั้ง",
       detail: `ค่าใช้จ่าย ${formatMoney(summary.sickVisitAmount)} บาท`,
     },
     {
+      to: "/new-hire-issues",
       label: "เบิกของพนักงานใหม่",
-      value: `${formatNumber(summary.newHireCount)} คน`,
+      value: summary.newHireCount,
+      unit: "คน",
     },
   ];
-  if (summary.latestSurvey) {
-    cards.push({
-      label: `ตอบแบบสำรวจเสื้อฟอร์ม ปี ${summary.latestSurvey.yearBe}`,
-      value: `${formatNumber(summary.latestSurvey.respondedCount)} คน`,
+  if (latestSurvey) {
+    rows.push({
+      to: `/uniform-surveys/${latestSurvey.id}`,
+      label: `ตอบสำรวจเสื้อฟอร์ม ปี ${latestSurvey.yearBe}`,
+      value: latestSurvey.respondedCount,
+      unit: "คน",
     });
   }
 
   return (
-    <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {cards.map((card) => (
-        <div
-          key={card.label}
-          className="rounded-card border border-linen bg-surface px-6 py-4"
-        >
-          <dt className="text-muted">{card.label}</dt>
-          <dd>
-            <span className="block text-[22px] font-semibold tabular-nums">
-              {card.value}
-            </span>
-            {card.detail && (
-              <span className="block text-sm text-muted tabular-nums">
-                {card.detail}
+    <ul className="divide-y divide-linen overflow-hidden rounded-card border border-linen bg-surface">
+      {rows.map((row) => (
+        <li key={row.to}>
+          <Link
+            to={row.to}
+            className="flex items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-wool focus-visible:-outline-offset-2"
+          >
+            <span className="flex-1">
+              <span className="block text-muted">{row.label}</span>
+              <span className="block text-navy">
+                <span className="text-2xl font-semibold">
+                  {formatNumber(row.value)}
+                </span>{" "}
+                {row.unit}
               </span>
-            )}
-          </dd>
-        </div>
+              {row.detail && (
+                <span className="block text-sm text-muted tabular-nums">
+                  {row.detail}
+                </span>
+              )}
+            </span>
+            <ChevronRight size={18} aria-hidden className="text-muted" />
+          </Link>
+        </li>
       ))}
-    </dl>
+    </ul>
   );
 }

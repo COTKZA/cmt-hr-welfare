@@ -1,10 +1,10 @@
-import { Printer } from "lucide-react";
+import { Plus, Printer } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import Button from "@/components/common/Button";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import EmptyState from "@/components/common/EmptyState";
-import FilterBar from "@/components/common/FilterBar";
+import PageHeader from "@/components/common/PageHeader";
 import Pagination from "@/components/common/Pagination";
 import QueryBoundary from "@/components/common/QueryBoundary";
 import ApproveSickVisitModal from "@/components/sick-visits/ApproveSickVisitModal";
@@ -23,38 +23,35 @@ import { buttonClass } from "@/utils/button-class";
 import { today } from "@/utils/date";
 import type { SickVisit } from "@/types/sick-visits";
 
-type OpenModal =
-  | { type: "create" }
-  | { type: Exclude<SickVisitAction, "view"> | "link"; visit: SickVisit };
+interface OpenModal {
+  type: Exclude<SickVisitAction, "view"> | "link";
+  visit: SickVisit;
+}
 
 const SickVisitList = () => {
-  const { values, page, setFilter, setPage } = useUrlFilters([
-    "q",
-    "from",
-    "to",
-    "departmentId",
-    "status",
-    "view",
-  ]);
-  // view = รายการที่เปิดดูอยู่ อยู่ใน URL เพื่อให้หน้าอื่นลิงก์มาได้
-  const { view, ...filters } = values;
-  const visits = useSickVisits({ ...filters, page });
+  const { values, page, filtered, setFilter, setPage, clearFilters } =
+    useUrlFilters(["q", "from", "to", "departmentId", "status"]);
+  // popup ที่หน้าอื่นลิงก์มาเปิดได้: view = ดูรายการ, new = เพิ่มรายการ
+  const { values: popup, setFilter: setPopup } = useUrlFilters(["view", "new"]);
+  const visits = useSickVisits({ ...values, page });
   const remove = useDeleteSickVisit();
   const canManage = useCan()("manageWelfare");
   const [modal, setModal] = useState<OpenModal | null>(null);
-  const setView = (id: string) => setFilter("view", id, { keepPage: true });
+  const setView = (id: string) => setPopup("view", id, { keepPage: true });
+  const setAdding = (open: boolean) =>
+    setPopup("new", open ? "1" : "", { keepPage: true });
   const close = () => {
     setModal(null);
     remove.reset();
   };
 
   // พิมพ์ตามช่วงวันที่ที่กรองอยู่ ถ้าไม่ได้กรองใช้ตั้งแต่ต้นเดือนถึงวันนี้
-  const printFrom = filters.from || `${today().slice(0, 7)}-01`;
-  const printTo = filters.to || today();
+  const printFrom = values.from || `${today().slice(0, 7)}-01`;
+  const printTo = values.to || today();
 
   return (
     <>
-      <FilterBar
+      <PageHeader
         actions={
           <>
             <Link
@@ -65,15 +62,19 @@ const SickVisitList = () => {
               <Printer size={18} aria-hidden /> พิมพ์
             </Link>
             {canManage && (
-              <Button onClick={() => setModal({ type: "create" })}>
-                เพิ่มรายการเยี่ยมไข้
+              <Button onClick={() => setAdding(true)}>
+                <Plus size={18} aria-hidden /> เพิ่มรายการเยี่ยมไข้
               </Button>
             )}
           </>
         }
-      >
-        <SickVisitFilters values={values} onChange={setFilter} />
-      </FilterBar>
+      />
+      <SickVisitFilters
+        values={values}
+        onChange={setFilter}
+        filtered={filtered}
+        onClear={clearFilters}
+      />
       <QueryBoundary query={visits}>
         {(data) =>
           data.total === 0 ? (
@@ -94,16 +95,18 @@ const SickVisitList = () => {
           )
         }
       </QueryBoundary>
-      {view && !modal && (
+      {popup.view && !modal && (
         <SickVisitDetailModal
-          visitId={Number(view)}
+          visitId={Number(popup.view)}
           onLinkMemo={
             canManage ? (visit) => setModal({ type: "link", visit }) : undefined
           }
           onClose={() => setView("")}
         />
       )}
-      {modal?.type === "create" && <SickVisitFormModal onClose={close} />}
+      {canManage && popup.new && (
+        <SickVisitFormModal onClose={() => setAdding(false)} />
+      )}
       {modal?.type === "edit" && (
         <SickVisitFormModal visit={modal.visit} onClose={close} />
       )}

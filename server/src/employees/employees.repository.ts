@@ -25,6 +25,8 @@ export class EmployeesRepository {
     const where: Prisma.employeesWhereInput = {
       company_id: query.companyId,
       department_id: query.departmentId,
+      position_id: query.positionId,
+      employee_type: query.employeeType,
       ...(query.q && matchEmployee(query.q)),
       ...(query.status === 'ACTIVE' && {
         OR: [{ end_date: null }, { end_date: { gt: now } }],

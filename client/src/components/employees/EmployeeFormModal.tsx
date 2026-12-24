@@ -1,21 +1,29 @@
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import DateInput from "@/components/common/DateInput";
 import FormField from "@/components/common/FormField";
 import FormModal from "@/components/common/FormModal";
 import Select from "@/components/common/Select";
 import { useSaveEmployee } from "@/hooks/useEmployees";
 import { useUnitOptions } from "@/hooks/useOrganization";
-import { emptyToNull, required } from "@/utils/form";
-import type { Employee } from "@/types/employees";
+import {
+  emptyToNull,
+  levelRule,
+  required,
+  toNumberOrNull,
+} from "@/utils/form";
+import { employeeTypeOptions } from "@/utils/status";
+import type { Employee, EmployeeType } from "@/types/employees";
 
 interface FormValues {
   companyId: string;
   employeeCode: string;
-  titleTh: string;
+  titlePrefix: string;
   firstName: string;
   lastName: string;
   departmentId: string;
   positionId: string;
+  level: string;
+  employeeType: EmployeeType;
   hireDate: string;
 }
 
@@ -38,26 +46,32 @@ export default function EmployeeFormModal({ employee, onClose }: Props) {
     defaultValues: {
       companyId: employee?.company.id.toString() ?? "",
       employeeCode: employee?.employeeCode ?? "",
-      titleTh: employee?.titleTh ?? "",
+      titlePrefix: employee?.titlePrefix ?? "",
       firstName: employee?.firstName ?? "",
       lastName: employee?.lastName ?? "",
       departmentId: employee?.department.id.toString() ?? "",
       positionId: employee?.position?.id.toString() ?? "",
+      level: employee?.level?.toString() ?? "",
+      employeeType: employee?.employeeType ?? "PERMANENT",
       hireDate: employee?.hireDate ?? "",
     },
   });
+
+  const temporary = useWatch({ control, name: "employeeType" }) === "TEMPORARY";
 
   const submit = handleSubmit((values) =>
     save.mutate(
       {
         companyId: Number(values.companyId),
         employeeCode: values.employeeCode,
-        titleTh: emptyToNull(values.titleTh),
+        titlePrefix: emptyToNull(values.titlePrefix),
         firstName: values.firstName,
         lastName: values.lastName,
         departmentId: Number(values.departmentId),
-        positionId: values.positionId ? Number(values.positionId) : null,
-        hireDate: values.hireDate,
+        positionId: toNumberOrNull(values.positionId),
+        level: toNumberOrNull(values.level),
+        employeeType: values.employeeType,
+        hireDate: emptyToNull(values.hireDate),
       },
       { onSuccess: onClose },
     ),
@@ -99,7 +113,7 @@ export default function EmployeeFormModal({ employee, onClose }: Props) {
             className="control"
             maxLength={30}
             list="employee-titles"
-            {...register("titleTh")}
+            {...register("titlePrefix")}
           />
           <datalist id="employee-titles">
             <option value="นาย" />
@@ -138,15 +152,44 @@ export default function EmployeeFormModal({ employee, onClose }: Props) {
             {...register("positionId")}
           />
         </FormField>
+        <FormField
+          label="ระดับ"
+          error={errors.level?.message}
+          hint="เลขน้อย = ตำแหน่งสูง ใช้คำนวณเงินฌาปนกิจ"
+        >
+          <input
+            type="number"
+            min={1}
+            max={99}
+            className="control"
+            {...register("level", levelRule)}
+          />
+        </FormField>
+        <FormField label="ประเภทพนักงาน" required>
+          <Select
+            options={employeeTypeOptions}
+            {...register("employeeType", { deps: "hireDate" })}
+          />
+        </FormField>
         <Controller
           control={control}
           name="hireDate"
-          rules={required("วันเริ่มงาน")}
+          rules={{
+            validate: (value, values) =>
+              values.employeeType === "TEMPORARY" ||
+              value !== "" ||
+              "กรุณากรอกวันเริ่มงาน",
+          }}
           render={({ field, fieldState }) => (
             <FormField
               label="วันเริ่มงาน"
               error={fieldState.error?.message}
-              required
+              hint={
+                temporary
+                  ? "เว้นว่างได้ แต่จะยังใช้สวัสดิการที่นับอายุงานไม่ได้"
+                  : undefined
+              }
+              required={!temporary}
             >
               <DateInput {...field} />
             </FormField>

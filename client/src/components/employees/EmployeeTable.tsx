@@ -1,7 +1,10 @@
-import { Link } from "react-router";
+import { Eye } from "lucide-react";
 import DataTable from "@/components/common/DataTable";
+import IconButton from "@/components/common/IconButton";
+import RowLink from "@/components/common/RowLink";
 import StatusBadge from "@/components/common/StatusBadge";
 import { formatDate } from "@/utils/date";
+import { employeeTypeLabels, employmentStatus } from "@/utils/status";
 import type { Employee } from "@/types/employees";
 
 export default function EmployeeTable({
@@ -18,13 +21,9 @@ export default function EmployeeTable({
         { header: "รหัส", cell: (employee) => employee.employeeCode },
         {
           header: "ชื่อ-สกุล",
+          role: "title",
           cell: (employee) => (
-            <Link
-              to={`/employees/${employee.id}`}
-              className="inline-flex min-h-11 items-center font-medium text-navy underline-offset-4 hover:underline"
-            >
-              {employee.name}
-            </Link>
+            <RowLink to={`/employees/${employee.id}`}>{employee.name}</RowLink>
           ),
         },
         { header: "บริษัท", cell: (employee) => employee.company.code },
@@ -34,18 +33,28 @@ export default function EmployeeTable({
           cell: (employee) => employee.position?.nameTh ?? "-",
         },
         {
+          header: "ประเภท",
+          cell: (employee) => employeeTypeLabels[employee.employeeType],
+        },
+        {
           header: "วันเริ่มงาน",
           cell: (employee) => formatDate(employee.hireDate),
         },
         {
           header: "สถานะ",
           cell: (employee) => (
-            <StatusBadge
-              status={
-                employee.isActive
-                  ? { label: "ทำงานอยู่", tone: "success" }
-                  : { label: "พ้นสภาพ", tone: "neutral" }
-              }
+            <StatusBadge status={employmentStatus(employee.isActive)} />
+          ),
+        },
+        {
+          header: "จัดการ",
+          role: "actions",
+          align: "right",
+          cell: (employee) => (
+            <IconButton
+              icon={Eye}
+              label={`ดูรายละเอียด ${employee.name}`}
+              to={`/employees/${employee.id}`}
             />
           ),
         },

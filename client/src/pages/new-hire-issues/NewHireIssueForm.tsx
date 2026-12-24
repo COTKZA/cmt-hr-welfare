@@ -1,6 +1,7 @@
 import { useParams } from "react-router";
 import BackLink from "@/components/common/BackLink";
 import EmptyState from "@/components/common/EmptyState";
+import PageHeader from "@/components/common/PageHeader";
 import QueryBoundary from "@/components/common/QueryBoundary";
 import NewHireIssueFormFields from "@/components/new-hire-issues/NewHireIssueFormFields";
 import { useNewHireIssue } from "@/hooks/useNewHireIssues";
@@ -31,6 +32,7 @@ const NewHireIssueForm = () => {
         to={id ? `/new-hire-issues/${id}` : "/new-hire-issues"}
         label={id ? "กลับไปที่รายการ" : "รายการเบิก"}
       />
+      <PageHeader />
       <QueryBoundary query={items}>
         {(data) => {
           const usable = data.filter((item) => item.usedInNewHire);
