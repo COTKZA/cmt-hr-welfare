@@ -7,6 +7,7 @@ import { EmployeesModule } from './employees/employees.module.js';
 import { FilesModule } from './files/files.module.js';
 import { FormRevisionsModule } from './form-revisions/form-revisions.module.js';
 import { FuneralClaimsModule } from './funeral-claims/funeral-claims.module.js';
+import { HealthModule } from './health/health.module.js';
 import { MemosModule } from './memos/memos.module.js';
 import { NewHireIssuesModule } from './new-hire-issues/new-hire-issues.module.js';
 import { ObserveModule } from './observe.js';
@@ -41,6 +42,7 @@ import { WelfareItemsModule } from './welfare-items/welfare-items.module.js';
     NewHireIssuesModule,
     UniformSurveysModule,
     DashboardModule,
+    HealthModule,
   ],
 })
 export class AppModule {}

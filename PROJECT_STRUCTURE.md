@@ -1,7 +1,7 @@
 # โครงสร้างโปรเจกต์: ระบบสวัสดิการพนักงาน (cmt-hr-welfare)
 
 > สถานะ: **สร้างครบตามแผนแล้ว** (22 ธ.ค. 2569) และปรับหน้าตาใหม่ทุกหน้าแล้ว (23 ธ.ค. 2569) เอกสารนี้ตรงกับโค้ดปัจจุบัน ถ้าแก้โครงสร้างให้แก้ที่นี่ด้วย
-> อ้างอิงจาก: `sql/hr_welfare_db.sql` (21 ตาราง 6 view), `Design.md`, โค้ดปัจจุบันใน `client/` และ `server/`, skill ใน `server/.claude/skills`, `docs_hr/CMT_HR_Welfare_Analysis.md`
+> อ้างอิงจาก: `sql/hr_welfare_db.sql` (21 ตาราง 6 view), `Design.md`, โค้ดปัจจุบันใน `client/` และ `server/`, skill ใน `server/.claude/skills`, `docs/CMT_HR_Welfare_Analysis.md`
 
 ## 1. ภาพรวม
 
@@ -9,7 +9,8 @@
 |---|---|---|
 | `client/` | React 19, Vite, React Router 8, TanStack Query, React Hook Form, Tailwind 4, axios | หน้าจอทั้งหมด |
 | `server/` | NestJS 12 (ESM), Prisma 7 + adapter MariaDB, class-validator | API ที่ `/api/...` และกฎธุรกิจ |
-| `sql/` | MySQL 8 ฐานข้อมูล `cmt_hr_db_new` | `hr_welfare_db.sql` คือโครงสร้างตารางตัวจริงพร้อมข้อมูลพนักงาน แก้ที่นี่ก่อนแล้วจึง `prisma db pull` ส่วน `update_*.sql` ใช้ปรับฐานข้อมูลที่สร้างไว้แล้วให้ตรง |
+| `sql/` | MySQL 8 ฐานข้อมูล `hr_welfare_db` | `hr_welfare_db.sql` คือโครงสร้างตารางตัวจริงพร้อมข้อมูลพนักงาน แก้ที่นี่ก่อนแล้วจึง `prisma db pull` ส่วน `update_*.sql` ใช้ปรับฐานข้อมูลที่สร้างไว้แล้วให้ตรง |
+| `compose.yaml` | Docker: client (nginx) และ server (Bun 1.4.5) | รัน production ส่วน MySQL อยู่นอก compose ดูหัวข้อ 9 |
 | `.claude/` | skill `impeccable` 4.13.20 (ติดตั้งด้วย `npx impeccable install`) | ช่วย Claude ออกแบบและตรวจ UI ของ `client/` เรียกด้วย `/impeccable` |
 
 มีทั้งหมด **21 หน้าหลัก + 6 หน้าพิมพ์ + 3 หน้าข้อผิดพลาด** และ **28 popup**
@@ -126,7 +127,7 @@ popup เพิ่ม/แก้ไขผู้ใช้มีช่องชื�
 | ไม่มีสิทธิ์ / ไม่พบหน้า | `/forbidden`, `*` | `error/Forbidden.tsx`, `error/NotFound.tsx` | ไม่มี |
 | หน้าจอทำงานผิดพลาด | ทุก URL | `error/UnexpectedError.tsx` | ไม่มี |
 
-หน้าพิมพ์จัดตามแบบฟอร์มจริงใน `docs_hr/` ข้อมูลเรียงจากแถวแรก แถวที่เหลือว่างไว้จนเต็มแผ่น ถ้าไม่มีข้อมูลจะได้ฟอร์มเปล่า ถ้าเกินหนึ่งแผ่นขึ้นแผ่นใหม่พร้อมหัวและท้ายฟอร์ม แถวต่อแผ่น: FR-WL-002 และ 003 = 19, FR-WL-007 = 20, FR-WL-011 = 17 แถวที่ข้อความยาวจะสูงขึ้นและแผ่นนั้นมีแถวน้อยลง
+หน้าพิมพ์จัดตามแบบฟอร์มจริงใน `docs/` ข้อมูลเรียงจากแถวแรก แถวที่เหลือว่างไว้จนเต็มแผ่น ถ้าไม่มีข้อมูลจะได้ฟอร์มเปล่า ถ้าเกินหนึ่งแผ่นขึ้นแผ่นใหม่พร้อมหัวและท้ายฟอร์ม แถวต่อแผ่น: FR-WL-002 และ 003 = 19, FR-WL-007 = 20, FR-WL-011 = 17 แถวที่ข้อความยาวจะสูงขึ้นและแผ่นนั้นมีแถวน้อยลง
 
 ## 4. สิทธิ์การใช้งาน
 
@@ -368,6 +369,7 @@ server/
 │   ├── app.module.ts               รวม module เท่านั้น
 │   ├── observe.ts                  NestJS Observe (ปิดอยู่จนกว่าจะตั้ง key)
 │   ├── config/env.ts               ตรวจค่าใน .env ตอนเริ่มระบบ
+│   ├── health/                     GET /health (ไม่มี /api) ให้ Docker ตรวจ server และฐานข้อมูล
 │   ├── generated/prisma/           Prisma Client (สร้างอัตโนมัติ ไม่ commit)
 │   ├── prisma/                     prisma.module.ts, prisma.service.ts
 │   ├── scripts/create-admin.ts     สร้าง admin คนแรก
@@ -461,8 +463,8 @@ server: `@nestjs/authentication`, `@nestjs/authorization`, `@nestjs/storage` (�
 
 ### ครั้งแรก
 
-1. สร้างฐานข้อมูลเปล่าชื่อ `cmt_hr_db_new` ใน MySQL 8 แล้ว import `sql/hr_welfare_db.sql` เข้าไป (ไฟล์ export จาก phpMyAdmin ไม่ได้สร้างฐานข้อมูลให้)
-2. ใน `server/.env` ตั้ง `DATABASE_URL` ให้ชี้ฐานข้อมูล `cmt_hr_db_new` ค่าอื่นดูจาก `server/.env.example`
+1. สร้างฐานข้อมูลเปล่าชื่อ `hr_welfare_db` ใน MySQL 8 แล้ว import `sql/hr_welfare_db.sql` เข้าไป (ไฟล์ export จาก phpMyAdmin ไม่ได้สร้างฐานข้อมูลให้)
+2. ใน `server/.env` ตั้ง `DATABASE_URL` ให้ชี้ฐานข้อมูล `hr_welfare_db` ค่าอื่นดูจาก `server/.env.example`
 3. ใน `server/` รันตามลำดับ
 
    ```powershell
@@ -500,10 +502,35 @@ server: `@nestjs/authentication`, `@nestjs/authorization`, `@nestjs/storage` (�
 
 ### ทดสอบ
 
-ใน `server/`: `bun run test` ทดสอบการคำนวณวันที่และการเลือกอัตราเงินฌาปนกิจ และ `bun run test:e2e` ทดสอบ API ทั้งระบบ โดยสร้างฐานข้อมูลแยกชื่อ `hr_welfare_db_test` จากไฟล์ SQL บน MySQL เดียวกับ `DATABASE_URL` และลบสร้างใหม่ทุกครั้ง ไม่แตะ `cmt_hr_db_new` ตัวไฟล์ SQL จึงต้องไม่มีคำสั่ง `USE` หรือ `CREATE DATABASE`
+ใน `server/`: `bun run test` ทดสอบการคำนวณวันที่และการเลือกอัตราเงินฌาปนกิจ และ `bun run test:e2e` ทดสอบ API ทั้งระบบ โดยสร้างฐานข้อมูลแยกชื่อ `hr_welfare_db_test` จากไฟล์ SQL บน MySQL เดียวกับ `DATABASE_URL` และลบสร้างใหม่ทุกครั้ง ไม่แตะ `hr_welfare_db` ตัวไฟล์ SQL จึงต้องไม่มีคำสั่ง `USE` หรือ `CREATE DATABASE`
 
-### ขึ้นเครื่อง server จริง
+### ขึ้นเครื่อง server จริง (Docker)
 
-- ใช้ HTTPS และให้เว็บกับ `/api` อยู่ที่อยู่เดียวกัน (reverse proxy) ตั้ง `FRONTEND_URL` เป็นที่อยู่เว็บจริง `NODE_ENV=production` และ build client ด้วย `VITE_API_URL` เป็นที่อยู่เดียวกัน (ไม่ต้องมี `/api` ต่อท้าย)
+ผู้ใช้เปิดเว็บที่ nginx ที่เดียว nginx ส่งหน้าเว็บเอง และส่งต่อ `/api` ให้ server ซึ่งไม่เปิด port ออกนอก Docker
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `compose.yaml` | client และ server รวม volume `uploads` ที่เก็บลายเซ็น |
+| `compose.tls.yaml` | ใช้เพิ่มเมื่อให้ nginx ทำ HTTPS เอง |
+| `client/Dockerfile` | build ด้วย Bun 1.4.5 แล้วส่งไฟล์ด้วย nginx |
+| `client/nginx/` | `app.conf` ส่วนที่ใช้ร่วมกัน, `default.conf` HTTP, `tls.conf` HTTPS |
+| `server/Dockerfile` | build และรันด้วย Bun 1.4.5 ไม่ใช้ root |
+| `.env.production.example` | ตัวอย่างค่าที่ต้องตั้ง |
+
+1. สร้างผู้ใช้ MySQL ของระบบนี้ (MySQL อยู่นอก compose ถ้าเป็น container อื่นต้องเปิด port ไว้)
+
+   ```sql
+   CREATE USER 'cmt_hr_app'@'%' IDENTIFIED BY 'รหัสผ่าน';
+   GRANT SELECT, INSERT, UPDATE, DELETE ON hr_welfare_db.* TO 'cmt_hr_app'@'%';
+   ```
+
+2. คัดลอก `.env.production.example` เป็น `.env.production` แล้วใส่ `DATABASE_URL` และ `FRONTEND_URL` (ที่อยู่เว็บที่ผู้ใช้เปิดจริง ต้องตรงทุกตัวอักษร)
+3. รันแบบใดแบบหนึ่ง
+   - มีเครื่องอื่นทำ HTTPS อยู่ข้างหน้า หรือทดสอบที่ `http://localhost`: `docker compose up -d --build` เปลี่ยน port ได้ด้วย `WEB_PORT=` ในไฟล์ `.env` นอกสุด
+   - ให้ nginx ทำ HTTPS เอง: วางใบรับรองที่ `certs/fullchain.pem` และ `certs/privkey.pem` แล้วรัน `docker compose -f compose.yaml -f compose.tls.yaml up -d --build`
+4. สร้าง admin คนแรก: `docker compose exec server bun dist/scripts/create-admin.js admin "ชื่อ สกุล"`
+
+- ต้องมี HTTPS เพราะ cookie ของ session ส่งผ่าน HTTPS เท่านั้น ยกเว้น `localhost`
+- ถ้ามีเครื่องอื่นทำ HTTPS อยู่ข้างหน้า nginx จะเห็น IP ของเครื่องนั้นแทนผู้ใช้ ทุกคนจึงนับจำนวนครั้ง login รวมกัน ให้เพิ่ม `set_real_ip_from` และ `real_ip_header` ใน `client/nginx/app.conf`
 - ผู้ใช้ MySQL ที่มีรหัสผ่านและไม่ได้ต่อแบบ TLS ต้องต่อท้าย `DATABASE_URL` ด้วย `?allowPublicKeyRetrieval=true` ไม่อย่างนั้น server จะต่อไม่ได้หลัง MySQL restart
-- สำรองทั้งฐานข้อมูลและโฟลเดอร์ `UPLOAD_DIR` ที่เก็บลายเซ็น
+- สำรองทั้งฐานข้อมูลและ volume `uploads` ห้ามใช้ `docker compose down -v` เพราะจะลบลายเซ็นทั้งหมด

@@ -1,0 +1,33 @@
+# รัน: docker compose up -d --build
+# ให้ nginx ทำ HTTPS เอง: docker compose -f compose.yaml -f compose.tls.yaml up -d --build
+# MySQL อยู่ข้างนอก ตั้งที่อยู่ใน .env.production
+name: cmt-hr-welfare
+
+services:
+  server:
+    build: ./server
+    image: cmt-hr-welfare-server
+    restart: unless-stopped
+    env_file: ./.env.production
+    environment:
+      # มี nginx คั่นอยู่ 1 ชั้น ใช้อ่าน IP จริงของผู้ใช้เพื่อจำกัดการ login
+      TRUST_PROXY: 1
+    # ไม่เปิด port ออกนอก Docker เข้าได้ผ่าน nginx เท่านั้น
+    volumes:
+      - uploads:/app/uploads
+    extra_hosts:
+      - host.docker.internal:host-gateway
+
+  client:
+    build: ./client
+    image: cmt-hr-welfare-client
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-80}:80"
+    depends_on:
+      server:
+        condition: service_healthy
+
+volumes:
+  # ไฟล์ลายเซ็น ต้องสำรองคู่กับฐานข้อมูล
+  uploads:

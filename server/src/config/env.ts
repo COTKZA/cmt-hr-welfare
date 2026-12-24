@@ -6,6 +6,7 @@ import {
   IsString,
   IsUrl,
   Matches,
+  Min,
   validateSync,
 } from 'class-validator';
 
@@ -23,6 +24,11 @@ export class Env {
   /** ที่อยู่เว็บฝั่ง client ใช้กับ CORS และการตรวจต้นทางของ cookie session */
   @IsUrl({ require_tld: false })
   FRONTEND_URL: string = 'http://localhost:5173';
+
+  /** จำนวน proxy ที่อยู่หน้า server ใช้อ่าน IP จริงของผู้ใช้ 0 = ต่อตรง */
+  @IsInt()
+  @Min(0)
+  TRUST_PROXY: number = 0;
 
   /** โฟลเดอร์เก็บไฟล์ลายเซ็น */
   @IsString()

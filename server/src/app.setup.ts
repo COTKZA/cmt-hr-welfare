@@ -10,7 +10,8 @@ export function configureApp(app: NestExpressApplication) {
   const config = app.get<ConfigService<Env, true>>(ConfigService);
   const frontendUrl: string = config.get('FRONTEND_URL');
 
-  app.setGlobalPrefix('api');
+  app.set('trust proxy', config.get('TRUST_PROXY'));
+  app.setGlobalPrefix('api', { exclude: ['health'] });
   // ลายเซ็นส่งมาเป็น PNG ใน JSON จึงใหญ่กว่าค่าเริ่มต้น 100 kB ได้
   app.useBodyParser('json', { limit: '500kb' });
   app.enableCors({ origin: frontendUrl, credentials: true });

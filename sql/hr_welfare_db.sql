@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Dec 24, 2026 at 05:52 AM
+-- Generation Time: Dec 24, 2026 at 06:19 AM
 -- Server version: 8.0.30
 -- PHP Version: 8.1.10
 
@@ -1235,18 +1235,18 @@ INSERT INTO `users` (`id`, `username`, `password_hash`, `full_name`, `role`, `cr
 -- (See below for the actual view)
 --
 CREATE TABLE `v_fr_ga_004` (
-`memo_id` int unsigned
-,`memo_no` varchar(30)
-,`department_name` varchar(150)
-,`to_text` varchar(500)
-,`cc_text` varchar(500)
-,`subject` varchar(300)
-,`urgency` enum('WITHIN_6_DAYS','WITHIN_3_DAYS','WITHIN_1_DAY','WITHIN_HALF_DAY','IMMEDIATE','OTHER')
-,`urgency_other` varchar(200)
+`approved_by_name` varchar(200)
 ,`body` text
+,`cc_text` varchar(500)
+,`department_name` varchar(150)
+,`memo_id` int unsigned
+,`memo_no` varchar(30)
 ,`prepared_by_name` varchar(200)
 ,`reviewed_by_name` varchar(200)
-,`approved_by_name` varchar(200)
+,`subject` varchar(300)
+,`to_text` varchar(500)
+,`urgency` enum('WITHIN_6_DAYS','WITHIN_3_DAYS','WITHIN_1_DAY','WITHIN_HALF_DAY','IMMEDIATE','OTHER')
+,`urgency_other` varchar(200)
 );
 
 -- --------------------------------------------------------
@@ -1256,17 +1256,17 @@ CREATE TABLE `v_fr_ga_004` (
 -- (See below for the actual view)
 --
 CREATE TABLE `v_fr_wl_002` (
-`claim_year_be` smallint unsigned
-,`seq_no` int unsigned
-,`notified_date` date
-,`employee_or_informant` varchar(201)
-,`deceased_name` varchar(200)
-,`relationship_name` varchar(100)
-,`death_date` date
+`benefit_amount` decimal(10,2)
+,`claim_year_be` smallint unsigned
 ,`cremation_date` date
+,`death_date` date
+,`deceased_name` varchar(200)
+,`employee_or_informant` varchar(201)
 ,`hire_date` date
+,`notified_date` date
+,`relationship_name` varchar(100)
+,`seq_no` int unsigned
 ,`service_text` varchar(21)
-,`benefit_amount` decimal(10,2)
 );
 
 -- --------------------------------------------------------
@@ -1276,25 +1276,25 @@ CREATE TABLE `v_fr_wl_002` (
 -- (See below for the actual view)
 --
 CREATE TABLE `v_fr_wl_003` (
-`issue_id` int unsigned
-,`issue_date` date
+`bottle_qty` decimal(27,0)
+,`department_name` varchar(150)
 ,`employee_code` varchar(20)
 ,`employee_name` varchar(201)
-,`position_name` varchar(150)
-,`department_name` varchar(150)
-,`polo_m` text
+,`issue_date` date
+,`issue_id` int unsigned
 ,`polo_f` text
-,`thai_m` text
-,`thai_f` text
-,`shirt_m` text
-,`shirt_f` text
-,`shop` text
-,`tshirt` text
-,`sport` text
-,`shirt_qty` decimal(27,0)
-,`bottle_qty` decimal(27,0)
-,`total_price` decimal(34,2)
+,`polo_m` text
+,`position_name` varchar(150)
 ,`received_at` datetime
+,`shirt_f` text
+,`shirt_m` text
+,`shirt_qty` decimal(27,0)
+,`shop` text
+,`sport` text
+,`thai_f` text
+,`thai_m` text
+,`total_price` decimal(34,2)
+,`tshirt` text
 );
 
 -- --------------------------------------------------------
@@ -1304,15 +1304,15 @@ CREATE TABLE `v_fr_wl_003` (
 -- (See below for the actual view)
 --
 CREATE TABLE `v_fr_wl_007` (
-`sick_visit_id` int unsigned
-,`approved_date` date
-,`first_name` varchar(100)
-,`last_name` varchar(100)
+`approved_date` date
 ,`department_name` varchar(150)
+,`first_name` varchar(100)
+,`illness_cause` varchar(500)
+,`last_name` varchar(100)
+,`received_by_name` varchar(200)
+,`sick_visit_id` int unsigned
 ,`visit_cost` decimal(10,2)
 ,`visit_date` date
-,`illness_cause` varchar(500)
-,`received_by_name` varchar(200)
 );
 
 -- --------------------------------------------------------
@@ -1322,39 +1322,39 @@ CREATE TABLE `v_fr_wl_007` (
 -- (See below for the actual view)
 --
 CREATE TABLE `v_fr_wl_011` (
-`response_id` int unsigned
-,`survey_year_be` smallint unsigned
-,`department_name` varchar(150)
+`department_name` varchar(150)
 ,`employee_name` varchar(201)
-,`position_name` varchar(150)
-,`polo_size` varchar(10)
-,`polo_s` decimal(27,0)
-,`polo_m` decimal(27,0)
-,`polo_l` decimal(27,0)
-,`polo_xl` decimal(27,0)
+,`is_over_quota` int
 ,`polo_2xl` decimal(27,0)
 ,`polo_3xl` decimal(27,0)
-,`sport_s` decimal(27,0)
-,`sport_m` decimal(27,0)
-,`sport_l` decimal(27,0)
-,`sport_xl` decimal(27,0)
-,`sport_2xl` decimal(27,0)
-,`sport_3xl` decimal(27,0)
-,`shirt_m_s` decimal(27,0)
-,`shirt_m_m` decimal(27,0)
-,`shirt_m_l` decimal(27,0)
-,`shirt_m_xl` decimal(27,0)
-,`shirt_m_2xl` decimal(27,0)
-,`shirt_m_3xl` decimal(27,0)
-,`shirt_f_s` decimal(27,0)
-,`shirt_f_m` decimal(27,0)
-,`shirt_f_l` decimal(27,0)
-,`shirt_f_xl` decimal(27,0)
+,`polo_l` decimal(27,0)
+,`polo_m` decimal(27,0)
+,`polo_s` decimal(27,0)
+,`polo_size` varchar(10)
+,`polo_xl` decimal(27,0)
+,`position_name` varchar(150)
+,`received_at` datetime
+,`response_id` int unsigned
 ,`shirt_f_2xl` decimal(27,0)
 ,`shirt_f_3xl` decimal(27,0)
+,`shirt_f_l` decimal(27,0)
+,`shirt_f_m` decimal(27,0)
+,`shirt_f_s` decimal(27,0)
+,`shirt_f_xl` decimal(27,0)
+,`shirt_m_2xl` decimal(27,0)
+,`shirt_m_3xl` decimal(27,0)
+,`shirt_m_l` decimal(27,0)
+,`shirt_m_m` decimal(27,0)
+,`shirt_m_s` decimal(27,0)
+,`shirt_m_xl` decimal(27,0)
+,`sport_2xl` decimal(27,0)
+,`sport_3xl` decimal(27,0)
+,`sport_l` decimal(27,0)
+,`sport_m` decimal(27,0)
+,`sport_s` decimal(27,0)
+,`sport_xl` decimal(27,0)
+,`survey_year_be` smallint unsigned
 ,`total_qty` decimal(27,0)
-,`is_over_quota` int
-,`received_at` datetime
 );
 
 -- --------------------------------------------------------
@@ -1364,15 +1364,15 @@ CREATE TABLE `v_fr_wl_011` (
 -- (See below for the actual view)
 --
 CREATE TABLE `v_uniform_eligible_employees` (
-`survey_id` int unsigned
-,`survey_year_be` smallint unsigned
-,`employee_id` int unsigned
-,`company_id` int unsigned
-,`employee_code` varchar(20)
-,`employee_name` varchar(201)
+`company_id` int unsigned
 ,`department_id` int unsigned
-,`position_id` int unsigned
+,`employee_code` varchar(20)
+,`employee_id` int unsigned
+,`employee_name` varchar(201)
 ,`hire_date` date
+,`position_id` int unsigned
+,`survey_id` int unsigned
+,`survey_year_be` smallint unsigned
 );
 
 -- --------------------------------------------------------

@@ -1,0 +1,9 @@
+# ใช้คู่กับ compose.yaml เมื่อให้ nginx ทำ HTTPS เอง
+# วางใบรับรองไว้ที่ certs/fullchain.pem และ certs/privkey.pem
+services:
+  client:
+    ports:
+      - "443:443"
+    volumes:
+      - ./client/nginx/tls.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/nginx/certs:ro
